@@ -124,9 +124,8 @@
 - **Ghi chú (Notes):** Giải quyết yêu cầu RAW-009, RAW-010. Yêu cầu đội BA xin ngay mẫu biểu mẫu báo cáo bản cứng đang dùng thực tế tại phường để thiết kế bản PDF cho chính xác.
 - **Acceptance Criteria (AC):**
   1. Màn hình Báo cáo cung cấp các bộ lọc (Filters) dạng dropdown, cho phép lọc dữ liệu linh hoạt theo: Khoảng tầng, Trạng thái cư trú, Mã căn hộ cụ thể.
-  2. Hệ thống cảnh báo đỏ và chặn lưu nếu người dùng nhập diện tích $\le 0$ hoặc Mã căn hộ đã tồn tại.
-  3. Khi nhấn nút "Xuất Excel", tải về tệp .xlsx sắp xếp đúng thứ tự cột: Mã căn, Họ tên, Ngày sinh, CCCD, Quan hệ, Trạng thái.
-  4. Khi nhấn nút "Xuất PDF", kết xuất tệp tài liệu trang giấy dọc/ngang định dạng sẵn tiêu đề, bảng biểu, quốc hiệu tiêu ngữ và ô chữ ký. Hoàn thành trong dưới 3 giây.
+  2. Khi nhấn nút "Xuất Excel", tải về tệp .xlsx sắp xếp đúng thứ tự cột: Mã căn, Họ tên, Ngày sinh, CCCD, Quan hệ, Trạng thái.
+  3. Khi nhấn nút "Xuất PDF", kết xuất tệp tài liệu trang giấy dọc/ngang định dạng sẵn tiêu đề, bảng biểu, quốc hiệu tiêu ngữ và ô chữ ký. Hoàn thành trong dưới 3 giây.
 - **Definition of Done (DoD):**
   1. Thanh tìm kiếm nhanh (Global Search) trả về kết quả gợi ý (Tên + Mã căn) dưới 1 giây ngay sau khi người dùng ngừng gõ phím.
   2. Khách hàng (Trưởng BQT hoặc Kế toán BlueMoon) trực tiếp test thử xuất file PDF và Ký nghiệm thu (Sign-off) xác nhận biểu mẫu đã đạt chuẩn để nộp cho Công an phường.

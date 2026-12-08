@@ -129,4 +129,5 @@ You are an expert pair programmer assisting Team 13 in designing and implementin
 - PostgreSQL DDL/constraints require PostgreSQL verification; H2 smoke tests prove only isolated framework startup.
 - Report separately: designed, implemented, executed, accepted. Record commands, test counts and unverified limits. A successful scaffold build does not prove Sprint completion.
 - `.agents/teamwork/` and old audit reports are historical evidence, not active instructions or permission to undo current work.
+- `docs/archive/` contains superseded historical Sprint records and old verification artifacts. Do NOT scan or read `docs/archive/` during current feature work unless the user explicitly asks to inspect historical records.
 - Never commit connection secrets or real resident records. Use synthetic fixtures; public exports must mask personal identifiers.

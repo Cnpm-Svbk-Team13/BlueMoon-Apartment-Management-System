@@ -93,4 +93,4 @@ Chạy DDL và seed thành công chỉ xác nhận khởi tạo dữ liệu. Ngh
 - Ghi persons/users/households/residents yêu cầu READ COMMITTED, cùng advisory lock (3180,13) trước khóa hàng. Kiểm tra hồ sơ tài khoản và HEAD hoãn cuối transaction. Đây là khóa thô có giới hạn thông lượng, chưa nghiệm thu NFR.
 - Dữ liệu tham khảo thử nghiệm, không là migration. Không nạp cùng dữ liệu thật.
 - Kiểm tra mới: `python database/tests/verify_erd_revision.py --image postgres:17-alpine` và lặp với `postgres:16-alpine` (Python chuẩn + Docker đang chạy). Runner tạo container riêng không publish cổng, không gắn volume và dọn container trong finally; không truy cập VM.
-- [Báo cáo mới](tests/ERD_REVISION_VERIFICATION.md); [báo cáo cũ](tests/SPRINT1_SCHEMA_VERIFICATION.md) chỉ là bằng chứng lịch sử.
+- [Báo cáo mới](tests/ERD_REVISION_VERIFICATION.md); [báo cáo cũ](../docs/archive/sprint-1/SPRINT1_SCHEMA_VERIFICATION.md) chỉ là bằng chứng lịch sử.

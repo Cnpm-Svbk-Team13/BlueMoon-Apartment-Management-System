@@ -1,4 +1,4 @@
-> Thiết kế 11 bảng lịch sử. Mô hình Sprint 1 hiện hành: [ERD 04/11/2026](erd_sprint_1_proposal.md). Không dùng sơ đồ bên dưới để tạo database mới.
+> **Tài liệu khái niệm 11 bảng ban đầu (đã cũ).** Mô hình Sprint 1 đang chạy thực tế nằm tại [ERD Sprint 1](erd_sprint_1_proposal.md) (`database/schema.sql`), và lộ trình mở rộng lên 14 bảng cho Sprint 2–3–4 nằm tại [Kế hoạch triển khai tổng thể](../KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md). Không dùng sơ đồ bên dưới để tạo database mới.
 
 [🏠 Trang chủ Docs](../README.md) > [Giai đoạn 2: Thiết kế Hệ thống](./README.md) > **erd.md**
 

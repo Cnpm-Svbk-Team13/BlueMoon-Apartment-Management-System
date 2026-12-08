@@ -41,7 +41,7 @@ Cột DTO ghi “đọc” là dữ liệu trả về; “nội bộ” không n
 
 Tạo tài khoản nhận `password`, không nhận `passwordHash`. Login dùng `username`, `password`; đổi mật khẩu dùng `currentPassword`, `newPassword`, `confirmPassword`. Ba trường mật khẩu không trở thành cột mới. CSRF dùng tên do Spring Security cung cấp; URL/method do Hoà và Đức Anh thống nhất. Không phơi trạng thái khóa qua thông báo login.
 
-Tài khoản liên kết một–một với Person (`@OneToOne`, `@JoinColumn(name="person_id")`), tương đương JOIN users.person_id = persons.id. DTO tạo tài khoản dùng personId cho người có sẵn hoặc nhóm person.* để tạo hồ sơ; Service tạo hồ sơ và tài khoản cùng transaction, không tự ghép người bằng tên/email. Không nhận cả hai cách đồng thời. Email/SĐT của người có tài khoản bắt buộc; email duy nhất giữa các tài khoản kể cả vô hiệu hóa. Tên/email/phone đọc qua person, không là cột User. Chưa triển khai endpoint Java.
+Tài khoản liên kết một–một với Person (`@OneToOne`, `@JoinColumn(name="person_id")`), tương đương JOIN users.person_id = persons.id. Form tạo/sửa tài khoản hiện hành dùng `UserForm` (liên kết/cập nhật `Person` cùng transaction trong `UserService`, đồng bộ qua `AdminController`); email/SĐT của người có tài khoản bắt buộc và email duy nhất giữa các tài khoản kể cả khi vô hiệu hóa. Tên/email/phone đọc qua `person`, không là cột của `User`.
 
 ### 3.2. Hồ sơ cá nhân — `persons` → `Person`
 

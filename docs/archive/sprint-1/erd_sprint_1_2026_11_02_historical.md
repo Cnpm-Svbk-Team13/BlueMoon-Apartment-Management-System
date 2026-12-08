@@ -1,15 +1,15 @@
-> Hồ sơ lịch sử; được thay thế bởi [ERD hiện hành](erd_sprint_1_proposal.md) ngày 04/11/2026.
+> Hồ sơ lịch sử; được thay thế bởi [ERD hiện hành](../../02_design_and_architecture/erd_sprint_1_proposal.md) ngày 04/11/2026.
 
-# ERD chi tiết Sprint 1 — đề xuất đang thảo luận
+# ERD chi tiết Sprint 1 — mô hình dữ liệu cũ ngày 02/11/2026
 
 Cập nhật: 02/11/2026. Người phụ trách xem xét: Nguyễn Xuân Sơn.
 
-**Trạng thái 02/11/2026:** Sơn yêu cầu triển khai DDL theo ERD này vào `database/schema.sql`. Đã có bootstrap 7 bảng và trigger, đã kiểm thử trên PostgreSQL 17 cô lập; chưa áp dụng lên VM và chưa nghiệm thu nghiệp vụ/Sprint. Xem [hướng dẫn và giới hạn](../../database/README.md) và [báo cáo kiểm tra](../../database/tests/SPRINT1_SCHEMA_VERIFICATION.md).
+**Trạng thái 02/11/2026:** Đã được thay thế bởi bản 04/11/2026. Xem [hướng dẫn và giới hạn](../../../database/README.md) và [báo cáo kiểm tra](SPRINT1_SCHEMA_VERIFICATION.md).
 
 - Phạm vi: US-SEC-01, US-SEC-02 / NFR-02; US-001 / RAW-001, RAW-002.
 - Task liên quan: DB-01, BE-01, BE-02, DB-02, BE-03; kiểm thử QA-05 và UAT BA-03.
-- Nguồn quyết định: [quy chuẩn hiện hành](../PROJECT_CONVENTIONS.md), [US/AC](../01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md), [backlog Sprint 1](../sprints/sprint-1/github_issues_backlog.md).
-- Đối chiếu cấu trúc hiện có: [ERD tổng thể](erd.md), [schema SQL](../../database/schema.sql).
+- Nguồn quyết định: [quy chuẩn hiện hành](../../PROJECT_CONVENTIONS.md), [US/AC](../../01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md), [backlog Sprint 1](../../sprints/sprint-1/github_issues_backlog.md).
+- Đối chiếu cấu trúc hiện có: [ERD tổng thể](../../02_design_and_architecture/erd.md), [schema SQL](../../../database/schema.sql).
 
 ## 1. Phân biệt các thực thể
 
