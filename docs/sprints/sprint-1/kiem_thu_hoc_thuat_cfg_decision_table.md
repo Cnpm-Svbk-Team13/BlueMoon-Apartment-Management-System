@@ -2,9 +2,9 @@
 
 Truy vết: US-SEC-02 / NFR-02; US-001 / RAW-001, RAW-002.
 
-## 1. CFG đăng nhập — thiết kế chờ đối chiếu mã triển khai
+## 1. CFG đăng nhập — đối chiếu mã triển khai `AuthService`
 
-`AuthService` chưa được triển khai. Sơ đồ dưới đây mô tả hành vi yêu cầu, không phải minh chứng coverage đã đo. Khi có mã, Huy và Hoà đánh số nút/cạnh, chốt cách tính short-circuit, tính V(G) và lập tập basis paths tương ứng. Không giữ kết luận V(G)=5 hoặc Rank=5 của bản cũ.
+`AuthService` đã được triển khai và kiểm thử trong `AuthServiceTest` / `AuthServiceBasisPathTest`. Sơ đồ dưới đây mô tả luồng xử lý chuẩn của `authenticate()`; khi chốt hồ sơ `SPRINT_1_TEST_REPORT.md`, Huy đối chiếu trực tiếp với đồ thị CFG cuối cùng từ mã đã merge, ghi rõ N, E, V(G) và bảng mapping basis paths ↔ test IDs. Không giữ kết luận V(G)=5 hoặc Rank=5 của bản nháp ban đầu.
 
 ### 1.1. Thứ tự xử lý và CFG dự kiến
 

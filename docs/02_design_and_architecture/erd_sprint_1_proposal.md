@@ -4,7 +4,7 @@ Truy vết: US-001 / RAW-001, RAW-002; US-SEC-01/02 / NFR-02; DB-01, DB-02, BE-0
 
 Đã cập nhật thiết kế, DDL và seed cho database trống; không migration, không áp dụng VM, không triển khai Java. Kết quả thực chạy xem [báo cáo](../../database/tests/ERD_REVISION_VERIFICATION.md). Không đồng nhất kiểm tra DDL với nghiệm thu Sprint.
 
-Nguồn: [quy chuẩn](../PROJECT_CONVENTIONS.md), [US/AC](../01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md), [schema](../../database/schema.sql), [ánh xạ](../sprints/sprint-1/DATA_NAMING_CONVENTIONS.md). [Bản 02/11 lịch sử](erd_sprint_1_2026_11_02_historical.md) không còn là thiết kế hiện hành.
+Nguồn: [quy chuẩn](../PROJECT_CONVENTIONS.md), [US/AC](../01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md), [schema](../../database/schema.sql), [ánh xạ](../sprints/sprint-1/DATA_NAMING_CONVENTIONS.md). [Bản 02/11 lịch sử](../archive/sprint-1/erd_sprint_1_2026_11_02_historical.md) không còn là thiết kế hiện hành.
 
 ## 1. Thực thể, thuộc tính và quan hệ
 

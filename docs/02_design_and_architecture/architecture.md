@@ -25,8 +25,9 @@ flowchart TD
     end
 
     subgraph PresentationLayer["2. Tầng Trình diễn (Spring MVC & Thymeleaf)"]
-        Ctrl_Admin["AdminController & FeeController"]
-        Ctrl_Cashier["PaymentController & ReceiptController"]
+        Ctrl_Admin["AdminController, ApartmentController, HouseholdHeadController"]
+        Ctrl_Fee["FeeTypeController, BillingController, FundController"]
+        Ctrl_Cashier["CashierController, ReportController"]
         Ctrl_Portal["PortalController & ResidentController"]
         Ctrl_Auth["AuthController (Spring Security Form Login)"]
         ThymeleafView["Thymeleaf Engine (Render HTML5 / CSS3 / JS)"]
@@ -42,8 +43,8 @@ flowchart TD
         Srv_Apartment["ApartmentService & ResidentService"]
         Srv_Billing["BillingService (Tính phí m2 tự động)"]
         Srv_Payment["PaymentService (Gạch nợ ACID Transaction)"]
-        Srv_Fund["CampaignFundService (Vận động tự nguyện)"]
-        Srv_Report["ReportService (Báo cáo & Xuất phiếu thu)"]
+        Srv_Fund["CampaignFundService & FundContributionService"]
+        Srv_Report["FinancialReportService & ReceiptPdfService"]
     end
 
     subgraph PersistenceLayer["5. Tầng Truy cập Dữ liệu (Spring Data JPA / Hibernate)"]

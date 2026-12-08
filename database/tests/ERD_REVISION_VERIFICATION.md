@@ -55,4 +55,4 @@ Runner dùng Python chuẩn và Docker. PostgreSQL image phải có sẵn hoặc
 - **Chưa nghiệm thu:** Service/Controller, RBAC web, transaction sinh history/audit, UAT, tải NFR và Sprint. Chưa áp dụng VM; không có migration cho database đã tồn tại.
 - Trigger kiểm tra cấu trúc snapshot nhưng không tự sinh lịch sử hoặc chứng minh snapshot là dữ liệu trước/sau thật; trách nhiệm này vẫn thuộc Service cùng transaction.
 
-[Báo cáo 02/11](SPRINT1_SCHEMA_VERIFICATION.md) là bằng chứng lịch sử. [ERD hiện hành](../../docs/02_design_and_architecture/erd_sprint_1_proposal.md).
+[Báo cáo 02/11](../../docs/archive/sprint-1/SPRINT1_SCHEMA_VERIFICATION.md) là bằng chứng lịch sử. [ERD hiện hành](../../docs/02_design_and_architecture/erd_sprint_1_proposal.md).

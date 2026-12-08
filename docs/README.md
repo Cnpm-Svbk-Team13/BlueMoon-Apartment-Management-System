@@ -62,7 +62,7 @@ flowchart LR
 1. [DE_BAI_GOC.md](./02_design_and_architecture/DE_BAI_GOC.md): Toàn văn đề bài gốc môn học và phân tích ảnh chụp mẫu phiếu thu viết tay Hình 1-1.
 2. [SRS.md](./02_design_and_architecture/SRS.md): Tài liệu Đặc tả Yêu cầu Phần mềm (Software Requirements Specification) tổng quan.
 3. [architecture.md](./02_design_and_architecture/architecture.md): Tài liệu Thiết kế Kiến trúc Hệ thống (Pure Web & Layered Architecture Controller $\rightarrow$ Service $\rightarrow$ Repository $\rightarrow$ Entity).
-4. [erd.md](./02_design_and_architecture/erd.md): Mô hình Thực thể Liên kết (Entity-Relationship Diagram) gồm 11 bảng và từ điển dữ liệu.
+4. [erd.md](./02_design_and_architecture/erd.md): Mô hình CSDL khái niệm 11 bảng ban đầu (xem [erd_sprint_1_proposal.md](./02_design_and_architecture/erd_sprint_1_proposal.md) cho schema Sprint 1 hiện hành).
 5. [workflows.md](./02_design_and_architecture/workflows.md): Sơ đồ và kịch bản chi tiết **4 luồng nghiệp vụ cốt lõi** (Đăng ký tài khoản, Cấu hình khoản thu, Thu phí & xuất biên lai, Báo cáo thống kê).
 
 ---
@@ -96,10 +96,12 @@ Mọi thành phần trong mã nguồn và kiểm thử đều được truy vế
 - **Yêu cầu Phi chức năng:** `NFR-01` $\rightarrow$ `NFR-05` (Chi tiết tại [`06_client_wishlist_as_is_to_be_nfr.md`](./01_requirements_and_planning/06_client_wishlist_as_is_to_be_nfr.md))
 - **Rủi ro Dự án:** `RSK-01` $\rightarrow$ `RSK-13` (Chi tiết tại [`10_ke_hoach_quan_ly_rui_ro_toan_dien.md`](./01_requirements_and_planning/10_ke_hoach_quan_ly_rui_ro_toan_dien.md))
 
-## Quy chuẩn và vận hành Sprint 1
+## Quy chuẩn và vận hành
 
-[PROJECT_CONVENTIONS.md](PROJECT_CONVENTIONS.md) là nguồn hiện hành về vai trò Sơn/Khánh, mã truy vết, khóa đăng nhập, review chéo, CI, coverage và skills.
+[PROJECT_CONVENTIONS.md](PROJECT_CONVENTIONS.md) là nguồn hiện hành về vai trò Sơn/Khánh, mã truy vết, khóa đăng nhập, review chéo, CI, coverage và ba skill chia sẻ.
 
-## Bắt đầu công việc Sprint 1
+> **Lưu ý cho AI Agent:** Thư mục [`archive/`](./archive/README.md) chỉ chứa hồ sơ lịch sử và bằng chứng cũ đã được thay thế; **không đọc** thư mục này cho các tác vụ triển khai hiện tại trừ khi được yêu cầu đối chiếu lịch sử.
 
-[Đồ thị luồng công việc và bàn giao](sprints/sprint-1/WORKFLOW_GUIDE.md) — xem tổng quan trước, mở luồng của mình rồi nhận phần việc 2–4h. Khánh điều phối Sprint/BA/UAT; Sơn DB/Backend, quyết định phạm vi và nghiệm thu. Tổng 138h/36 SP, 24 gói/44 phần việc.
+## Bắt đầu công việc Sprint 2–3–4
+
+Xem kế hoạch tổng thể tại [KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md](KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md) và danh mục phần việc tại [sprints/sprint-2-3-4/github_issues_backlog.md](sprints/sprint-2-3-4/github_issues_backlog.md). Các tài liệu vận hành Sprint 1 nằm tại [sprints/sprint-1/WORKFLOW_GUIDE.md](sprints/sprint-1/WORKFLOW_GUIDE.md).

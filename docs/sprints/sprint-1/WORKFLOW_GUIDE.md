@@ -8,7 +8,7 @@ Nguồn quyết định: [quy chuẩn](../../PROJECT_CONVENTIONS.md). Phạm vi:
 
 ## 1. Bàn giao toàn nhóm
 
-Trước khi làm song song, đối chiếu [quy ước tên trường và bảng ánh xạ DB → Java → form](DATA_NAMING_CONVENTIONS.md). Phần chủ hộ/lịch sử còn chờ DB-02/BE-03 xác nhận thiết kế; không tự đoán tên cột hoặc nguồn hồ sơ.
+Trước khi làm song song, đối chiếu [quy ước tên trường và bảng ánh xạ DB → Java → form](DATA_NAMING_CONVENTIONS.md). Thiết kế dữ liệu chủ hộ/lịch sử (`DB-02`/`BE-03`) đã được chốt theo ERD 04/11 và triển khai trên `main`.
 
 ```mermaid
 flowchart TD

@@ -1,6 +1,6 @@
 # Kiểm tra schema Sprint 1
 
-> Hồ sơ lịch sử cho schema 02/11/2026; không chứng minh schema mới. Xem [báo cáo mới](ERD_REVISION_VERIFICATION.md).
+> Hồ sơ lịch sử cho schema 02/11/2026; không chứng minh schema mới. Xem [báo cáo mới](../../../database/tests/ERD_REVISION_VERIFICATION.md).
 
 Ngày: 02/11/2026. Truy vết: US-001 / RAW-001/002 / DB-02 / QA-05; US-SEC-01/02 / NFR-02 / DB-01.
 

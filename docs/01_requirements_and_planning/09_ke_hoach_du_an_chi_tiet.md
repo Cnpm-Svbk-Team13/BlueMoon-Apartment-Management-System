@@ -204,4 +204,6 @@ gantt
 | **Giai đoạn 4: Sprint 3 (v0.3)** | 17/11/2026 – 30/11/2026 | Cấu hình biểu phí theo m², Batch job bảng kê nợ phí, Quầy thu ngân & In biên lai (`US-005`, `US-006`, `US-007`). | *Kế hoạch* |
 | **Giai đoạn 5: Sprint 4 (v1.0)** | 28/11/2026 – 15/12/2026 | Vận động Quỹ tự nguyện (`US-008`, `US-009`), Public Mode & Báo cáo công khai (`US-010`), Tra cứu nợ & Dashboard (`US-011`), UAT & Nghiệm thu. | *Kế hoạch* |
 
-> Điều chỉnh 01/11/2026: Sơn là trưởng nhóm/DB/Backend; Khánh vận hành Sprint 1 (PM-01), BA/UAT. Khánh chủ trì Review/Retro; Sơn chốt thay đổi phạm vi/ưu tiên sau trao đổi nhóm và xác nhận nghiệm thu nội bộ từ AC/test/UAT. Lịch và backlog chi tiết Sprint 1 theo [quy chuẩn hiện hành](../PROJECT_CONVENTIONS.md). Các mốc Sprint sau vẫn là kế hoạch tổng thể, chưa tái lập lịch trong đợt này.
+> Điều chỉnh 01/11/2026: Sơn là trưởng nhóm/DB/Backend; Khánh vận hành Sprint 1 (PM-01), BA/UAT. Khánh chủ trì Review/Retro; Sơn chốt thay đổi phạm vi/ưu tiên sau trao đổi nhóm và xác nhận nghiệm thu nội bộ từ AC/test/UAT. Lịch và backlog chi tiết Sprint 1 theo [quy chuẩn hiện hành](../PROJECT_CONVENTIONS.md).
+>
+> **Cập nhật lịch triển khai 08/12/2026:** Toàn bộ lịch thực thi 3 tuần cuối (Sprint 2, 3, 4: `08/12 – 28/12/2026`) đã được tái lập lịch chính thức tại [Kế hoạch triển khai tổng thể Sprint 2–3–4](../KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md) và [Backlog 2–4h](../sprints/sprint-2-3-4/github_issues_backlog.md). Các bảng WBS/Gantt phía trên được giữ nguyên làm hồ sơ kế hoạch gốc (Bài 4.2 SoICT).

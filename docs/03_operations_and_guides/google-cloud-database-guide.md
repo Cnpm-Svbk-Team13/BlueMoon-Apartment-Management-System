@@ -45,7 +45,7 @@ Trong giai đoạn phát triển và kiểm thử tích hợp (Staging/Demo), Đ
                │  │  │ Port: 5432 -> 5432               │  │  │
                │  │  │ Volume: postgres_cloud_data      │  │  │
                │  │  │ Database: bluemoon               │  │  │
-               │  │  │ 11 Tables + 30 Floors Seed Data  │  │  │
+               │  │  │ 7 Tables Sprint 1 (Mở rộng ở Chặng 0) │  │  │
                │  │  └──────────────────────────────────┘  │  │
                │  └────────────────────────────────────────┘  │
                └──────────────────────────────────────────────┘
@@ -252,9 +252,9 @@ Dùng schema, permissions và seed từ **cùng commit** mà Sơn bàn giao. Tha
 cd /opt/bluemoon-db
 mkdir -p sql_init
 SPRINT_DB_COMMIT='<COMMIT_SHA_DA_CHOT>'
-curl -fsSL "https://raw.githubusercontent.com/PhamHoa2006/BlueMoon-Apartment-Management-System/${SPRINT_DB_COMMIT}/database/schema.sql" -o sql_init/schema.sql
-curl -fsSL "https://raw.githubusercontent.com/PhamHoa2006/BlueMoon-Apartment-Management-System/${SPRINT_DB_COMMIT}/database/permissions.sql" -o sql_init/permissions.sql
-curl -fsSL "https://raw.githubusercontent.com/PhamHoa2006/BlueMoon-Apartment-Management-System/${SPRINT_DB_COMMIT}/database/seed_data.sql" -o sql_init/seed_data.sql
+curl -fsSL "https://raw.githubusercontent.com/Cnpm-Svbk-Team13/BlueMoon-Apartment-Management-System/${SPRINT_DB_COMMIT}/database/schema.sql" -o sql_init/schema.sql
+curl -fsSL "https://raw.githubusercontent.com/Cnpm-Svbk-Team13/BlueMoon-Apartment-Management-System/${SPRINT_DB_COMMIT}/database/permissions.sql" -o sql_init/permissions.sql
+curl -fsSL "https://raw.githubusercontent.com/Cnpm-Svbk-Team13/BlueMoon-Apartment-Management-System/${SPRINT_DB_COMMIT}/database/seed_data.sql" -o sql_init/seed_data.sql
 ```
 
 Nếu repository riêng tư hoặc tải không thành công, chuyển ba tệp từ checkout đúng commit sang VM bằng kênh đã được cấp quyền. Chỉ tiếp tục khi có đủ schema, permissions và seed đúng phiên bản; không dùng tệp cũ còn sót sau một lần tải lỗi.

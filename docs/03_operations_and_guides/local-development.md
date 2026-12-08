@@ -16,12 +16,11 @@ Nếu đã có `.env`, đối chiếu từng khóa với mẫu và giữ cặp t
 | --- | --- |
 | `POSTGRES_OWNER_USERNAME`, `POSTGRES_OWNER_PASSWORD` | Tài khoản owner bootstrap PostgreSQL. Volume mới mặc định dùng `bluemoon_owner`. |
 | `DB_USERNAME`, `DB_PASSWORD` | Tài khoản ứng dụng `bluemoon_app` và mật khẩu đặt khi tạo role. |
-| `spring.security.user.name`, `spring.security.user.password` | Tài khoản demo trên trình duyệt. Dùng username `admin` và mật khẩu demo riêng. |
 | `POSTGRES_LOCAL_PORT`, `DB_URL` | Cổng PostgreSQL và URL JDBC. Nếu đổi cổng sang `15432`, dùng `jdbc:postgresql://127.0.0.1:15432/bluemoon`. |
 | `PORT`, `server.address` | Cổng HTTP, mặc định `8080`, và địa chỉ loopback `127.0.0.1`. |
 | `JPA_DDL_AUTO` | Dùng `validate` để Hibernate kiểm tra schema. |
 
-Thay cả ba placeholder bằng mật khẩu khác nhau. Dùng chuỗi chữ và số dài để tránh ký tự được Compose hoặc Java properties diễn giải. Giữ mật khẩu trong `.env` local đã được Git bỏ qua. Biến môi trường từ terminal hoặc IDE được ưu tiên hơn `.env`. Mở terminal mới hoặc xóa các giá trị ghi đè cũ trong cấu hình Run của IDE nếu gặp sai lệch.
+Thay cả hai placeholder `POSTGRES_OWNER_PASSWORD` và `DB_PASSWORD` bằng mật khẩu khác nhau. Dùng chuỗi chữ và số dài để tránh ký tự được Compose hoặc Java properties diễn giải. Giữ mật khẩu trong `.env` local đã được Git bỏ qua. Biến môi trường từ terminal hoặc IDE được ưu tiên hơn `.env`. Mở terminal mới hoặc xóa các giá trị ghi đè cũ trong cấu hình Run của IDE nếu gặp sai lệch.
 
 ## 2. Khởi động PostgreSQL
 
@@ -74,7 +73,7 @@ Linux/macOS:
 sh ./mvnw spring-boot:run
 ```
 
-Mở [danh mục căn hộ](http://127.0.0.1:8080/admin/apartments). Nếu đã đổi `PORT`, thay cổng trong URL. Spring Security sẽ chuyển tới `/login`. Đăng nhập bằng `admin` và mật khẩu ở `spring.security.user.password`. Đây là tài khoản demo local của Spring Security. Phần đăng nhập bằng tài khoản database do Hoà tích hợp.
+Mở [danh mục căn hộ](http://127.0.0.1:8080/admin/apartments). Nếu đã đổi `PORT`, thay cổng trong URL. Spring Security sẽ chuyển tới `/login`. Đăng nhập bằng tài khoản mẫu đã nạp từ `database/seed_data.sql` (`admin`, `ketoan` hoặc `thuquy` với mật khẩu `Password@123`). Lưu ý hệ thống tự khóa tạm 15 phút sau 5 lần nhập sai liên tiếp.
 
 - Kiểm tra danh sách và bộ lọc tầng.
 - Mở **Create apartment** hoặc **Edit** trên dữ liệu mẫu.
@@ -86,7 +85,7 @@ Mở [danh mục căn hộ](http://127.0.0.1:8080/admin/apartments). Nếu đã 
 | --- | --- |
 | Cổng đã được sử dụng | Đổi `POSTGRES_LOCAL_PORT` cùng cổng trong `DB_URL`, hoặc đổi `PORT` nếu xung đột ở ứng dụng. |
 | `password authentication failed` | Kiểm tra đúng cặp `DB_USERNAME` và `DB_PASSWORD` của volume đang chạy. Thử lệnh TCP ở mục 2. |
-| Đăng nhập thất bại | Kiểm tra mật khẩu demo, thư mục chạy và cấu hình ghi đè từ terminal/IDE. Khởi động lại ứng dụng sau khi sửa `.env`. |
+| Đăng nhập thất bại | Kiểm tra lại tài khoản/mật khẩu seed (`admin` / `Password@123`), xem tài khoản có đang `is_active = TRUE` hoặc bị khóa tạm `locked_until` sau 5 lần nhập sai không. |
 | `403` khi mở danh mục | Mở cửa sổ ẩn danh mới, đăng nhập bằng `admin` và kiểm tra database local có dòng `admin` đang hoạt động với quyền `ROLE_ADMIN`. |
 | `Schema-validation` | Kiểm tra URL trỏ đúng database, phiên bản schema và quyền app role. Dùng quy trình chuyển đổi riêng cho database đã có dữ liệu. |
 

@@ -66,6 +66,8 @@ Các tệp dưới đây là sản phẩm dự kiến, không phải báo cáo �
 - `docs/sprints/sprint-1/UAT_REPORT_SPRINT_1.md` — Khánh ghi kết quả, Sơn nghiệm thu nội bộ.
 - `docs/sprints/sprint-1/SPRINT_1_TEST_REPORT.md` — Huy tổng hợp test/coverage.
 
+> **Lưu trữ lịch sử:** Thư mục `docs/archive/` lưu các thiết kế sơ khởi và báo cáo kiểm tra cũ đã được thay thế (ví dụ: bản ERD 02/11/2026, báo cáo scaffold 31/10/2026). AI Agent và thành viên không cần đọc thư mục này cho công việc triển khai hiện tại trừ khi cần đối chiếu lịch sử.
+
 Các phát hiện ngoài đợt này (đối soát seed, thiết kế cư dân nhiều căn hộ, cập nhật căn cứ pháp lý) vẫn cần xử lý riêng; đồng bộ tài liệu không phải xác nhận tuân thủ pháp lý toàn diện.
 
 ## Đồng bộ dữ liệu Sprint 1 — quyết định 04/11/2026
