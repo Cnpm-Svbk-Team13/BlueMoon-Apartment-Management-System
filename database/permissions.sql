@@ -1,6 +1,7 @@
--- BlueMoon BFMS - Sprint 1 application privileges, PostgreSQL 16/17.
+-- BlueMoon BFMS - Full v1.0 application privileges (14 tables), PostgreSQL 16/17.
 -- Run as the database/schema owner AFTER schema.sql.
 -- The DBA must create bluemoon_app separately and supply its password outside Git.
+-- For upgrading an existing Sprint 1 database, use database/migrations/002_sprint2_3_4_permissions.sql.
 -- psql --set=ON_ERROR_STOP=1 --file=database/permissions.sql.
 
 BEGIN;
@@ -18,11 +19,14 @@ REVOKE CREATE ON SCHEMA public FROM bluemoon_app;
 GRANT USAGE ON SCHEMA public TO bluemoon_app;
 
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM bluemoon_app;
+-- Least privilege (Option 1): bluemoon_app has NO DELETE on any table.
 GRANT SELECT, INSERT, UPDATE
-    ON persons, users, apartments, households, residents
+    ON persons, users, apartments, households, residents,
+       fee_types, invoices, campaign_funds
     TO bluemoon_app;
 GRANT SELECT, INSERT
-    ON household_head_history, audit_logs
+    ON household_head_history, audit_logs,
+       resident_documents, invoice_items, fund_contributions, receipts
     TO bluemoon_app;
 
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM bluemoon_app;

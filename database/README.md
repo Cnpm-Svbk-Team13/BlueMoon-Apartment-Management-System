@@ -1,32 +1,36 @@
-# Cơ sở dữ liệu BlueMoon — Sprint 1
+# Cơ sở dữ liệu BlueMoon — v1.0 (14 bảng)
 
-Cập nhật: 04/11/2026. PostgreSQL 16/17.
+Cập nhật: 08/12/2026 (`#P08`, `#P09`). PostgreSQL 16/17.
 
-## 1. Cấu trúc hiện hành
+## 1. Cấu trúc hiện hành (14 bảng)
 
-Cơ sở dữ liệu phục vụ US-SEC-01/02, NFR-02 và US-001 / RAW-001/002. Công việc liên quan: DB-01, BE-01/02, DB-02, BE-03; kiểm thử QA-05 và UAT BA-03.
+Cơ sở dữ liệu phục vụ đầy đủ **Sprint 1** (`US-SEC-01/02`, `NFR-02`, `US-001`) và **Sprint 2–3–4** (`US-002` → `US-011`). Thiết kế chính thức nằm tại [ERD v1.0 (14 bảng)](../docs/02_design_and_architecture/erd.md); thiết kế nền Sprint 1 (7 bảng) được lưu tham khảo tại [ERD Sprint 1](../docs/02_design_and_architecture/erd_sprint_1_proposal.md).
 
-| Bảng | Mục đích |
-|---|---|
-| `users` | Tài khoản đăng nhập, vai trò, trạng thái hoạt động và khóa tạm |
-| `persons` | Hồ sơ cá nhân dùng chung: tên, CCCD, liên hệ, ngày sinh |
-| `apartments` | Mã căn, tầng, diện tích thông thủy, loại và trạng thái mặt bằng |
-| `households` | Hộ gắn với căn hộ và người đại diện |
-| `residents` | Liên kết người với hộ, quan hệ và trạng thái cư trú |
-| `household_head_history` | Lịch sử chủ hộ, snapshot và tài khoản thực hiện |
-| `audit_logs` | Nhật ký thao tác |
+| # | Bảng | Nhóm | Mục đích | Quyền `bluemoon_app` |
+|---|---|---|---|---|
+| 1 | `persons` | Sprint 1 + `US-002` | Hồ sơ cá nhân dùng chung (tên, CCCD, ngày cấp/nơi cấp CCCD, liên hệ, ngày sinh, giới tính) | `SELECT, INSERT, UPDATE` |
+| 2 | `users` | Sprint 1 | Tài khoản đăng nhập, vai trò, trạng thái hoạt động và khóa tạm | `SELECT, INSERT, UPDATE` |
+| 3 | `apartments` | Sprint 1 | Mã căn, tầng (1–30), diện tích thông thủy `DECIMAL(12,2) > 0`, loại và trạng thái | `SELECT, INSERT, UPDATE` |
+| 4 | `households` | Sprint 1 | Hộ gắn cố định với căn hộ và người đại diện (tối đa 1 `ACTIVE`/căn) | `SELECT, INSERT, UPDATE` |
+| 5 | `residents` | Sprint 1 + `US-002/003` | Liên kết người với hộ, quan hệ và trạng thái cư trú (`THUONG_TRU`, `TAM_TRU`, `TAM_VANG`) | `SELECT, INSERT, UPDATE` |
+| 6 | `household_head_history` | Sprint 1 | Lịch sử chủ hộ, JSONB snapshot và tài khoản thực hiện (append-only) | `SELECT, INSERT` |
+| 7 | `audit_logs` | Sprint 1 | Nhật ký thao tác hệ thống (append-only) | `SELECT, INSERT` |
+| 8 | `resident_documents` | Sprint 2 (`US-002`) | Metadata tệp đính kèm nhân khẩu (`<= 5 MB`, ảnh/PDF; file lưu ngoài DB) | `SELECT, INSERT` |
+| 9 | `fee_types` | Sprint 3 (`US-005`) | Biểu phí bắt buộc theo m² (`SERVICE_MANDATORY`: `2.500..16.500`, `MANAGEMENT_MANDATORY`: `>= 7.000`) | `SELECT, INSERT, UPDATE` |
+| 10 | `invoices` | Sprint 3 (`US-006/007/011`) | Hóa đơn phí bắt buộc hàng tháng, kèm khóa lạc quan `version BIGINT` (`@Version`) | `SELECT, INSERT, UPDATE` |
+| 11 | `invoice_items` | Sprint 3 (`US-006`) | Chi tiết từng khoản phí trong hóa đơn (`ROUND(quantity * unit_price, 2)`) | `SELECT, INSERT` |
+| 12 | `campaign_funds` | Sprint 4 (`US-008`) | Đợt vận động quỹ tự nguyện độc lập (`ACTIVE` / `CLOSED`) | `SELECT, INSERT, UPDATE` |
+| 13 | `fund_contributions` | Sprint 4 (`US-009/010`) | Ghi nhận đóng góp tự nguyện tùy tâm `>= 0` VNĐ (không nhân m², không thành nợ) | `SELECT, INSERT` |
+| 14 | `receipts` | Sprint 3–4 (`US-007/009`) | Chứng từ/biên lai append-only với ràng buộc XOR (`MANDATORY_FEE` ↔ `invoice_id` hoặc `VOLUNTARY_FUND` ↔ `fund_contribution_id`) | `SELECT, INSERT` |
 
-Thiết kế: [ERD Sprint 1](../docs/02_design_and_architecture/erd_sprint_1_proposal.md). Tên cột/Java/DTO: [DATA_NAMING_CONVENTIONS.md](../docs/sprints/sprint-1/DATA_NAMING_CONVENTIONS.md).
+> **Nguyên tắc đặc quyền tối thiểu (Phương án 1):** `bluemoon_app` **không được cấp quyền `DELETE`** trên bất kỳ bảng nào trong 14 bảng. Riêng `household_head_history`, `audit_logs` và `receipts` có thêm trigger `reject_history_mutation()` chặn `UPDATE`, `DELETE`, `TRUNCATE`.
 
-| Tệp | Nội dung |
-|---|---|
-| [schema.sql](schema.sql) | Tạo 7 bảng, khóa, ràng buộc, index và trigger |
-| [permissions.sql](permissions.sql) | Cấp quyền tối thiểu cho role ứng dụng `bluemoon_app`; chạy bằng owner |
-| [seed_data.sql](seed_data.sql) | Dữ liệu giả để phát triển, kiểm thử và demo Sprint 1 |
+---
 
-## 2. Khởi tạo
+## 2. Hai đường triển khai: Cài mới vs Nâng cấp từ Sprint 1
 
-Chọn một database PostgreSQL trống do role owner quản lý. DBA tạo riêng login `bluemoon_owner` và `bluemoon_app`, cấp mật khẩu qua secret/môi trường, không ghi mật khẩu vào Git. Chạy bootstrap và script quyền bằng owner:
+### Đường A — Cài mới trên database PostgreSQL trống (CI / Máy mới / Chấm bài)
+Chạy bằng owner (`bluemoon_owner`) theo đúng thứ tự:
 
 ```bash
 psql -h <HOST> -p <PORT> -U bluemoon_owner -d <DATABASE> -v ON_ERROR_STOP=1 -f database/schema.sql
@@ -34,63 +38,68 @@ psql -h <HOST> -p <PORT> -U bluemoon_owner -d <DATABASE> -v ON_ERROR_STOP=1 -f d
 psql -h <HOST> -p <PORT> -U bluemoon_owner -d <DATABASE> -v ON_ERROR_STOP=1 -f database/seed_data.sql
 ```
 
-Nếu dùng SSH tunnel từ máy cá nhân tới VM, HOST là `127.0.0.1`, PORT là cổng local đã chuyển tiếp, ví dụ `15432`.
+### Đường B — Nâng cấp database đang chạy từ Sprint 1 (không mất dữ liệu)
+Khi database đã khởi tạo 7 bảng Sprint 1 (có hoặc chưa có dữ liệu thực tế), **không** chạy lại `schema.sql`. Dừng ứng dụng và chạy bộ migration `002` bằng owner:
 
-Mỗi script dùng một transaction: lỗi thì rollback, không giữ kết quả một phần. `ON_ERROR_STOP=1` giúp psql dừng ngay khi lỗi. Trong DBeaver/pgAdmin, chạy từng script và cấu hình dừng khi lỗi; nếu phiên còn trong transaction lỗi, dùng `ROLLBACK;` trước khi tiếp tục.
+```bash
+psql -h <HOST> -p <PORT> -U bluemoon_owner -d <DATABASE> -v ON_ERROR_STOP=1 -f database/migrations/002_sprint2_3_4_schema.sql
+psql -h <HOST> -p <PORT> -U bluemoon_owner -d <DATABASE> -v ON_ERROR_STOP=1 -f database/migrations/002_sprint2_3_4_permissions.sql
+# Chỉ chạy seed migration trên môi trường dev/demo khi 7 bảng mới còn rỗng:
+psql -h <HOST> -p <PORT> -U bluemoon_owner -d <DATABASE> -v ON_ERROR_STOP=1 -f database/migrations/002_sprint2_3_4_seed.sql
+```
 
-- Schema chỉ dùng để khởi tạo, không tự nâng cấp bảng đã có. Báo “relation already exists” thì dừng và kiểm tra cấu trúc hoặc chọn database thử nghiệm trống; không tự xóa bảng để chạy lại.
-- Seed là thao tác maintenance-only: dừng ứng dụng và writer khác trước khi chạy. Seed yêu cầu **cả 7 bảng không có bản ghi**, timeout sau 2 giây nếu không lấy được khóa. Chạy lần hai hoặc chạy trên database đã nhập một phần sẽ báo lỗi trước khi chèn; mọi lỗi rollback toàn bộ. Seed không tự xóa dữ liệu hoặc đặt lại mật khẩu.
-- Chỉ nạp seed vào môi trường phát triển/demo, không dùng cùng hồ sơ cư dân thật.
+Nếu dùng SSH tunnel tới VM, `HOST` là `127.0.0.1`, `PORT` là cổng local đã forward (ví dụ `15432`).
+
+- Mỗi script chạy trong 1 transaction (`BEGIN ... COMMIT;`): lỗi bất kỳ bước nào sẽ rollback toàn bộ.
+- `schema.sql` chỉ dùng cho database trống (không dùng `IF NOT EXISTS`).
+- `seed_data.sql` yêu cầu **cả 14 bảng rỗng**; `002_sprint2_3_4_seed.sql` chỉ yêu cầu **7 bảng mới rỗng** (và giữ nguyên 100% dữ liệu 7 bảng Sprint 1). Tuyệt đối không nạp seed vào database có dữ liệu cư dân thật.
+
+---
 
 ## 3. Dữ liệu mẫu và tài khoản thử
 
 | Tài khoản | Vai trò | Hoạt động |
 |---|---|---|
-| `admin` | ROLE_ADMIN | Có |
-| `ketoan` | ROLE_ACCOUNTANT | Có |
-| `thuquy` | ROLE_CASHIER | Có |
-| `bqt_inactive` | ROLE_ACCOUNTANT | Không |
+| `admin` | `ROLE_ADMIN` | Có |
+| `ketoan` | `ROLE_ACCOUNTANT` | Có |
+| `thuquy` | `ROLE_CASHIER` | Có |
+| `bqt_inactive` | `ROLE_ACCOUNTANT` | Không |
 
-Mật khẩu demo chung: `Password@123`, lưu bằng BCrypt cost 10. Đây là mật khẩu mẫu công khai, không phải mật khẩu kết nối PostgreSQL. Tài khoản resident portal không nằm trong dữ liệu demo Sprint 1.
+Mật khẩu demo chung: `Password@123` (BCrypt cost 10).
 
-Seed có **4 tài khoản, 11 hồ sơ cá nhân, 7 căn, 3 hộ, 6 bản ghi cư trú, 4 sự kiện chủ hộ và 4 nhật ký**. Các căn đại diện đủ KIOT, COMMERCIAL, RESIDENTIAL, PENTHOUSE; có thường trú, tạm trú, tạm vắng và một trẻ chưa có CCCD.
+- **Phần Sprint 1 (giữ nguyên):** 4 tài khoản, 11 hồ sơ cá nhân, 7 căn hộ, 3 hộ, 6 bản ghi cư trú, 4 sự kiện chủ hộ, 4 nhật ký.
+- **Phần Sprint 2–3–4 (mới):** 2 biểu phí (`FEE-SVC` `8.000` đ/m², `FEE-MGT` `7.500` đ/m²), 3 hóa đơn tháng 11/2026 (`P.601` `PAID`, `P.602` & `P.1204` `UNPAID`), 6 chi tiết hóa đơn, 2 đợt quỹ (`FUND-NGHEO-2026` `ACTIVE`, `FUND-BAOLUT-2026` `CLOSED`), 2 đóng góp (`200.000` đ và `0` đ), 3 biên lai (`1 MANDATORY_FEE` + `2 VOLUNTARY_FUND`).
 
-P.601 có người đại diện ban đầu là Nguyễn An Mẫu, sau đó chuyển sang Trần Lan Mẫu. Hộ hiện tại tham chiếu Lan, lịch sử giữ cả hai hồ sơ qua snapshot. Mã quan hệ HEAD/SPOUSE/CHILD/PARENT/TENANT/OTHER đã chốt. P.601 và P.602 cùng tầng 6 nhưng có loại khác nhau.
+---
 
-## 4. Trigger và trách nhiệm ứng dụng
+## 4. Kiểm tra cấu trúc & đối soát trên PostgreSQL 17 cô lập
 
-- `set_row_updated_at`: dùng chung cho 5 bảng có updated_at, giữ created_at và cập nhật updated_at khi sửa. INSERT bỏ qua timestamps thì DEFAULT điền thời gian. CURRENT_TIMESTAMP lấy thời điểm bắt đầu transaction.
-- `validate_household_head`, `protect_household_head_profile`: người đại diện phải có CCCD và SĐT, không được sửa mất các thông tin bắt buộc khi còn được hộ tham chiếu.
-- `is_valid_head_snapshot`: kiểm tra object JSONB, khóa bắt buộc, kiểu và định dạng; không xác minh nội dung có đúng là dữ liệu trước/sau thực tế.
-- `reject_history_mutation`: chặn sửa/xóa/truncate lịch sử và audit. Trigger không thay thế việc giới hạn quyền tài khoản database.
-- CHECK/FK/UNIQUE bảo vệ diện tích, tầng và loại độc lập, CCCD, thời hạn cư trú, một hộ ACTIVE/căn và một hồ sơ cư trú/người.
-- Service vẫn phải kiểm tra email, ngày sinh khi khai báo cư dân, danh mục quan hệ, phân quyền, BCrypt và quy tắc khóa đăng nhập.
-- Service lấy changed_by_user_id từ phiên đăng nhập; ghi thay đổi hộ/hồ sơ, snapshot và audit trong cùng transaction. Trigger không tự xác định tài khoản web hoặc tự sinh lịch sử.
-- Snapshot có khóa `full_name`, `national_id`, `phone`, `email`. Đây là dữ liệu nhạy cảm, chỉ hiển thị cho người có quyền.
-
-## 5. Kiểm tra sau khi nạp
+Kiểm tra đếm nhanh sau khi nạp:
 
 ```sql
-SELECT 'users' AS table_name, count(*) FROM users
-UNION ALL SELECT 'persons', count(*) FROM persons
+SELECT 'persons' AS table_name, count(*) FROM persons
+UNION ALL SELECT 'users', count(*) FROM users
 UNION ALL SELECT 'apartments', count(*) FROM apartments
 UNION ALL SELECT 'households', count(*) FROM households
 UNION ALL SELECT 'residents', count(*) FROM residents
 UNION ALL SELECT 'household_head_history', count(*) FROM household_head_history
-UNION ALL SELECT 'audit_logs', count(*) FROM audit_logs;
+UNION ALL SELECT 'audit_logs', count(*) FROM audit_logs
+UNION ALL SELECT 'resident_documents', count(*) FROM resident_documents
+UNION ALL SELECT 'fee_types', count(*) FROM fee_types
+UNION ALL SELECT 'invoices', count(*) FROM invoices
+UNION ALL SELECT 'invoice_items', count(*) FROM invoice_items
+UNION ALL SELECT 'campaign_funds', count(*) FROM campaign_funds
+UNION ALL SELECT 'fund_contributions', count(*) FROM fund_contributions
+UNION ALL SELECT 'receipts', count(*) FROM receipts;
 ```
 
-Kết nối Spring Boot bằng DB_URL, `DB_USERNAME=bluemoon_app`, DB_PASSWORD và `JPA_DDL_AUTO=validate`. Role ứng dụng không sở hữu bảng, không được ALTER/TRIGGER/TRUNCATE; history/audit chỉ cho SELECT/INSERT. Không commit mật khẩu kết nối hoặc để Hibernate tự đổi cấu trúc database dùng chung.
+Chạy bộ kiểm chứng tự động 14 bảng và đối soát 100% giữa **Đường A (cài mới)** và **Đường B (Sprint 1 + migration 002)** trên Docker PostgreSQL 17 cô lập:
 
-Chạy DDL và seed thành công chỉ xác nhận khởi tạo dữ liệu. Nghiệp vụ cần test Service/Controller, UAT và kiểm tra PostgreSQL phù hợp trước nghiệm thu Sprint; H2 smoke test không thay thế kiểm tra DDL/trigger.
+```powershell
+python database/tests/verify_sprint2_3_4_db.py --image postgres:17-alpine
+```
 
-## 6. Quyết định dữ liệu 04/11/2026
-
-- users chỉ lưu tài khoản và person_id UNIQUE NOT NULL; tên/email/điện thoại ở persons. Hồ sơ có tài khoản cần email/SĐT; email duy nhất trong tập người có tài khoản, không duy nhất toàn bộ persons.
-- Hộ gắn cố định một căn; chuyển căn kết thúc hộ cũ, tạo hộ mới. `moved_out_date` NULL với ACTIVE; hộ đã kết thúc được để NULL nếu chưa rõ ngày. Lịch sử chỉ lưu household_id, truy căn qua hộ; không có apartment_id/event_type trong lịch sử. Event type suy từ cặp ID.
-- Username/email lưu lowercase; mã căn/mã hộ lưu uppercase; các chuỗi nghiệp vụ phải được trim trước khi ghi. Database từ chối dạng chưa chuẩn hóa.
-- Loại mặt bằng độc lập tầng. status chỉ VACANT/OCCUPIED do BQT xác nhận; không quản lý sửa chữa.
-- Ghi persons/users/households/residents yêu cầu READ COMMITTED, cùng advisory lock (3180,13) trước khóa hàng. Kiểm tra hồ sơ tài khoản và HEAD hoãn cuối transaction. Đây là khóa thô có giới hạn thông lượng, chưa nghiệm thu NFR.
-- Dữ liệu tham khảo thử nghiệm, không là migration. Không nạp cùng dữ liệu thật.
-- Kiểm tra mới: `python database/tests/verify_erd_revision.py --image postgres:17-alpine` và lặp với `postgres:16-alpine` (Python chuẩn + Docker đang chạy). Runner tạo container riêng không publish cổng, không gắn volume và dọn container trong finally; không truy cập VM.
-- [Báo cáo mới](tests/ERD_REVISION_VERIFICATION.md); [báo cáo cũ](../docs/archive/sprint-1/SPRINT1_SCHEMA_VERIFICATION.md) chỉ là bằng chứng lịch sử.
+Bộ kiểm tra gồm:
+- Khởi tạo đường cài mới và đường nâng cấp Sprint 1 → 002 trên container cô lập (`--network none`).
+- Đối chiếu cấu trúc bảng, cột, kiểu dữ liệu, nullability, default, CHECK/UNIQUE/FK, index, trigger và quyền `bluemoon_app` khớp 100%.
+- Thực thi `database/tests/sprint2_3_4_schema_checks.sql` kiểm chứng các ràng buộc Thông tư 02/2016, Nghị định 93/2021 (`0` đ vs `< 0`), XOR `receipts`, append-only `receipts`, giới hạn upload `<= 5 MB` và chặn `DELETE`/`UPDATE` trái phép từ `bluemoon_app`.

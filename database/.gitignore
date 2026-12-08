@@ -4,3 +4,5 @@ legacy/
 tests/*
 !tests/verify_erd_revision.py
 !tests/ERD_REVISION_VERIFICATION.md
+!tests/sprint2_3_4_schema_checks.sql
+!tests/verify_sprint2_3_4_db.py
