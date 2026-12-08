@@ -77,10 +77,12 @@ flowchart LR
 
 ---
 
-### 📋 Kế hoạch Chi tiết Sprint 1
-*Kế hoạch hành động chi tiết để triển khai Sprint 1:*
+### 📋 Kế hoạch Triển khai Các Sprint
+*Kế hoạch hành động chi tiết theo từng giai đoạn triển khai:*
 
 1. [KE_HOACH_CHI_TIET_SPRINT_1.md](./KE_HOACH_CHI_TIET_SPRINT_1.md): Kế hoạch Chi tiết Triển khai Sprint 1 (Khởi tạo Nền tảng Kiến trúc Spring Boot, Database Schema & Quản lý Tài khoản BQT / Đăng nhập).
+2. [KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md](./KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md): Kế hoạch Triển khai Tổng thể Giai đoạn Cuối — Sprint 2, 3 & 4 (Khóa sổ Sprint 1, Mở rộng CSDL 1 lần, 3 Chặng bàn giao cho `US-002` → `US-011`).
+3. [sprints/sprint-2-3-4/github_issues_backlog.md](./sprints/sprint-2-3-4/github_issues_backlog.md): Danh mục 42 phần việc backlog 2–4 giờ cho Sprint 2, 3 & 4.
 
 ---
 
