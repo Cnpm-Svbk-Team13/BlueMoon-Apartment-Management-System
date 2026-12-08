@@ -1,6 +1,7 @@
 package com.bluemoon.bfms.repository;
 
 import com.bluemoon.bfms.model.Apartment;
+import com.bluemoon.bfms.model.ApartmentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
@@ -56,4 +57,14 @@ public interface ApartmentRepository extends JpaRepository<Apartment, Long> {
      * @return danh sách căn đã sắp xếp theo mã căn
      */
     List<Apartment> findByFloorNumberOrderByRoomNumber(Integer floorNumber);
+
+    /**
+     * Đếm số căn hộ theo trạng thái sử dụng.
+     *
+     * <p>Truy vấn tương đương: {@code SELECT COUNT(a) FROM Apartment a WHERE a.apartmentStatus = ?1}.</p>
+     *
+     * @param status trạng thái căn hộ cần đếm
+     * @return số lượng căn hộ có trạng thái tương ứng
+     */
+    long countByApartmentStatus(ApartmentStatus status);
 }

@@ -66,6 +66,8 @@
             </span>
         </div>
 
+        <a class="button button-quiet" th:href="@{/admin/users/change-password}">Đổi mật khẩu</a>
+
         <form th:action="@{/logout}" method="post" class="logout-form">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <button type="submit" class="button button-quiet">Đăng xuất</button>

@@ -196,6 +196,29 @@ public class ApartmentService {
     }
 
     /**
+     * Thống kê tổng số căn hộ, số căn đang sử dụng và số căn còn trống cho Dashboard.
+     *
+     * @return bộ chỉ số tổng quan căn hộ
+     */
+    @Transactional(readOnly = true)
+    public DashboardStats getDashboardStats() {
+        long total = apartmentRepository.count();
+        long occupied = apartmentRepository.countByApartmentStatus(ApartmentStatus.OCCUPIED);
+        long vacant = apartmentRepository.countByApartmentStatus(ApartmentStatus.VACANT);
+        return new DashboardStats(total, occupied, vacant);
+    }
+
+    /**
+     * Chỉ số thống kê căn hộ hiển thị trên màn hình Dashboard quản trị.
+     *
+     * @param totalApartments tổng số căn hộ
+     * @param occupiedApartments số căn hộ đang sử dụng
+     * @param vacantApartments số căn hộ còn trống
+     */
+    public record DashboardStats(long totalApartments, long occupiedApartments, long vacantApartments) {
+    }
+
+    /**
      * Lấy các căn hộ thuộc một tầng cụ thể.
      *
      * @param floorNumber số tầng cần tra cứu
