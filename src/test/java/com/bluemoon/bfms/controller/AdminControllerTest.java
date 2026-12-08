@@ -3,6 +3,7 @@ package com.bluemoon.bfms.controller;
 import com.bluemoon.bfms.dto.ResetPasswordForm;
 import com.bluemoon.bfms.security.AuthenticatedPrincipal;
 import com.bluemoon.bfms.service.ApartmentAccessService;
+import com.bluemoon.bfms.service.ApartmentService;
 import com.bluemoon.bfms.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +14,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,6 +28,9 @@ class AdminControllerTest {
     private UserService userService;
 
     @Mock
+    private ApartmentService apartmentService;
+
+    @Mock
     private ApartmentAccessService accessService;
 
     @Mock
@@ -35,7 +41,7 @@ class AdminControllerTest {
 
     @BeforeEach
     void setUp() {
-        controller = new AdminController(userService, accessService);
+        controller = new AdminController(userService, apartmentService, accessService);
         when(accessService.requireAdminId(501L)).thenReturn(501L);
     }
 
@@ -69,5 +75,44 @@ class AdminControllerTest {
         assertEquals("admin/reset-password", view);
         assertEquals(502L, model.getAttribute("accountId"));
         assertTrue(errors.hasErrors());
+    }
+
+    @Test
+    void dashboardLoadsApartmentStatsIntoModel() {
+        when(apartmentService.getDashboardStats())
+                .thenReturn(new ApartmentService.DashboardStats(7L, 3L, 4L));
+        when(userService.getAllUsers(501L)).thenReturn(List.of());
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        String view = controller.dashboard(principal, model);
+
+        assertEquals("admin/dashboard", view);
+        assertEquals(7L, model.getAttribute("totalApartments"));
+        assertEquals(3L, model.getAttribute("occupiedApartments"));
+        assertEquals(4L, model.getAttribute("vacantApartments"));
+    }
+
+    @Test
+    void editUserRedirectsWithErrorFlashWhenAccountDoesNotExist() {
+        when(userService.getUserById(999L, 501L))
+                .thenThrow(new IllegalArgumentException("Account does not exist."));
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+
+        String view = controller.editUser(999L, principal, redirect, new ExtendedModelMap());
+
+        assertEquals("redirect:/admin/users", view);
+        assertEquals("Account does not exist.", redirect.getFlashAttributes().get("errorMessage"));
+    }
+
+    @Test
+    void setUserStatusRedirectsWithErrorFlashWhenServiceRejects() {
+        doThrow(new IllegalArgumentException("Account does not exist."))
+                .when(userService).toggleUserStatus(999L, false, 501L, null);
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+
+        String view = controller.updateUserStatus(999L, false, principal, request, redirect);
+
+        assertEquals("redirect:/admin/users", view);
+        assertEquals("Account does not exist.", redirect.getFlashAttributes().get("errorMessage"));
     }
 }

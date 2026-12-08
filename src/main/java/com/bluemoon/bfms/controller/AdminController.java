@@ -5,6 +5,7 @@ import com.bluemoon.bfms.dto.UserForm;
 import com.bluemoon.bfms.model.UserRole;
 import com.bluemoon.bfms.security.AuthenticatedPrincipal;
 import com.bluemoon.bfms.service.ApartmentAccessService;
+import com.bluemoon.bfms.service.ApartmentService;
 import com.bluemoon.bfms.service.UserService;
 import com.bluemoon.bfms.service.UserService.UserSummary;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,17 +34,25 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/admin")
 public class AdminController {
     private final UserService userService;
+    private final ApartmentService apartmentService;
     private final ApartmentAccessService accessService;
 
     public AdminController(
-            UserService userService, ApartmentAccessService accessService) {
+            UserService userService,
+            ApartmentService apartmentService,
+            ApartmentAccessService accessService) {
         this.userService = userService;
+        this.apartmentService = apartmentService;
         this.accessService = accessService;
     }
 
-    @GetMapping
+    @GetMapping({"", "/dashboard"})
     public String dashboard(@AuthenticationPrincipal AuthenticatedPrincipal principal, Model model) {
         Long actorId = requireAdmin(principal);
+        var stats = apartmentService.getDashboardStats();
+        model.addAttribute("totalApartments", stats.totalApartments());
+        model.addAttribute("occupiedApartments", stats.occupiedApartments());
+        model.addAttribute("vacantApartments", stats.vacantApartments());
         model.addAttribute("users", userService.getAllUsers(actorId));
         return "admin/dashboard";
     }
@@ -96,9 +105,17 @@ public class AdminController {
 
     @GetMapping("/users/{id}/edit")
     public String editUser(@PathVariable Long id,
-            @AuthenticationPrincipal AuthenticatedPrincipal principal, Model model) {
+            @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            RedirectAttributes redirect,
+            Model model) {
         Long actorId = requireAdmin(principal);
-        UserSummary summary = userService.getUserById(id, actorId);
+        UserSummary summary;
+        try {
+            summary = userService.getUserById(id, actorId);
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("errorMessage", exception.getMessage());
+            return "redirect:/admin/users";
+        }
 
         UserForm form = new UserForm();
         form.setUsername(summary.username());
@@ -216,8 +233,13 @@ public class AdminController {
 
     private String setUserStatus(Long id, boolean active, AuthenticatedPrincipal principal,
             HttpServletRequest request, RedirectAttributes redirect) {
-        userService.toggleUserStatus(
-                id, active, requireAdmin(principal), request.getRemoteAddr());
+        Long actorId = requireAdmin(principal);
+        try {
+            userService.toggleUserStatus(id, active, actorId, request.getRemoteAddr());
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("errorMessage", exception.getMessage());
+            return "redirect:/admin/users";
+        }
         redirect.addFlashAttribute("successMessage", "Cập nhật trạng thái tài khoản thành công.");
         return "redirect:/admin/users";
     }
