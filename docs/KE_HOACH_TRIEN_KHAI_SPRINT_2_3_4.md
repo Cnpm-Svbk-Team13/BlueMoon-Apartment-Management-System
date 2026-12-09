@@ -2,8 +2,8 @@
 ## Dự án: BlueMoon BFMS — Phần mềm Quản lý Chung cư BlueMoon
 ### Học phần: Nhập môn Công nghệ Phần mềm (IT3180) — Nhóm 13, SoICT / HUST
 
-**Phiên bản:** 1.0 (Chốt ngày 08/12/2026)  
-**Khung thời gian:** 3 tuần (**08/12/2026 – 28/12/2026**)  
+**Phiên bản:** 1.1 (Chốt lịch ban đầu 08/12/2026; điều chỉnh mốc kết thúc về **24/12/2026** kèm ước lượng AI ngày 09/12/2026)  
+**Khung thời gian:** 16 ngày (**08/12/2026 – 24/12/2026**)  
 **Phạm vi cam kết:** Khóa sổ hồ sơ Sprint 1 + Triển khai đầy đủ **10 User Stories còn lại (`US-002` → `US-011`)**  
 **Tài liệu backlog đi kèm:** [github_issues_backlog.md](./sprints/sprint-2-3-4/github_issues_backlog.md)  
 **Nguồn chuẩn quy chiếu:** [PROJECT_CONVENTIONS.md](./PROJECT_CONVENTIONS.md) | [05_chi_tiet_us_va_acceptance_criteria.md](./01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md) | [07_traceability_matrix_va_quan_ly_rui_ro.md](./01_requirements_and_planning/07_traceability_matrix_va_quan_ly_rui_ro.md)
@@ -20,16 +20,18 @@
 
 ```mermaid
 flowchart LR
-    W0["Chặng 0: 08/12 - 11/12 (Khóa sổ Sprint 1 + Chốt DDL Tài chính)"]
-    W1["Chặng 1 / Sprint 2: 09/12 - 14/12 (US-002, US-003, US-004 -> v0.2)"]
-    W2["Chặng 2 / Sprint 3: 15/12 - 21/12 (US-005, US-006, US-007 -> v0.3)"]
-    W3["Chặng 3 / Sprint 4: 22/12 - 28/12 (US-008..US-011, UAT & Bảo vệ -> v1.0)"]
+    W0["Chặng 0: 08/12 - 11/12 (Khóa sổ S1 + Chốt DDL Tài chính)"]
+    W1["Chặng 1 / Sprint 2: 11/12 - 14/12 (US-002, US-003, US-004 -> v0.2)"]
+    W2["Chặng 2 / Sprint 3: 14/12 - 18/12 (US-005, US-006, US-007 -> v0.3)"]
+    W3["Chặng 3 / Sprint 4: 17/12 - 24/12 (US-008..US-011, UAT & Bảo vệ -> v1.0)"]
 
     W0 --> W1
     W0 --> W2
     W1 --> W2
     W2 --> W3
 ```
+
+> **Chiến lược rút gọn về 24/12/2026:** Sử dụng AI hỗ trợ sinh khung Entity/DTO/CRUD/UI/Unit Test (giảm ~40–50% giờ code thuần, còn ~90–102h thực tế trên 151h ước lượng kỹ thuật), kết hợp gối đầu Backend Chặng sau (`#P19` ngày 14/12, `#P30` ngày 17/12) ngay khi xong DDL `#P08` để giữ trọn 2 ngày đệm `23/12–24/12` cho UAT và nghiệm thu.
 
 ---
 
@@ -47,7 +49,7 @@ flowchart LR
    - **Excel (`.xlsx`):** `org.apache.poi:poi-ooxml` phục vụ `US-004`, `US-010`, `US-011`.
    - **PDF tiếng Việt:** `com.github.librepdf:openpdf` kết hợp font Unicode tiếng Việt nhúng sẵn trong `src/main/resources/fonts/` để xuất Phiếu thu (`US-007`), Phiếu xác nhận quỹ tự nguyện (`US-009`) và biểu mẫu báo cáo hành chính/tài chính (`US-004`, `US-010`, `US-011`).
 4. **Hạn cứng khóa sổ Sprint 1 (`10/12/2026`):**
-   - Nhóm Dev đẩy ngay PR hotfix cuối Sprint 1 (sửa lỗi 404 `/admin/dashboard`, nạp thống kê căn hộ trên Dashboard, gắn nút **Đổi mật khẩu** lên [layout.html](../src/main/resources/templates/fragments/layout.html), và trả flash error cho `setUserStatus`/`editUser` trong [AdminController.java](../src/main/java/com/bluemoon/bfms/controller/AdminController.java)).
+   - PR hotfix cuối Sprint 1 (`#83`, commit `2f51066` — `#P04`, `#P05`) đã được merge vào `main` (sửa route `/admin/dashboard`, nạp thống kê căn hộ trên Dashboard, gắn nút **Đổi mật khẩu** lên [layout.html](../src/main/resources/templates/fragments/layout.html), và trả flash error cho `setUserStatus`/`editUser` trong [AdminController.java](../src/main/java/com/bluemoon/bfms/controller/AdminController.java)).
    - Huy nộp 1 PR QA chốt Sprint 1 (`docs/sprints/sprint-1/SPRINT_1_TEST_REPORT.md` kèm đồ thị CFG, Decision Table 5 Rules Căn hộ, kết quả `Sprint1PostgresTest` và JaCoCo `>= 85%`).
    - Khánh hoàn thiện `docs/sprints/sprint-1/UAT_SCENARIOS_SPRINT_1.md`, thực thi UAT trên trình duyệt kết nối PostgreSQL thật và nộp `docs/sprints/sprint-1/UAT_REPORT_SPRINT_1.md`.
 
@@ -80,53 +82,53 @@ Mọi mã nguồn và kiểm thử trong 3 chặng bắt buộc tuân thủ các
 
 ### 4.1. Chặng 0 (08/12 – 11/12): Khóa sổ Sprint 1 & Mở rộng DB 1 lần
 - **Hạng mục chính:**
-  - PR Hotfix Sprint 1: [AdminController.java](../src/main/java/com/bluemoon/bfms/controller/AdminController.java), [ApartmentService.java](../src/main/java/com/bluemoon/bfms/service/ApartmentService.java), [layout.html](../src/main/resources/templates/fragments/layout.html).
-  - Hoàn tất PR QA Sprint 1 & UAT Sprint 1 trước hạn cứng **10/12/2026**.
-  - Mở rộng bộ bootstrap đầy đủ [schema.sql](../database/schema.sql), [permissions.sql](../database/permissions.sql), [seed_data.sql](../database/seed_data.sql) và tạo bộ nâng cấp `database/migrations/002_sprint2_3_4_{schema,permissions,seed}.sql` (dự kiến tạo ở Chặng 0); kiểm chứng cả 2 đường trên PostgreSQL 17 cô lập với `database/tests/sprint2_3_4_schema_checks.sql`.
-  - Cập nhật [pom.xml](../pom.xml) với `poi-ooxml`, `openpdf` và font Unicode tiếng Việt.
+  - PR Hotfix Sprint 1 (`#83` / `2f51066` — `#P04`, `#P05`): đã merge vào `main` ([AdminController.java](../src/main/java/com/bluemoon/bfms/controller/AdminController.java), [ApartmentService.java](../src/main/java/com/bluemoon/bfms/service/ApartmentService.java), [layout.html](../src/main/resources/templates/fragments/layout.html)).
+  - Hoàn tất PR QA Sprint 1 & UAT Sprint 1 trước hạn cứng **10/12/2026 (tối)**.
+  - Mở rộng bộ bootstrap đầy đủ [schema.sql](../database/schema.sql) và tạo `database/migrations/002_sprint2_3_4_schema.sql` (`#P08`, hạn **10/12 chiều**); hoàn tất `permissions`/`seed`, `002_sprint2_3_4_{permissions,seed}.sql` và kiểm chứng trên PostgreSQL 17 với `database/tests/sprint2_3_4_schema_checks.sql` (`#P09`, hạn **11/12 sáng**).
+  - Cập nhật [pom.xml](../pom.xml) với `poi-ooxml`, `openpdf` và font Unicode tiếng Việt (`#P10`, hạn **11/12 trưa**).
 
-### 4.2. Chặng 1 / Sprint 2 (09/12 – 14/12): Nhân khẩu, Cư trú & Báo cáo Hành chính (`v0.2`)
+### 4.2. Chặng 1 / Sprint 2 (11/12 – 14/12): Nhân khẩu, Cư trú & Báo cáo Hành chính (`v0.2`)
 - **Truy vết:** `US-002` (`RAW-003..005, 007..008`), `US-003` (`RAW-006`), `US-004` (`RAW-009..010`).
 - **Route & Phân quyền (`SecurityConfig`):** `/admin/residents/**` cho `ROLE_ADMIN`, `ROLE_ACCOUNTANT`.
 - **Thành phần triển khai:**
   - Model/Repo/DTO: cập nhật `Person`, thêm `ResidentDocument`, `ResidentDocumentRepository`, `ResidentForm`, `ResidentFilterForm`, `ResidentSummaryView`.
   - Service: `ResidentService` (CRUD nhân khẩu trong hộ `ACTIVE`, chặn trùng CCCD toàn cục, đổi trạng thái cư trú kèm `AuditLog`, upload/download tệp đính kèm `<= 5MB`), `ResidentReportService` (lọc khoảng tầng/mã căn/trạng thái, tìm kiếm nhanh, xuất Excel `.xlsx` & PDF `.pdf`).
   - Controller & Views: `ResidentController`, `templates/admin/residents.html`, `templates/admin/resident-form.html` (kèm JS toggle ngày bắt đầu/kết thúc khi chọn Tạm trú/Tạm vắng).
-- **Mốc Code Freeze & Merge Chặng 1:** **14/12/2026** → Bản dựng `v0.2`.
+- **Mốc Code Freeze, Merge & UAT Chặng 1:** **14/12/2026 (tối)** → Bản dựng `v0.2`.
 
-### 4.3. Chặng 2 / Sprint 3 (15/12 – 21/12): Biểu phí, Tính phí tự động & Gạch nợ quầy (`v0.3`)
+### 4.3. Chặng 2 / Sprint 3 (14/12 – 18/12): Biểu phí, Tính phí tự động & Gạch nợ quầy (`v0.3`)
 - **Truy vết:** `US-005` (`RAW-011, 013..014`), `US-006` (`RAW-012, 015`), `US-007` (`RAW-016..017, 020`).
 - **Route & Phân quyền (`SecurityConfig`):** `/admin/fees/**` và `/admin/invoices/**` (`ROLE_ADMIN`, `ROLE_ACCOUNTANT`); `/cashier/payments/**` (`ROLE_ADMIN`, `ROLE_ACCOUNTANT`, `ROLE_CASHIER`).
-- **Thành phần triển khai:**
+- **Thành phần triển khai (gối đầu Entities/DTO từ 14/12):**
   - Model/Repo/DTO: `FeeType`, `FeeCategory`, `Invoice` (`@Version`), `InvoiceItem`, `PaymentStatus`, `Receipt`, `ReceiptType`, `PaymentMethod` và các Repository tương ứng.
   - Service: `FeeTypeService` (biên giá Phí DV & Phí QL + `AuditLog`), `BillingService` (batch lập hóa đơn tháng theo `areaSqm > 0`, chống trùng kỳ, cảnh báo căn hộ bất thường), `PaymentService` (gạch nợ `@Transactional` + `@Version`, sinh `Receipt` loại `MANDATORY_FEE`), `ReceiptPdfService` (xuất Phiếu thu PDF tiếng Việt).
   - Controller & Views: `FeeTypeController`, `BillingController`, `CashierController`; `templates/admin/fees.html`, `templates/admin/fee-form.html`, `templates/admin/invoices.html`, `templates/cashier/payment.html`.
-- **Mốc Code Freeze & Merge Chặng 2:** **21/12/2026** → Bản dựng `v0.3`.
+- **Mốc Code Freeze, Merge & UAT Chặng 2:** **18/12/2026 (tối)** → Bản dựng `v0.3`.
 
-### 4.4. Chặng 3 / Sprint 4 (22/12 – 28/12): Quỹ tự nguyện, Public Mode, Báo cáo nợ & Nghiệm thu (`v1.0`)
+### 4.4. Chặng 3 / Sprint 4 (17/12 – 24/12): Quỹ tự nguyện, Public Mode, Báo cáo nợ & Nghiệm thu (`v1.0`)
 - **Truy vết:** `US-008` (`RAW-021`), `US-009` (`RAW-022..025`), `US-010` (`RAW-026..028`), `US-011` (`RAW-017..019`).
 - **Route & Phân quyền (`SecurityConfig`):** `/admin/funds/**`, `/admin/reports/**` (`ROLE_ADMIN`, `ROLE_ACCOUNTANT`); `/cashier/funds/**` (`ROLE_ADMIN`, `ROLE_ACCOUNTANT`, `ROLE_CASHIER`).
-- **Thành phần triển khai:**
+- **Thành phần triển khai (gối đầu Entities/DTO từ 17/12):**
   - Model/Repo/DTO: `CampaignFund`, `CampaignFundStatus`, `FundContribution`, các Repository và DTO báo cáo.
   - Service: `CampaignFundService` (quản lý đợt vận động, kiểm tra `endDate >= startDate`), `FundContributionService` (ghi nhận `>= 0`, sinh `Receipt` loại `VOLUNTARY_FUND`, xuất PDF "Phiếu xác nhận ủng hộ tự nguyện"), `FinancialReportService` (tổng kết quỹ hỗ trợ **Public Mode** che CCCD/SĐT; danh sách nợ phí & lịch sử thanh toán `US-011`, xuất Excel & PDF).
   - Controller & Views: `FundController`, `ReportController`; `templates/admin/funds.html`, `templates/admin/fund-form.html`, `templates/cashier/fund-contribution.html`, `templates/admin/fund-report.html`, `templates/admin/debt-report.html`.
-- **Chốt hồ sơ & Nghiệm thu v1.0 (`26/12 – 28/12/2026`):**
-  - Chạy `clean verify -Psprint1-quality` (`>= 85%` Service + Controller) + bộ kiểm thử PostgreSQL; xuất `FINAL_TEST_REPORT.md`, `FINAL_UAT_REPORT.md` và Hướng dẫn sử dụng/cài đặt.
+- **Mốc Code Freeze `v1.0` & Final Test Report (`#P38`, `#P41b`):** **22/12/2026 (tối)** (`clean verify -Psprint1-quality` với `>= 85%` Service + Controller + bộ kiểm thử PostgreSQL).
+- **Chốt hồ sơ & Nghiệm thu v1.0 (`23/12 – 24/12/2026`):** Chạy UAT tổng thể `FINAL_UAT_REPORT.md` (`#P39`), Sơn nghiệm thu nội bộ `PM-03` (`#P41a` — **23/12 tối**), hoàn thiện HDSD & kịch bản Demo/Retro (`#P40` — **24/12 chiều**).
 
 ---
 
 ## 5. PHÂN CÔNG 5 THÀNH VIÊN & QUẢN TRỊ CHẤT LƯỢNG
 
-| Thành viên | Vai trò chính | Trách nhiệm sở hữu trong 3 tuần | Tổng ước lượng (42 phần việc) |
+| Thành viên | Vai trò chính | Trách nhiệm sở hữu trong 16 ngày (`09/12–24/12`) | Giờ gốc → Dự kiến với AI |
 |---|---|---|:---:|
-| **TV1: Khánh** | Điều phối Sprint / BA & UAT | Vận hành Kanban/Daily (không gán việc điều phối cho Sơn), khóa sổ UAT Sprint 1 (`10/12`), soạn & chạy UAT Chặng 1–2–3, lập HDSD & kịch bản Demo/Retrospective | **26h** *(7 việc)* |
-| **TV2: Sơn** | Trưởng nhóm / DB & Core BE | Hotfix Sprint 1, mở rộng Schema/Permissions/Seed 1 lần, `US-002`/`003` (Cư dân), `US-007` (Gạch nợ `@Version` & PDF), `US-010`/`011` (Báo cáo & Public Mode), review PR Hoà & xác nhận nghiệm thu nội bộ (`PM-03`) | **39h** *(11 việc)* |
-| **TV3: Hoà** | Tech Lead / Security & Core BE | Cấu hình thư viện Excel/PDF & `SecurityConfig`, `US-004` (Export cư dân), `US-005`/`006` (Biểu phí & Batch hóa đơn), `US-008`/`009` (Quỹ tự nguyện & PDF), review PR Sơn/Đức Anh/Huy | **30h** *(9 việc)* |
-| **TV4: Đức Anh** | Frontend Thymeleaf & UI/UX | Link Đổi mật khẩu, toàn bộ giao diện & JS validation cho Chặng 1 (`residents`), Chặng 2 (`fees`, `invoices`, `payment`), Chặng 3 (`funds`, `fund-contribution`, `fund-report`, `debt-report`) | **30h** *(8 việc)* |
-| **TV5: Huy** | QA Lead & Test Automation | Chốt hồ sơ QA Sprint 1 (`10/12`), Unit/Decision Table/MockMvc/PostgreSQL concurrency tests cho cả 3 chặng, kiểm soát độ bao phủ `>= 85%` và xuất báo cáo Test tổng kết `v1.0` | **26h** *(7 việc)* |
-| **TỔNG CỘNG** | | **Wave 0 (31h) + Wave 1 (28h) + Wave 2 (42h) + Wave 3 (50h)** | **151h** *(42 việc)* |
+| **TV1: Khánh** | Điều phối Sprint / BA & UAT | Vận hành Kanban/Daily (không gán việc điều phối cho Sơn), khóa sổ UAT Sprint 1 (`10/12`), soạn & chạy UAT Chặng 1–2–3, lập HDSD & kịch bản Demo/Retrospective | **26h** → **~18–20h** *(7 việc)* |
+| **TV2: Sơn** | Trưởng nhóm / DB & Core BE | Hotfix Sprint 1 (đã merge `#83`), mở rộng Schema/Permissions/Seed 1 lần (`10–11/12`), `US-002`/`003` (Cư dân), `US-007` (Gạch nợ `@Version` & PDF), `US-010`/`011` (Báo cáo & Public Mode), review PR Hoà & xác nhận nghiệm thu nội bộ (`PM-03`) | **39h** → **~22–25h** *(11 việc)* |
+| **TV3: Hoà** | Tech Lead / Security & Core BE | Cấu hình thư viện Excel/PDF & `SecurityConfig`, `US-004` (Export cư dân), `US-005`/`006` (Biểu phí & Batch hóa đơn), `US-008`/`009` (Quỹ tự nguyện & PDF), review PR Sơn/Đức Anh/Huy | **30h** → **~17–20h** *(9 việc)* |
+| **TV4: Đức Anh** | Frontend Thymeleaf & UI/UX | Link Đổi mật khẩu (đã merge `#83`), toàn bộ giao diện & JS validation cho Chặng 1 (`residents`), Chặng 2 (`fees`, `invoices`, `payment`), Chặng 3 (`funds`, `fund-contribution`, `fund-report`, `debt-report`) | **30h** → **~16–19h** *(8 việc)* |
+| **TV5: Huy** | QA Lead & Test Automation | Chốt hồ sơ QA Sprint 1 (`10/12`), Unit/Decision Table/MockMvc/PostgreSQL concurrency tests cho cả 3 chặng, kiểm soát độ bao phủ `>= 85%` và xuất báo cáo Test tổng kết `v1.0` (`22/12`) | **26h** → **~16–18h** *(7 việc)* |
+| **TỔNG CỘNG** | | **Wave 0 (31h) + Wave 1 (28h) + Wave 2 (42h) + Wave 3 (50h)** | **151h** → **~90–102h** *(42 việc)* |
 
-> **Lưu ý quản trị:** Các con số giờ trên là ước lượng kỹ thuật để cân đối tải công việc; cần rà soát lại lịch học/lịch thi thực tế của từng thành viên trong buổi kickoff ngày 08/12. Quy tắc review bắt buộc: Sơn ↔ Hoà review chéo lẫn nhau; PR của Đức Anh, Huy, Khánh phải có ít nhất Sơn hoặc Hoà duyệt; **không tự duyệt PR**.
+> **Lưu ý quản trị & đường găng (Critical Path):** Các con số giờ gốc (`151h`) là ước lượng kỹ thuật chuẩn; mốc thực tế (`~90–102h`) dự kiến có AI hỗ trợ sinh khung code/test nhưng vẫn cần giữ kỷ luật 3 điểm nghẽn: (1) `#P08` (`10/12 chiều`) & `#P10` (`11/12 trưa`) không được trễ; (2) Hoà gối đầu `#P19` (`14/12`) và `#P30` (`17/12`); (3) Sơn ↔ Hoà review PR trong ngày để giữ 2 ngày đệm `23/12–24/12` cho UAT và nghiệm thu. PR của Đức Anh, Huy, Khánh phải có ít nhất Sơn hoặc Hoà duyệt; **không tự duyệt PR**. Deadline chi tiết từng task xem [github_issues_backlog.md](./sprints/sprint-2-3-4/github_issues_backlog.md).
 
 ---
 
@@ -150,5 +152,5 @@ Mỗi Chặng chỉ được ghi nhận trạng thái theo 4 mức tách biệt:
 ### 6.2. Kiểm thử thủ công (UAT trên trình duyệt + PostgreSQL thật)
 - **Mốc 10/12 (Khóa sổ Sprint 1):** Đăng nhập `admin`, bấm **Tổng quan** (HTTP 200, hiện đúng số liệu căn hộ), mở **Đổi mật khẩu** từ giao diện; xác nhận đầy đủ `SPRINT_1_TEST_REPORT.md` và `UAT_REPORT_SPRINT_1.md`.
 - **Mốc 14/12 (`v0.2`):** Thêm nhân khẩu, thử trùng CCCD ở căn khác (bị chặn), chuyển `TAM_TRU`/`TAM_VANG` (bắt buộc nhập khoảng ngày), upload file `<= 5MB`, xuất `.xlsx` và `.pdf` kiểm tra đúng tiếng Việt.
-- **Mốc 21/12 (`v0.3`):** Thử nhập phí quản lý `< 7,000` (bị chặn), lập bảng kê tháng tự động, đăng nhập `thuquy` gạch nợ và tải Phiếu thu PDF.
-- **Mốc 26–28/12 (`v1.0`):** Tạo đợt vận động, thu `0` đ và `200,000` đ, in Phiếu xác nhận độc lập, bật **Chế độ công khai sảnh** xuất báo cáo đối chiếu che CCCD/SĐT, kiểm tra báo cáo nợ phí `US-011`.
+- **Mốc 18/12 (`v0.3`):** Thử nhập phí quản lý `< 7,000` (bị chặn), lập bảng kê tháng tự động, đăng nhập `thuquy` gạch nợ và tải Phiếu thu PDF.
+- **Mốc 23–24/12 (`v1.0`):** Tạo đợt vận động, thu `0` đ và `200,000` đ, in Phiếu xác nhận độc lập, bật **Chế độ công khai sảnh** xuất báo cáo đối chiếu che CCCD/SĐT, kiểm tra báo cáo nợ phí `US-011`, hoàn tất `FINAL_UAT_REPORT.md`, nghiệm thu nội bộ `PM-03` và bàn giao Demo/HDSD.
