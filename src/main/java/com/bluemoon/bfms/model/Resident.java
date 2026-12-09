@@ -169,4 +169,13 @@ public class Resident {
         this.startDate = startDate;
         this.endDate = endDate;
     }
+
+    /**
+     * Cập nhật ghi chú cư trú cho hồ sơ hiện tại.
+     *
+     * @param notes nội dung ghi chú hoặc {@code null}
+     */
+    public void updateNotes(String notes) {
+        this.notes = notes;
+    }
 }
