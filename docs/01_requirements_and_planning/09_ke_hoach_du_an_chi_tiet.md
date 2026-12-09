@@ -206,4 +206,4 @@ gantt
 
 > Điều chỉnh 01/11/2026: Sơn là trưởng nhóm/DB/Backend; Khánh vận hành Sprint 1 (PM-01), BA/UAT. Khánh chủ trì Review/Retro; Sơn chốt thay đổi phạm vi/ưu tiên sau trao đổi nhóm và xác nhận nghiệm thu nội bộ từ AC/test/UAT. Lịch và backlog chi tiết Sprint 1 theo [quy chuẩn hiện hành](../PROJECT_CONVENTIONS.md).
 >
-> **Cập nhật lịch triển khai 08/12/2026:** Toàn bộ lịch thực thi 3 tuần cuối (Sprint 2, 3, 4: `08/12 – 28/12/2026`) đã được tái lập lịch chính thức tại [Kế hoạch triển khai tổng thể Sprint 2–3–4](../KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md) và [Backlog 2–4h](../sprints/sprint-2-3-4/github_issues_backlog.md). Các bảng WBS/Gantt phía trên được giữ nguyên làm hồ sơ kế hoạch gốc (Bài 4.2 SoICT).
+> **Cập nhật lịch triển khai 09/12/2026:** Toàn bộ lịch thực thi giai đoạn cuối (`08/12 – 24/12/2026`, rút gọn từ mốc `28/12` với hỗ trợ AI và gối đầu chặng) đã được cập nhật chính thức tại [Kế hoạch triển khai tổng thể Sprint 2–3–4](../KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md) và [Backlog 2–4h](../sprints/sprint-2-3-4/github_issues_backlog.md). Các bảng WBS/Gantt phía trên được giữ nguyên làm hồ sơ kế hoạch gốc (Bài 4.2 SoICT).
