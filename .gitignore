@@ -31,3 +31,6 @@ Thumbs.db
 !.agents/skills/
 docs/source_files/
 .hoa/
+
+# Runtime uploaded files (US-002 AC 4)
+uploads/

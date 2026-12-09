@@ -21,8 +21,8 @@ docs/02_design_and_architecture/
 ├── DE_BAI_GOC.md           # Toàn văn đề bài gốc môn học IT3180 & phân tích ảnh mẫu phiếu thu Hình 1-1
 ├── SRS.md                  # Tài liệu Đặc tả Yêu cầu Phần mềm (Software Requirements Specification)
 ├── architecture.md         # Thiết kế Kiến trúc Hệ thống (Pure Web, Layered Architecture)
-├── erd.md                  # Sơ đồ khái niệm 11 bảng ban đầu (đã cũ; xem erd_sprint_1_proposal.md)
-├── erd_sprint_1_proposal.md # ERD Sprint 1 hiện hành (7 bảng; mở rộng 14 bảng ở Chặng 0)
+├── erd.md                  # ERD chính thức v1.0 (14 bảng, khớp database/schema.sql)
+├── erd_sprint_1_proposal.md # ERD nền Sprint 1 (7 bảng lịch sử Sprint 1)
 └── workflows.md            # Thiết kế chi tiết 4 Luồng nghiệp vụ cốt lõi (Sequence Diagrams)
 ```
 
@@ -35,9 +35,9 @@ docs/02_design_and_architecture/
 | [DE_BAI_GOC.md](./DE_BAI_GOC.md) | Toàn văn đề bài bài tập lớn; phân loại phí dịch vụ (2.500 - 16.500 đ/m2), phí quản lý (>= 7.000 đ/m2), các quỹ tự nguyện; phân tích chi tiết ảnh chụp sổ thu viết tay Hình 1-1. | Giảng viên, Toàn bộ thành viên |
 | [SRS.md](./SRS.md) | Tài liệu Đặc tả Yêu cầu Phần mềm chính thức: các tác nhân (Actors), phân hệ chức năng v1.0, yêu cầu phi chức năng (NFRs), và tiêu chí nghiệm thu. | BA, QA Tester, Dev Lead |
 | [architecture.md](./architecture.md) | Kiến trúc hệ thống phân tầng (Presentation $\rightarrow$ Security $\rightarrow$ Service $\rightarrow$ Persistence $\rightarrow$ Database); các nguyên tắc thiết kế và quyết định công nghệ then chốt (Java 25 LTS, Spring Boot 3.5.16, PostgreSQL). | Backend Dev, Tech Lead |
-| [erd.md](./erd.md) | Mô hình CSDL khái niệm 11 bảng ban đầu (tham khảo lịch sử; chưa phản ánh `persons`, `household_head_history`, `resident_documents`). | Tham khảo khái niệm |
+| [erd.md](./erd.md) | Mô hình thực thể liên kết chính thức **v1.0 (14 bảng)** kèm Data Dictionary, ràng buộc toàn vẹn và quyền `bluemoon_app`, khớp 100% `database/schema.sql`. | Toàn bộ thành viên, Giảng viên |
 | [workflows.md](./workflows.md) | Biểu đồ tuần tự (Sequence Diagram) và lưu đồ (Flowchart) của **4 luồng nghiệp vụ chính**: Đăng ký/đăng nhập, Tạo khoản thu, Thu phí & phát hành biên lai, Thống kê báo cáo. | Frontend Dev, Tester, BA |
-| [erd_sprint_1_proposal.md](./erd_sprint_1_proposal.md) | ERD Sprint 1 hiện hành với 7 bảng, PK/FK/UK, quan hệ và giải thích snapshot (đã có DDL & kiểm tra PostgreSQL cô lập; kế hoạch mở rộng 14 bảng xem `KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md`). | Sơn, Hoà, Backend, Frontend, QA |
+| [erd_sprint_1_proposal.md](./erd_sprint_1_proposal.md) | ERD mốc nền Sprint 1 với 7 bảng, PK/FK/UK và quy tắc snapshot (giữ nguyên làm mốc lịch sử Sprint 1). | Sơn, Hoà, QA |
 
 ---
 

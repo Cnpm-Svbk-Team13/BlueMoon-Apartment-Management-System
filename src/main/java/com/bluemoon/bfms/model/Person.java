@@ -54,6 +54,13 @@ public class Person {
     @Column(name = "updated_at", insertable = false, updatable = false)
     private OffsetDateTime updatedAt;
 
+    @Column(name = "national_id_issue_date")
+    private LocalDate nationalIdIssueDate;
+
+    @Size(max = 150, message = "Nơi cấp CCCD không được dài quá 150 ký tự.")
+    @Column(name = "national_id_issue_place", length = 150)
+    private String nationalIdIssuePlace;
+
     protected Person() {
     }
 
@@ -93,12 +100,34 @@ public class Person {
      */
     public void updatePersonalDetails(String fullName, String nationalId, String phone, String email,
             LocalDate dateOfBirth, Gender gender) {
+        updatePersonalDetails(fullName, nationalId, phone, email, dateOfBirth, gender,
+                this.nationalIdIssueDate, this.nationalIdIssuePlace);
+    }
+
+    /**
+     * Cập nhật đầy đủ các trường hồ sơ cá nhân trong bảng {@code persons}, bao gồm
+     * ngày cấp và nơi cấp CCCD theo US-002.
+     *
+     * @param fullName họ và tên
+     * @param nationalId CCCD hoặc {@code null} nếu chưa có
+     * @param phone số điện thoại hoặc {@code null} nếu chưa có
+     * @param email email hoặc {@code null} nếu chưa có
+     * @param dateOfBirth ngày sinh hoặc {@code null} nếu chưa khai báo
+     * @param gender giới tính hoặc {@code null} nếu chưa khai báo
+     * @param nationalIdIssueDate ngày cấp CCCD hoặc {@code null}
+     * @param nationalIdIssuePlace nơi cấp CCCD hoặc {@code null}
+     */
+    public void updatePersonalDetails(String fullName, String nationalId, String phone, String email,
+            LocalDate dateOfBirth, Gender gender,
+            LocalDate nationalIdIssueDate, String nationalIdIssuePlace) {
         this.fullName = fullName;
         this.nationalId = nationalId;
         this.phone = phone;
         this.email = email;
         this.dateOfBirth = dateOfBirth;
         this.gender = gender;
+        this.nationalIdIssueDate = nationalIdIssueDate;
+        this.nationalIdIssuePlace = nationalIdIssuePlace;
     }
 
     /** @return khóa chính của hồ sơ cá nhân */
@@ -144,5 +173,15 @@ public class Person {
     /** @return thời điểm cập nhật gần nhất do database ghi nhận */
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    /** @return ngày cấp CCCD hoặc {@code null} nếu chưa khai báo */
+    public LocalDate getNationalIdIssueDate() {
+        return nationalIdIssueDate;
+    }
+
+    /** @return nơi cấp CCCD hoặc {@code null} nếu chưa khai báo */
+    public String getNationalIdIssuePlace() {
+        return nationalIdIssuePlace;
     }
 }
