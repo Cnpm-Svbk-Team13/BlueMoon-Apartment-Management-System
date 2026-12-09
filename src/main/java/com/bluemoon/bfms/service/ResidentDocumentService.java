@@ -126,6 +126,8 @@ public class ResidentDocumentService {
 
         Resident resident = residents.findByIdWithDetails(residentId)
                 .orElseThrow(ResidentNotFoundException::new);
+        User actor = users.findById(actorId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản người thao tác."));
 
         String originalFilename = sanitizeOriginalFilename(file.getOriginalFilename(), extension);
         String storedFilename = UUID.randomUUID() + extension;
@@ -133,7 +135,6 @@ public class ResidentDocumentService {
 
         writeBytesToDisk(target, content);
         try {
-            User actor = users.getReferenceById(actorId);
             ResidentDocument saved = documents.save(new ResidentDocument(
                     resident,
                     documentType,
@@ -149,7 +150,7 @@ public class ResidentDocumentService {
                     saved.getId(),
                     "Đính kèm " + documentType + " (" + originalFilename + ") cho nhân khẩu ID=" + residentId,
                     ipAddress));
-            return toView(saved, null);
+            return toView(saved, actor.getUsername());
         } catch (RuntimeException exception) {
             // Tránh để lại tệp rác trên ổ đĩa nếu transaction DB thất bại.
             deleteQuietly(target);
