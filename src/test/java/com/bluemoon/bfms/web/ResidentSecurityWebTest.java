@@ -1,5 +1,6 @@
 package com.bluemoon.bfms.web;
 
+import jakarta.servlet.MultipartConfigElement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Kiểm tra matcher RBAC của P14 qua Spring Security và H2 cô lập. */
 @SpringBootTest
@@ -26,6 +28,9 @@ class ResidentSecurityWebTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private MultipartConfigElement multipartConfig;
 
     @BeforeEach
     void seedActors() {
@@ -61,6 +66,25 @@ class ResidentSecurityWebTest {
     void cashierCannotAccessResidentRoutes() throws Exception {
         mvc.perform(get("/admin/residents/export/excel"))
                 .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/residents/99/documents/100/preview"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/residents/99/documents/100/download"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 701, username = "resident_admin", authorities = "ROLE_ADMIN")
+    void bothDocumentRoutesReachServiceAndRejectMissingDocument() throws Exception {
+        mvc.perform(get("/admin/residents/99/documents/100/preview"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/admin/residents/99/documents/100/download"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void servletAllowsFiveMiBFileWithMultipartOverhead() {
+        assertEquals(5 * 1024 * 1024L, multipartConfig.getMaxFileSize());
+        assertEquals(6 * 1024 * 1024L, multipartConfig.getMaxRequestSize());
     }
 
     private void insertActor(Long id, String username, String role) {

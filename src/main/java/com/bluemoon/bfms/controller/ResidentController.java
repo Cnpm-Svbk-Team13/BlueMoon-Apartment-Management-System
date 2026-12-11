@@ -103,7 +103,7 @@ public class ResidentController {
     /** Hiển thị danh sách nhân khẩu theo bộ lọc đã xác thực. */
     @GetMapping
     public String list(
-            @Valid @ModelAttribute("residentFilterForm") ResidentFilterForm filter,
+            @Valid @ModelAttribute("filter") ResidentFilterForm filter,
             BindingResult errors,
             @AuthenticationPrincipal AuthenticatedPrincipal principal,
             Model model) {
@@ -193,8 +193,9 @@ public class ResidentController {
             @AuthenticationPrincipal AuthenticatedPrincipal principal,
             Model model) {
         requireEditor(principal);
-        model.addAttribute("residentForm", residentService.getResidentFormForEdit(id));
-        populateFormReferences(model, id);
+        ResidentForm form = residentService.getResidentFormForEdit(id);
+        model.addAttribute("residentForm", form);
+        populateEditReferences(model, id, form.getApartmentId());
         return "admin/resident-form";
     }
 
@@ -218,7 +219,8 @@ public class ResidentController {
                 errors.reject("invalidResident", exception.getMessage());
             }
         }
-        populateFormReferences(model, id);
+        // Khi POST lỗi, lấy căn hộ hiện tại từ hồ sơ thay vì tin apartmentId gửi lên.
+        populateEditReferences(model, id, residentService.getResidentFormForEdit(id).getApartmentId());
         return "admin/resident-form";
     }
 
@@ -242,8 +244,9 @@ public class ResidentController {
                 errors.reject("invalidStatus", exception.getMessage());
             }
         }
-        model.addAttribute("residentForm", residentService.getResidentFormForEdit(id));
-        populateFormReferences(model, id);
+        ResidentForm residentForm = residentService.getResidentFormForEdit(id);
+        model.addAttribute("residentForm", residentForm);
+        populateEditReferences(model, id, residentForm.getApartmentId());
         return "admin/resident-form";
     }
 
@@ -267,14 +270,28 @@ public class ResidentController {
     }
 
     /** Tải giấy tờ thuộc đúng hồ sơ nhân khẩu, không nhận đường dẫn từ client. */
-    @GetMapping("/{id}/documents/{documentId}")
+    @GetMapping({"/{id}/documents/{documentId}", "/{id}/documents/{documentId}/download"})
     public ResponseEntity<Resource> downloadDocument(
             @PathVariable Long id,
             @PathVariable Long documentId,
             @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return serveDocument(id, documentId, principal, ContentDisposition.attachment());
+    }
+
+    /** Xem trước giấy tờ thuộc hồ sơ nhân khẩu. */
+    @GetMapping("/{id}/documents/{documentId}/preview")
+    public ResponseEntity<Resource> previewDocument(
+            @PathVariable Long id,
+            @PathVariable Long documentId,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return serveDocument(id, documentId, principal, ContentDisposition.inline());
+    }
+
+    private ResponseEntity<Resource> serveDocument(Long id, Long documentId,
+            AuthenticatedPrincipal principal, ContentDisposition.Builder dispositionBuilder) {
         requireEditor(principal);
         ResidentDocumentService.LoadedDocument loaded = documentService.loadDocument(id, documentId);
-        ContentDisposition disposition = ContentDisposition.attachment()
+        ContentDisposition disposition = dispositionBuilder
                 .filename(loaded.originalFilename(), StandardCharsets.UTF_8)
                 .build();
         return ResponseEntity.ok()
@@ -286,6 +303,11 @@ public class ResidentController {
 
     private Long requireEditor(AuthenticatedPrincipal principal) {
         return accessService.requireEditorId(principal == null ? null : principal.userId());
+    }
+
+    private void populateEditReferences(Model model, Long residentId, Long apartmentId) {
+        model.addAttribute("apartment", apartmentService.getApartmentForEdit(apartmentId));
+        populateFormReferences(model, residentId);
     }
 
     private void populateFormReferences(Model model, Long residentId) {

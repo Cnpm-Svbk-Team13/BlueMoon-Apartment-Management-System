@@ -1,5 +1,6 @@
 package com.bluemoon.bfms.controller;
 
+import com.bluemoon.bfms.dto.ApartmentForm;
 import com.bluemoon.bfms.dto.ResidentFilterForm;
 import com.bluemoon.bfms.dto.ResidenceStatusChangeForm;
 import com.bluemoon.bfms.dto.ResidentForm;
@@ -148,9 +149,30 @@ class ResidentControllerTest {
     }
 
     @Test
+    void editFormIncludesApartmentFromResidentProfile() {
+        ResidentForm form = new ResidentForm();
+        form.setApartmentId(44L);
+        ApartmentForm apartment = new ApartmentForm();
+        apartment.setRoomNumber("P.1204");
+        apartment.setFloorNumber(12);
+        when(residentService.getResidentFormForEdit(77L)).thenReturn(form);
+        when(apartmentService.getApartmentForEdit(44L)).thenReturn(apartment);
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        assertEquals("admin/resident-form", controller.showEditForm(77L, principal, model));
+        assertEquals(apartment, model.getAttribute("apartment"));
+    }
+
+    @Test
     void updateKeepsFormAndDocumentsWhenServiceRejects() {
         ResidentForm form = new ResidentForm();
+        form.setApartmentId(999L);
+        ResidentForm storedForm = new ResidentForm();
+        storedForm.setApartmentId(44L);
+        ApartmentForm apartment = new ApartmentForm();
         BeanPropertyBindingResult errors = new BeanPropertyBindingResult(form, "residentForm");
+        when(residentService.getResidentFormForEdit(77L)).thenReturn(storedForm);
+        when(apartmentService.getApartmentForEdit(44L)).thenReturn(apartment);
         when(apartmentService.listApartments(null)).thenReturn(List.of());
         when(documentService.getDocuments(77L)).thenReturn(List.of());
         doThrow(new IllegalArgumentException("CCCD đã tồn tại."))
@@ -163,6 +185,7 @@ class ResidentControllerTest {
         assertEquals("admin/resident-form", view);
         assertTrue(errors.hasErrors());
         assertEquals(77L, model.getAttribute("residentId"));
+        assertEquals(apartment, model.getAttribute("apartment"));
     }
 
     @Test
@@ -210,6 +233,21 @@ class ResidentControllerTest {
         assertEquals(MediaType.APPLICATION_PDF, response.getHeaders().getContentType());
         assertEquals(3L, response.getHeaders().getContentLength());
         assertTrue(response.getHeaders().getFirst("Content-Disposition").contains("giay-to.pdf"));
+        assertTrue(response.getHeaders().getContentDisposition().isAttachment());
+        assertEquals(resource, response.getBody());
+    }
+
+    @Test
+    void previewsMatchingDocumentInline() {
+        ByteArrayResource resource = new ByteArrayResource(new byte[]{1, 2, 3});
+        when(documentService.loadDocument(99L, 100L)).thenReturn(
+                new ResidentDocumentService.LoadedDocument(resource, "giay-to.pdf", "application/pdf", 3L));
+
+        var response = controller.previewDocument(99L, 100L, principal);
+
+        assertTrue(response.getHeaders().getContentDisposition().isInline());
+        assertEquals("giay-to.pdf", response.getHeaders().getContentDisposition().getFilename());
+        assertEquals(MediaType.APPLICATION_PDF, response.getHeaders().getContentType());
         assertEquals(resource, response.getBody());
     }
 }
