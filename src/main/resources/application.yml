@@ -22,5 +22,9 @@ spring:
       hibernate:
         format_sql: true
 
+bluemoon:
+  storage:
+    resident-documents-dir: ${RESIDENT_DOCUMENT_DIR:./uploads/resident-documents}
+
 server:
   port: ${PORT:8080}

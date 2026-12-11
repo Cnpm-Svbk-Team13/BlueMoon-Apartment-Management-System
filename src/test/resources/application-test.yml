@@ -9,3 +9,7 @@ spring:
     hibernate:
       ddl-auto: create-drop
     show-sql: true
+
+bluemoon:
+  storage:
+    resident-documents-dir: ${java.io.tmpdir}/bluemoon-resident-documents
