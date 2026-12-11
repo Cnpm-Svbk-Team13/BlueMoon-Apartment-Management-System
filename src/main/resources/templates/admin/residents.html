@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý nhân khẩu | BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="main-panel">
+        <header th:replace="~{fragments/layout :: header}"></header>
+
+        <main class="content">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">DANH MỤC · NHÂN KHẨU</p>
+                    <h2>Quản lý nhân khẩu</h2>
+                    <p class="muted">Theo dõi nhân khẩu theo căn hộ và trạng thái cư trú.</p>
+                </div>
+                <div class="resident-actions">
+                    <a class="button button-primary" th:href="@{/admin/residents/new}">
+                        <span aria-hidden="true">＋</span> Thêm nhân khẩu
+                    </a>
+                    <div class="resident-export-actions">
+                        <a class="button button-success"
+                           th:href="@{/admin/residents/export/excel(minFloor=${filter.minFloor},maxFloor=${filter.maxFloor},roomNumber=${filter.roomNumber},residenceStatus=${filter.residenceStatus},keyword=${filter.keyword})}">
+                            Xuất Excel
+                        </a>
+                        <a class="button button-quiet"
+                           th:href="@{/admin/residents/export/pdf(minFloor=${filter.minFloor},maxFloor=${filter.maxFloor},roomNumber=${filter.roomNumber},residenceStatus=${filter.residenceStatus},keyword=${filter.keyword})}">
+                            Xuất PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/flash-messages :: messages}"></div>
+
+            <section class="summary-row" aria-label="Thông tin nhân khẩu">
+                <div class="summary-card">
+                    <span class="summary-icon icon-blue">♙</span>
+                    <div>
+                        <span class="summary-label">Tổng nhân khẩu</span>
+                        <strong th:text="${#lists.size(residents)}">0</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon icon-purple">▦</span>
+                    <div>
+                        <span class="summary-label">Bộ lọc hiện tại</span>
+                        <strong th:text="${filter.roomNumber != null ? 'Căn ' + filter.roomNumber : 'Tất cả căn hộ'}">Tất cả căn hộ</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Danh sách nhân khẩu</h3>
+                        <p class="muted">Lọc theo tầng, mã căn, trạng thái cư trú hoặc tìm nhanh.</p>
+                    </div>
+                </div>
+
+                <form method="get" th:action="@{/admin/residents}" th:object="${filter}">
+                    <div class="resident-filter-grid">
+                        <div class="form-field">
+                            <label for="minFloor">Tầng từ</label>
+                            <input id="minFloor" type="number" min="1" max="30"
+                                   th:field="*{minFloor}" placeholder="Ví dụ: 6">
+                        </div>
+                        <div class="form-field">
+                            <label for="maxFloor">Tầng đến</label>
+                            <input id="maxFloor" type="number" min="1" max="30"
+                                   th:field="*{maxFloor}" placeholder="Ví dụ: 29">
+                        </div>
+                        <div class="form-field">
+                            <label for="roomNumber">Mã căn hộ</label>
+                            <input id="roomNumber" type="text" maxlength="20"
+                                   th:field="*{roomNumber}" placeholder="Ví dụ: P.601">
+                        </div>
+                        <div class="form-field">
+                            <label for="residenceStatus">Trạng thái cư trú</label>
+                            <select id="residenceStatus" th:field="*{residenceStatus}">
+                                <option value="">Tất cả trạng thái</option>
+                                <option th:each="status : ${residenceStatuses}"
+                                        th:value="${status}"
+                                        th:text="${status.name() == 'THUONG_TRU'} ? 'Thường trú'
+                                                 : (${status.name() == 'TAM_TRU'} ? 'Tạm trú' : 'Tạm vắng')">
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="resident-filter-actions">
+                        <div class="filter-input-wrap">
+                            <input id="keyword" type="search" maxlength="100"
+                                   th:field="*{keyword}" placeholder="Tìm họ tên, CCCD hoặc mã căn">
+                        </div>
+                        <button class="button button-primary" type="submit">Lọc danh sách</button>
+                        <a class="button button-quiet" th:href="@{/admin/residents}"> Xóa bộ lọc </a>
+                    </div>
+
+                    <div class="alert alert-error"
+                         th:if="${#fields.hasErrors('minFloor') || #fields.hasErrors('maxFloor') || #fields.hasErrors('roomNumber') || #fields.hasErrors('keyword')}">
+                        Dữ liệu lọc không hợp lệ. Vui lòng kiểm tra lại các điều kiện tìm kiếm.
+                    </div>
+                </form>
+
+                <div class="table-wrap" th:if="${!#lists.isEmpty(residents)}">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Mã căn</th>
+                            <th>Họ tên</th>
+                            <th>Ngày sinh</th>
+                            <th>CCCD</th>
+                            <th>Quan hệ</th>
+                            <th>Trạng thái</th>
+                            <th class="actions-heading">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="resident : ${residents}">
+                            <td>
+                                <span class="room-cell">
+                                    <span class="room-icon">⌂</span>
+                                    <strong th:text="${resident.roomNumber}">P.601</strong>
+                                </span>
+                            </td>
+                            <td>
+                                <span class="resident-name-cell">
+                                    <span class="resident-avatar"
+                                          th:text="${#strings.isEmpty(resident.fullName)} ? '?' : ${#strings.substring(resident.fullName, 0, 1)}">A</span>
+                                    <strong th:text="${resident.fullName}">Nguyễn Văn A</strong>
+                                </span>
+                            </td>
+                            <td th:text="${resident.dateOfBirth != null ? #temporals.format(resident.dateOfBirth, 'dd/MM/yyyy') : '—'}">01/01/1990</td>
+                            <td th:text="${resident.nationalId != null ? resident.nationalId : '—'}">001234567890</td>
+                            <td th:switch="${resident.relationshipWithHead.name()}">
+                                <span th:case="'HEAD'">Chủ hộ</span>
+                                <span th:case="'SPOUSE'">Vợ/chồng</span>
+                                <span th:case="'CHILD'">Con</span>
+                                <span th:case="'PARENT'">Cha/mẹ</span>
+                                <span th:case="'TENANT'">Người thuê</span>
+                                <span th:case="*">Khác</span>
+                            </td>
+                            <td th:switch="${resident.residenceStatus.name()}">
+                                <span th:case="'THUONG_TRU'" class="status-badge resident-status-permanent">Thường trú</span>
+                                <span th:case="'TAM_TRU'" class="status-badge resident-status-temporary">Tạm trú</span>
+                                <span th:case="*" class="status-badge resident-status-away">Tạm vắng</span>
+                            </td>
+                            <td>
+                                <a class="text-link" th:href="@{/admin/residents/{id}/edit(id=${resident.residentId})}"> Sửa </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(residents)}">
+                    <span class="empty-icon">♙</span>
+                    <h3>Chưa tìm thấy nhân khẩu</h3>
+                    <p>Thử thay đổi bộ lọc hoặc thêm nhân khẩu mới vào một căn hộ.</p>
+                    <a class="button button-primary" th:href="@{/admin/residents}">Xem tất cả nhân khẩu</a>
+                </div>
+            </section>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>
