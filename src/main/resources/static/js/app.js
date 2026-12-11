@@ -256,6 +256,95 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // FE-S2-02: Resident residence dates and document upload validation.
+    const residentForm = document.querySelector("[data-resident-form]");
+    if (residentForm) {
+        const status = residentForm.querySelector("[data-residence-status]");
+        const dateSection = residentForm.querySelector("[data-residence-dates]");
+        const dateFields = Array.from(residentForm.querySelectorAll("[data-residence-date]"));
+        const startDate = residentForm.querySelector("#startDate");
+        const endDate = residentForm.querySelector("#endDate");
+
+        const updateResidenceDates = () => {
+            const requiresDates = status && status.value !== "THUONG_TRU";
+            if (dateSection) dateSection.hidden = !requiresDates;
+            dateFields.forEach((field) => {
+                field.required = Boolean(requiresDates);
+                field.disabled = !requiresDates;
+                if (!requiresDates) {
+                    field.value = "";
+                    field.setCustomValidity("");
+                }
+            });
+        };
+
+        if (status) {
+            status.addEventListener("change", updateResidenceDates);
+            updateResidenceDates();
+        }
+
+        [startDate, endDate].forEach((field) => {
+            if (field) {
+                field.addEventListener("change", () => {
+                    field.setCustomValidity("");
+                    if (startDate) startDate.setCustomValidity("");
+                    if (endDate) endDate.setCustomValidity("");
+                });
+            }
+        });
+
+        residentForm.addEventListener("submit", (event) => {
+            if (status && status.value !== "THUONG_TRU" &&
+                startDate?.value && endDate?.value && endDate.value < startDate.value) {
+                endDate.setCustomValidity("Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.");
+                event.preventDefault();
+                endDate.reportValidity();
+            }
+        });
+    }
+
+    document.querySelectorAll("[data-resident-upload]").forEach((form) => {
+        const fileInput = form.querySelector("[data-resident-file]");
+        const status = form.querySelector("[data-resident-file-status]");
+        const maxFileSize = 5 * 1024 * 1024;
+        const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
+        const allowedExtensions = /\.(jpe?g|png|webp|pdf)$/i;
+
+        if (!fileInput) return;
+
+        const validateFile = () => {
+            const file = fileInput.files?.[0];
+            fileInput.setCustomValidity("");
+
+            if (!file) {
+                if (status) status.textContent = "Chọn một tệp ảnh hoặc PDF, tối đa 5 MB.";
+                return true;
+            }
+
+            if (file.size > maxFileSize) {
+                fileInput.setCustomValidity("Tệp vượt quá giới hạn 5 MB.");
+            } else if (file.size === 0) {
+                fileInput.setCustomValidity("Tệp không được để trống.");
+            } else if ((file.type && !allowedTypes.has(file.type)) ||
+                (!file.type && !allowedExtensions.test(file.name))) {
+                fileInput.setCustomValidity("Chỉ chấp nhận tệp JPG, PNG, WEBP hoặc PDF.");
+            }
+
+            if (status) {
+                status.textContent = fileInput.validationMessage || `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+            }
+            return fileInput.validationMessage === "";
+        };
+
+        fileInput.addEventListener("change", validateFile);
+        form.addEventListener("submit", (event) => {
+            if (!validateFile()) {
+                event.preventDefault();
+                fileInput.reportValidity();
+            }
+        });
+    });
+
         // FE-05: validation form chủ hộ và tra cứu CCCD.
     const householdForm = document.querySelector("[data-household-form]");
     if (householdForm) {
