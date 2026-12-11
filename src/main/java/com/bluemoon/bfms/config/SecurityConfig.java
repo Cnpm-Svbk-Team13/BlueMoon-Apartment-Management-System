@@ -112,6 +112,8 @@ public class SecurityConfig {
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/login", "/css/**", "/js/**", "/images/**").permitAll()
                 .requestMatchers("/admin/users/change-password").authenticated()
+                .requestMatchers("/admin/residents/**")
+                    .hasAnyAuthority("ROLE_ADMIN", "ROLE_ACCOUNTANT")
                 .requestMatchers("/admin/apartments/**")
                     .hasAnyAuthority("ROLE_ADMIN", "ROLE_ACCOUNTANT")
                 .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
