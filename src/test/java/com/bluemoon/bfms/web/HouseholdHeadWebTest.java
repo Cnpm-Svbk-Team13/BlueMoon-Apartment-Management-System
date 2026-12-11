@@ -14,6 +14,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -103,7 +105,12 @@ class HouseholdHeadWebTest {
         assertEquals("First Head", persons.findById(firstId).orElseThrow().getFullName());
         mvc.perform(get(url)).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Cập nhật hồ sơ")))
-                .andExpect(content().string(containsString("First Head")));
+                .andExpect(content().string(containsString("Thay chủ hộ")))
+                .andExpect(content().string(containsString("Gán chủ hộ lần đầu")))
+                .andExpect(content().string(containsString("First Head")))
+                .andExpect(content().string(containsString("Next Head")))
+                .andExpect(content().string(containsString("Updated Head")))
+                .andExpect(content().string(containsString("97")));
     }
 
     @Test
@@ -180,6 +187,179 @@ class HouseholdHeadWebTest {
                 "SELECT relationship_with_head FROM residents WHERE person_id = ?", String.class, oldId));
         assertEquals("HEAD", jdbc.queryForObject(
                 "SELECT relationship_with_head FROM residents WHERE person_id = ?", String.class, nextId));
+    }
+
+    @Test
+    void rejectsBlankFullName() throws Exception {
+        mvc.perform(post(url).with(csrf())
+                        .param("headPerson.fullName", "   ")
+                        .param("headPerson.nationalId", "000000000021")
+                        .param("headPerson.phone", "0123456789")
+                        .param("movedInDate", "2026-11-01"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("headForm", "headPerson.fullName"));
+        assertTrue(history.findByHouseholdApartmentIdOrderByChangedAtDescIdDesc(apartmentId).isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "00000000001", "0000000000001", "00000000000A" })
+    void rejectsNationalIdWithInvalidLengthOrLetters(String invalidNationalId) throws Exception {
+        mvc.perform(post(url).with(csrf())
+                        .param("headPerson.fullName", "Invalid National ID")
+                        .param("headPerson.nationalId", invalidNationalId)
+                        .param("headPerson.phone", "0123456789")
+                        .param("movedInDate", "2026-11-01"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("headForm", "headPerson.nationalId"));
+        assertTrue(history.findByHouseholdApartmentIdOrderByChangedAtDescIdDesc(apartmentId).isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "012345678", "01234567890", "012345678A" })
+    void rejectsPhoneWithInvalidLengthOrLetters(String invalidPhone) throws Exception {
+        mvc.perform(post(url).with(csrf())
+                        .param("headPerson.fullName", "Invalid Phone")
+                        .param("headPerson.nationalId", "000000000021")
+                        .param("headPerson.phone", invalidPhone)
+                        .param("movedInDate", "2026-11-01"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("headForm", "headPerson.phone"));
+        assertTrue(history.findByHouseholdApartmentIdOrderByChangedAtDescIdDesc(apartmentId).isEmpty());
+    }
+
+    @Test
+    void rejectsInvalidEmailFormat() throws Exception {
+        mvc.perform(post(url).with(csrf())
+                        .param("headPerson.fullName", "Invalid Email")
+                        .param("headPerson.nationalId", "000000000021")
+                        .param("headPerson.phone", "0123456789")
+                        .param("headPerson.email", "not-an-email")
+                        .param("movedInDate", "2026-11-01"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("headForm", "headPerson.email"));
+        assertTrue(history.findByHouseholdApartmentIdOrderByChangedAtDescIdDesc(apartmentId).isEmpty());
+    }
+
+    @Test
+    void normalizesFullNameAndEmailOnCreate() throws Exception {
+        mvc.perform(post(url).with(csrf())
+                        .param("headPerson.fullName", "  Nguyễn Văn Mẫu  ")
+                        .param("headPerson.nationalId", "000000000022")
+                        .param("headPerson.phone", "0912345678")
+                        .param("headPerson.email", "  Head.Sample@Example.TEST  ")
+                        .param("movedInDate", "2026-11-01"))
+                .andExpect(redirectedUrl(url));
+
+        Person saved = persons.findByNationalId("000000000022").orElseThrow();
+        assertEquals("Nguyễn Văn Mẫu", saved.getFullName());
+        assertEquals("head.sample@example.test", saved.getEmail());
+
+        mvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Nguyễn Văn Mẫu")))
+                .andExpect(content().string(containsString("head.sample@example.test")));
+    }
+
+    @Test
+    void rejectsFirstAssignmentWithoutMovedInDate() throws Exception {
+        mvc.perform(headPost(url, "000000000023", "No Move Date"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Please enter the move-in date.")));
+        assertTrue(households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE).isEmpty());
+    }
+
+    @Test
+    void rejectsDuplicateNationalIdWithoutConfirmationOnAssign() throws Exception {
+        persons.save(new Person("Existing Unconfirmed", "000000000024", "0123456789", null));
+
+        mvc.perform(headPost(url, "000000000024", "Different Name")
+                        .param("movedInDate", "2026-11-01"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Look up and confirm the existing person before saving.")));
+        assertTrue(households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE).isEmpty());
+    }
+
+    @Test
+    void rejectsDuplicateNationalIdBelongingToAnotherPersonOnProfileUpdate() throws Exception {
+        assignFirst();
+        persons.save(new Person("Other Person", "000000000025", "0987654321", null));
+        Long firstId = persons.findByNationalId("000000000001").orElseThrow().getId();
+
+        mvc.perform(headPost(url + "/profile", "000000000025", "First Head")
+                        .param("expectedHeadPersonId", firstId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("National ID already belongs to another person.")));
+        assertEquals("000000000001", persons.findById(firstId).orElseThrow().getNationalId());
+    }
+
+    @Test
+    void rejectsReassigningCurrentHead() throws Exception {
+        assignFirst();
+        Long firstId = persons.findByNationalId("000000000001").orElseThrow().getId();
+
+        mvc.perform(headPost(url, "000000000001", "First Head")
+                        .param("confirmedPersonId", firstId.toString())
+                        .param("expectedHeadPersonId", firstId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("This person is already the household head.")));
+        assertEquals(1, history.findByHouseholdApartmentIdOrderByChangedAtDescIdDesc(apartmentId).size());
+    }
+
+    @Test
+    void rejectsReplacingHeadWhenPreviousResidentMissingNewRelationship() throws Exception {
+        assignFirst();
+        Long oldId = persons.findByNationalId("000000000001").orElseThrow().getId();
+        Long householdId = households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE)
+                .orElseThrow().getId();
+        jdbc.update("""
+                INSERT INTO residents (person_id, household_id, relationship_with_head, residence_status)
+                VALUES (?, ?, 'HEAD', 'THUONG_TRU')
+                """, oldId, householdId);
+
+        mvc.perform(headPost(url, "000000000026", "New Head")
+                        .param("expectedHeadPersonId", oldId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Select a new relationship for the previous head.")));
+        assertEquals(oldId, households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE)
+                .orElseThrow().getHeadPerson().getId());
+    }
+
+    @Test
+    void rejectsAssigningPersonWhoResidesInAnotherHousehold() throws Exception {
+        Apartment otherApartment = apartments.save(new Apartment(
+                "OTHER-APT", 7, new BigDecimal("80.00"), ApartmentType.RESIDENTIAL));
+        Person otherResident = persons.save(new Person(
+                "Other Resident", "000000000027", "0123456789", null));
+        Household otherHousehold = households.save(new Household(
+                otherApartment, otherResident, "HK-OTHER-APT", LocalDate.of(2026, 11, 1)));
+        jdbc.update("""
+                INSERT INTO residents (person_id, household_id, relationship_with_head, residence_status)
+                VALUES (?, ?, 'HEAD', 'THUONG_TRU')
+                """, otherResident.getId(), otherHousehold.getId());
+
+        mvc.perform(headPost(url, "000000000027", "Other Resident")
+                        .param("movedInDate", "2026-11-01")
+                        .param("confirmedPersonId", otherResident.getId().toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("The selected person resides in another household.")));
+        assertTrue(households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE).isEmpty());
+    }
+
+    @Test
+    void rejectsProfileUpdateWhenApartmentHasNoActiveHousehold() throws Exception {
+        mvc.perform(headPost(url + "/profile", "000000000028", "No Household Head"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("No active household exists.")));
+    }
+
+    @Test
+    void skipsHistoryEntryWhenProfileUpdateMakesNoChanges() throws Exception {
+        assignFirst();
+        Long firstId = persons.findByNationalId("000000000001").orElseThrow().getId();
+
+        mvc.perform(headPost(url + "/profile", "000000000001", "First Head")
+                        .param("expectedHeadPersonId", firstId.toString()))
+                .andExpect(redirectedUrl(url));
+        assertEquals(1, history.findByHouseholdApartmentIdOrderByChangedAtDescIdDesc(apartmentId).size());
     }
 
     private void assignFirst() throws Exception {
