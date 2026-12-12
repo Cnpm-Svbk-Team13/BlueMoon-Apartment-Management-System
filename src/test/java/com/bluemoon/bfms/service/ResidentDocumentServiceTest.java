@@ -56,7 +56,7 @@ class ResidentDocumentServiceTest {
         actor = mock(User.class);
         lenient().when(actor.getId()).thenReturn(1L);
         lenient().when(actor.getUsername()).thenReturn("admin");
-        lenient().when(userRepository.getReferenceById(1L)).thenReturn(actor);
+        lenient().when(userRepository.findById(1L)).thenReturn(Optional.of(actor));
     }
 
     @Test
@@ -88,6 +88,7 @@ class ResidentDocumentServiceTest {
         assertEquals("hop-dong-thue.pdf", view.originalFilename());
         assertEquals("application/pdf", view.contentType());
         assertEquals(ResidentDocumentService.MAX_FILE_SIZE_BYTES, view.fileSizeBytes());
+        assertEquals("admin", view.uploadedByUsername());
 
         ArgumentCaptor<ResidentDocument> savedCaptor = ArgumentCaptor.forClass(ResidentDocument.class);
         verify(documentRepository).save(savedCaptor.capture());
@@ -149,6 +150,14 @@ class ResidentDocumentServiceTest {
                 "file", "fake.pdf", "application/pdf", "<html>not-pdf</html>".getBytes());
         assertThrows(IllegalArgumentException.class,
                 () -> service.uploadDocument(50L, DocumentType.OTHER, spoofedPdf, 1L, null));
+
+        MockMultipartFile validPng = new MockMultipartFile(
+                "file", "ok.png", "image/png",
+                new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A});
+        when(residentRepository.findByIdWithDetails(50L)).thenReturn(Optional.of(resident));
+        when(userRepository.findById(999L)).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class,
+                () -> service.uploadDocument(50L, DocumentType.CCCD_FRONT, validPng, 999L, null));
     }
 
     @Test
