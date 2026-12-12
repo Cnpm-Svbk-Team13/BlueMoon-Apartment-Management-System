@@ -4,6 +4,11 @@ spring:
   application:
     name: bluemoon-bfms
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   datasource:
     # URL kết nối: Ưu tiên lấy từ biến môi trường DB_URL (dành cho Cloud SQL / GCP VM)
     # Mặc định fallback về PostgreSQL localhost

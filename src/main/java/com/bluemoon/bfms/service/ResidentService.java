@@ -164,6 +164,34 @@ public class ResidentService {
     }
 
     /**
+     * Tạo DTO chỉnh sửa từ hồ sơ nhân khẩu hiện có.
+     *
+     * @param residentId ID nhân khẩu
+     * @return form đã điền dữ liệu hiện tại
+     * @throws ResidentNotFoundException nếu không tìm thấy nhân khẩu
+     */
+    @Transactional(readOnly = true)
+    public ResidentForm getResidentFormForEdit(Long residentId) {
+        ResidentSummaryView resident = getResidentById(residentId);
+        ResidentForm form = new ResidentForm();
+        form.setApartmentId(resident.apartmentId());
+        form.setFullName(resident.fullName());
+        form.setNationalId(resident.nationalId());
+        form.setNationalIdIssueDate(resident.nationalIdIssueDate());
+        form.setNationalIdIssuePlace(resident.nationalIdIssuePlace());
+        form.setPhone(resident.phone());
+        form.setEmail(resident.email());
+        form.setDateOfBirth(resident.dateOfBirth());
+        form.setGender(resident.gender());
+        form.setRelationshipWithHead(resident.relationshipWithHead());
+        form.setResidenceStatus(resident.residenceStatus());
+        form.setStartDate(resident.startDate());
+        form.setEndDate(resident.endDate());
+        form.setNotes(resident.notes());
+        return form;
+    }
+
+    /**
      * Thêm mới nhân khẩu vào hộ đang hoạt động của căn hộ và kiểm tra trùng CCCD toàn cục.
      *
      * @param form thông tin nhân khẩu đã nhập từ biểu mẫu
