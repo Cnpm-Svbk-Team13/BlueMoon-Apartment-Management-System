@@ -62,6 +62,7 @@ class SecurityControllerTest {
         insertAccount(502L, "accountant_test", "ROLE_ACCOUNTANT", true);
         insertAccount(503L, "cashier_test", "ROLE_CASHIER", true);
         insertAccount(504L, "inactive_test", "ROLE_ACCOUNTANT", false);
+        insertAccount(505L, "resident_test", "ROLE_RESIDENT", true);
     }
 
     private void insertAccount(Long id, String username, String role, boolean active) {
@@ -371,5 +372,57 @@ class SecurityControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/users"))
                 .andExpect(flash().attributeExists("errorMessage"));
+    }
+
+    @Test
+    void loginPostRequiresCsrfToken() throws Exception {
+        mvc.perform(post("/login")
+                        .param("username", "admin_test")
+                        .param("password", "Password@123"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void validLoginRedirectsAccountantToApartments() throws Exception {
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "Password@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/apartments"));
+    }
+
+    @Test
+    void validLoginRedirectsCashierToPortal() throws Exception {
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "cashier_test")
+                        .param("password", "Password@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/portal"));
+    }
+
+    @Test
+    void validLoginRedirectsResidentToPortal() throws Exception {
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "resident_test")
+                        .param("password", "Password@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/portal"));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 505, username = "resident_test", authorities = "ROLE_RESIDENT")
+    void residentCanAccessPortalButIsForbiddenFromAdminRoutes() throws Exception {
+        mvc.perform(get("/portal"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("portal/home"));
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("portal/home"));
+        mvc.perform(get("/admin"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/apartments"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/users"))
+                .andExpect(status().isForbidden());
     }
 }
