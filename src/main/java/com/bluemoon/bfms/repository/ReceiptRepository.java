@@ -1,0 +1,58 @@
+package com.bluemoon.bfms.repository;
+
+import com.bluemoon.bfms.model.Receipt;
+import com.bluemoon.bfms.model.ReceiptType;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Truy vấn chứng từ biên lai thu phí và xác nhận quỹ trong bảng {@code receipts} (US-007, US-009).
+ */
+public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
+    /**
+     * Kiểm tra mã biên lai đã tồn tại hay chưa.
+     *
+     * <p>Truy vấn tương đương: {@code SELECT COUNT(*) > 0 FROM receipts WHERE receipt_code = ?1}.</p>
+     *
+     * @param receiptCode mã biên lai chuẩn hóa chữ hoa
+     * @return {@code true} nếu đã tồn tại
+     */
+    boolean existsByReceiptCode(String receiptCode);
+
+    /**
+     * Tìm biên lai theo mã biên lai duy nhất.
+     *
+     * <p>Truy vấn tương đương: {@code SELECT * FROM receipts WHERE receipt_code = ?1}.</p>
+     *
+     * @param receiptCode mã biên lai chuẩn hóa chữ hoa
+     * @return biên lai nếu tìm thấy
+     */
+    @EntityGraph(attributePaths = {"invoice", "issuedBy"})
+    Optional<Receipt> findByReceiptCode(String receiptCode);
+
+    /**
+     * Tìm biên lai gạch nợ ứng với một hóa đơn phí bắt buộc.
+     *
+     * <p>Truy vấn tương đương: {@code SELECT * FROM receipts WHERE invoice_id = ?1}.</p>
+     *
+     * @param invoiceId ID hóa đơn
+     * @return biên lai nếu hóa đơn đã được thu tiền
+     */
+    @EntityGraph(attributePaths = {"invoice", "issuedBy"})
+    Optional<Receipt> findByInvoice_Id(Long invoiceId);
+
+    /**
+     * Liệt kê biên lai theo phân loại (bắt buộc hoặc tự nguyện) mới nhất trước.
+     *
+     * <p>Truy vấn tương đương:
+     * {@code SELECT * FROM receipts WHERE receipt_type = ?1 ORDER BY issued_at DESC, id DESC}.</p>
+     *
+     * @param receiptType phân loại biên lai
+     * @return danh sách biên lai theo loại
+     */
+    @EntityGraph(attributePaths = {"invoice", "issuedBy"})
+    List<Receipt> findAllByReceiptTypeOrderByIssuedAtDescIdDesc(ReceiptType receiptType);
+}
