@@ -32,6 +32,16 @@ public class FeeTypeForm {
     @Size(max = 1000, message = "Mô tả tối đa 1000 ký tự.")
     private String description;
 
+    private String revision;
+
+    public String getRevision() {
+        return revision;
+    }
+
+    public void setRevision(String revision) {
+        this.revision = revision;
+    }
+
     public String getFeeCode() {
         return feeCode;
     }

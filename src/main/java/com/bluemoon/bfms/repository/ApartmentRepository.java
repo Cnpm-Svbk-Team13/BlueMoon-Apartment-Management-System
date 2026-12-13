@@ -2,7 +2,10 @@ package com.bluemoon.bfms.repository;
 
 import com.bluemoon.bfms.model.Apartment;
 import com.bluemoon.bfms.model.ApartmentStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.Optional;
 import java.util.List;
@@ -15,6 +18,15 @@ import java.util.List;
  * nghiệp vụ và kiểm tra quyền được giữ ở Service.</p>
  */
 public interface ApartmentRepository extends JpaRepository<Apartment, Long> {
+    /**
+     * Khóa các căn theo thứ tự ID với SELECT FOR UPDATE đến khi giao dịch lập bảng kê kết thúc.
+     *
+     * @return các căn hộ cần xét khi lập bảng kê
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Apartment a order by a.id")
+    List<Apartment> findAllForBilling();
+
     /**
      * Tìm căn hộ theo mã căn.
      *
