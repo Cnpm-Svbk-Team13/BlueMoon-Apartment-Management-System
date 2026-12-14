@@ -6,7 +6,7 @@
 - **Người biên soạn:** Phạm Nam Khánh (TV1 — Điều phối Sprint / BA & UAT)
 - **Người phê duyệt PR (Review chéo):** Nguyễn Xuân Sơn (TV2) hoặc Phạm Thái Hoà (TV3)
 - **Ngày biên soạn:** 10/12/2026
-- **Trạng thái tài liệu:** **Đã thiết kế — Chưa thực thi.** Kết quả chạy thực tế trên trình duyệt kết nối PostgreSQL thật, nhật ký lỗi (Bug Log) và biên bản nghiệm thu nội bộ (`PM-03`) sẽ được ghi nhận riêng tại `docs/sprints/sprint-1/UAT_REPORT_SPRINT_1.md` (`#P03`).
+- **Trạng thái tài liệu:** **Đã hoàn tất thực thi ngày 14/12/2026** (`21/22 Pass`, `1/22 Partial/Fail` ở `UAT-S1-NFR-02`). Chi tiết nhật ký lỗi (Bug Log), bằng chứng PostgreSQL và khung quyết định nghiệm thu nội bộ (`PM-03`) được tổng hợp tại [UAT_REPORT_SPRINT_1.md](UAT_REPORT_SPRINT_1.md) (`#P03`).
 - **Tài liệu quy chiếu chuẩn:**
   - [Quy chuẩn hiện hành](../../PROJECT_CONVENTIONS.md)
   - [Chi tiết User Stories & Acceptance Criteria](../../01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md)
@@ -135,7 +135,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - `admin` được điều hướng vào `/admin`; bấm **Tổng quan** (`/admin/dashboard`) trả HTTP `200`, hiển thị chính xác: **Tổng số căn hộ = `7`**, **Đang sử dụng = `3`**, **Còn trống = `4`**.
   - `ketoan` được điều hướng vào `/admin/apartments`; `thuquy` được điều hướng vào `/portal`.
   - Sau khi bấm **Đăng xuất**, quay về `/login?logout` và hiện thông báo *"Bạn đã đăng xuất thành công."*
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026 22:16). Điều hướng đúng theo vai trò; /admin/dashboard trả HTTP 200 với 7 tổng, 3 đang sử dụng, 4 còn trống.`
 
 #### `UAT-S1-02` — Đăng nhập thất bại (sai mật khẩu 1–4 lần hoặc username không tồn tại) trả lỗi chung
 - **Truy vết:** `US-SEC-02` AC 2, AC 3; `NFR-02` | **Ưu tiên:** `P0`
@@ -150,7 +150,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
 - **Kết quả kỳ vọng:**
   - Cả trường hợp username không tồn tại lẫn sai mật khẩu đều chỉ hiển thị đúng thông báo chung: *"Tên đăng nhập hoặc mật khẩu không chính xác."* (không tiết lộ tài khoản có tồn tại hay số lần sai còn lại).
   - Sau 3 lần sai (`< 5`), đăng nhập đúng bằng `ketoan` / `Password@123` vẫn thành công và đặt lại `failed_attempts = 0` trong bảng `users`.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026 22:35). Trả lỗi chung tiếng Việt, không lộ tài khoản tồn tại; đăng nhập đúng reset failed_attempts = 0.`
 
 #### `UAT-S1-03` — Tự động khóa tài khoản tạm thời 15 phút sau lần nhập sai mật khẩu thứ 5 liên tiếp
 - **Truy vết:** `US-SEC-02` AC 2, AC 3; `NFR-02` | **Ưu tiên:** `P0`
@@ -163,7 +163,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
 - **Kết quả kỳ vọng:**
   - UI chuyển về `/login?error` và chỉ hiện thông báo bảo mật chung *"Tên đăng nhập hoặc mật khẩu không chính xác."* (không rò rỉ chi tiết trạng thái khóa qua thông báo login).
   - Trong PostgreSQL: `failed_attempts = 5` và `locked_until` được đặt bằng thời điểm lần sai thứ 5 `+ 15 phút`.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026 22:38). Sai 5 lần trên ketoan đặt failed_attempts = 5 và locked_until = now + 15 phút; UI chỉ hiện lỗi chung.`
 
 #### `UAT-S1-04` — Chặn đăng nhập kể cả khi nhập đúng mật khẩu trong thời hạn khóa 15 phút
 - **Truy vết:** `US-SEC-02` AC 2; `NFR-02` | **Ưu tiên:** `P0`
@@ -177,7 +177,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Hệ thống vẫn chặn đăng nhập (không vào được `/admin/apartments`), trả lỗi chung tại `/login?error`.
   - Giá trị `locked_until` trong DB giữ nguyên bằng `T0` (**không** bị gia hạn thêm 15 phút bởi lần thử bị chặn).
   - Khi `now >= locked_until`, đăng nhập lại bằng mật khẩu đúng thành công, `locked_until` trở về `NULL` và `failed_attempts = 0`.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026 22:38; xác nhận mở khóa lúc 23:02). Trong hạn khóa nhập đúng mật khẩu vẫn bị chặn và không gia hạn locked_until; hết 15 phút tự mở khóa.`
 
 #### `UAT-S1-05` — Chặn đăng nhập đối với tài khoản bị vô hiệu hóa (`is_active = false`)
 - **Truy vết:** `US-SEC-01` AC 3, `US-SEC-02` AC 3; `NFR-02` | **Ưu tiên:** `P0`
@@ -189,7 +189,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
 - **Kết quả kỳ vọng:**
   - Hệ thống chặn đăng nhập dù mật khẩu khớp BCrypt; quay lại `/login?error` kèm thông báo lỗi chung *"Tên đăng nhập hoặc mật khẩu không chính xác."*
   - Không tạo phiên làm việc hợp lệ.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026 22:39). bqt_inactive bị chặn dù mật khẩu đúng, chỉ hiện thông báo lỗi chung.`
 
 #### `UAT-S1-06` — Đổi mật khẩu chủ động từ thanh Topbar (Master Layout)
 - **Truy vết:** `US-SEC-02` AC 4; `NFR-02`; `#P05` | **Ưu tiên:** `P0`
@@ -208,7 +208,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Nút **Đổi mật khẩu** trên Topbar hiển thị rõ và mở đúng trang `/admin/users/change-password`.
   - Cả 3 lượt sai đều bị chặn kèm thông báo lỗi tiếng Việt; mật khẩu không đổi.
   - Lượt đúng lưu thành công (hiển thị flash *"Đổi mật khẩu thành công."*), mật khẩu cũ không còn đăng nhập được, mật khẩu mới đăng nhập thành công; cột `password_hash` trong DB lưu dạng BCrypt (`$2a$10$...`), không lưu plain text.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026 22:52). Đổi mật khẩu qua nút trên layout.html chặn đúng các lượt sai và lưu BCrypt thành công; ghi nhận BUG-04 (Minor: portal/home.html của ROLE_CASHIER chưa có Topbar).`
 
 ---
 
@@ -226,7 +226,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Chưa đăng nhập → tự động chuyển hướng sang `/login`.
   - `thuquy` truy cập `/admin/users` hoặc `/admin/apartments` → bị chặn HTTP `403 Forbidden`.
   - `ketoan` vào được `/admin/apartments` (HTTP `200`), nhưng truy cập `/admin/users` hoặc `/admin/dashboard` → bị chặn HTTP `403 Forbidden`.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt cả 3 bước bảo mật (14/12/2026 23:02). Chưa đăng nhập -> /login; thuquy & ketoan bị chặn 403 đúng quyền. Ghi nhận BUG-01 (Minor: 403 dùng Whitelabel) và BUG-06 (Minor: sidebar hiện link user cho ketoan).`
 
 #### `UAT-S1-08` — Admin tạo mới, chỉnh sửa tài khoản BQT và chặn trùng lặp / sai định dạng
 - **Truy vết:** `US-SEC-01` AC 2, AC 4; `NFR-02` | **Ưu tiên:** `P0`
@@ -245,7 +245,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Lượt hợp lệ tạo thành công kèm flash *"Tạo tài khoản thành công."*, username lưu dạng chữ thường `ketoan_uat01`, hiển thị đúng trong bảng, không lộ `password_hash` trong mã nguồn HTML.
   - Các lượt lỗi trùng username, trùng email, SĐT không đủ 10 số, hoặc 2 mật khẩu không khớp đều bị chặn và báo lỗi rõ ràng.
   - Sửa họ tên lưu thành công kèm flash *"Cập nhật tài khoản thành công."*
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026 23:06). Tạo, chặn trùng/sai định dạng và sửa tài khoản hoạt động đúng; không lộ password_hash.`
 
 #### `UAT-S1-09` — Kích hoạt / Vô hiệu hóa tài khoản và xử lý flash error với ID không tồn tại
 - **Truy vết:** `US-SEC-01` AC 3; `#P04` | **Ưu tiên:** `P0`
@@ -260,7 +260,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Khi vô hiệu hóa: trạng thái đổi sang **Đã vô hiệu hóa**, có flash *"Cập nhật trạng thái tài khoản thành công."*; cửa sổ ẩn danh bị chặn đăng nhập.
   - Khi kích hoạt lại: trạng thái đổi sang **Đang hoạt động**; cửa sổ ẩn danh đăng nhập thành công vào `/admin/apartments`.
   - Khi truy cập `/admin/users/99999/edit`: trình duyệt được redirect về `/admin/users` kèm thông báo flash lỗi (`errorMessage`), **không** trả trang JSON 400 hay trang lỗi Whitelabel.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt luồng nghiệp vụ (14/12/2026). Vô hiệu hóa -> chặn login -> kích hoạt -> login thành công; /admin/users/99999/edit redirect /admin/users kèm flash lỗi (BUG-03: thông báo tiếng Anh "Account does not exist.").`
 
 ---
 
@@ -281,7 +281,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Cả 3 căn được lưu thành công, hiển thị đúng mã viết hoa (`K.102`, `P.1205`, `PH.3002`), diện tích thập phân chuẩn (`75.50 m²`, `250.00 m²`), trạng thái mặc định **Còn trống**.
   - Lọc tầng `6` chỉ hiển thị 2 căn tầng 6 (`P.601` — `RESIDENTIAL` và `P.602` — `COMMERCIAL`), thẻ bộ lọc hiển thị **Tầng 6**.
   - Trên Dashboard, **Tổng số căn hộ** tăng thêm `3` (`10`), **Còn trống** tăng thêm `3` (`7`).
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). Tạo K.102, P.1205, PH.3002; lọc tầng 6 chỉ hiện P.601 & P.602; Dashboard cập nhật 10 tổng / 3 sử dụng / 7 trống.`
 
 #### `UAT-S1-11` — Kiểm chứng quy tắc 04/11/2026: Loại mặt bằng độc lập với số tầng
 - **Truy vết:** `US-001` AC 1, `RAW-001`, Quyết định `04/11/2026` (`TC_APT_DT_05`) | **Ưu tiên:** `P1`
@@ -292,7 +292,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   2. Nhập Mã căn `P.109`, Tầng `1`, Diện tích `110.00`, Loại mặt bằng **Penthouse**, bấm **Tạo căn hộ**.
 - **Kết quả kỳ vọng:**
   - Hệ thống **chấp nhận và lưu thành công** `P.109` tại Tầng 1 với loại `PENTHOUSE`; không phát sinh lỗi xung đột tầng–loại.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). Tạo P.109 (Tầng 1, 110.00 m², PENTHOUSE) thành công theo quyết định 04/11/2026.`
 
 #### `UAT-S1-12` — Kiểm tra giá trị biên: Chặn diện tích `<= 0` và số tầng ngoài dải `1–30`
 - **Truy vết:** `US-001` AC 2, `RAW-001`, Bất biến 2 (`R2`, `R3`) | **Ưu tiên:** `P1`
@@ -308,7 +308,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
 - **Kết quả kỳ vọng:**
   - Cả 4 ca đều bị chặn lưu ở phía server, hiển thị thông báo lỗi đỏ ngay tại trường vi phạm (`areaSqm` / `floorNumber`), và giữ lại dữ liệu form để người dùng sửa.
   - Không có bản ghi `P.801`, `P.001`, `P.3101` nào xuất hiện trong danh sách căn hộ hoặc DB.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). Cả 4 ca biên (0, -50.5, tầng 0, tầng 31) đều bị chặn; không phát sinh bản ghi P.801, P.001, P.3101.`
 
 #### `UAT-S1-13` — Chặn tạo căn hộ trùng mã phòng (không phân biệt hoa/thường và khoảng trắng)
 - **Truy vết:** `US-001` AC 2, `RAW-001` (`R1`) | **Ưu tiên:** `P1`
@@ -319,7 +319,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
 - **Kết quả kỳ vọng:**
   - Hệ thống chuẩn hóa trim + uppercase thành `P.601`, phát hiện trùng lặp, chặn lưu và hiển thị lỗi dưới trường **Mã căn hộ** (`roomNumber`).
   - Dữ liệu gốc của `P.601` (`75.50 m²`) không bị ghi đè.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt chặn trùng (14/12/2026). "  p.601  " bị server từ chối tại trường roomNumber, giữ nguyên P.601 (75.50 m²); ghi nhận BUG-03 ("Room number already exists.").`
 
 #### `UAT-S1-14` — Chỉnh sửa thông tin căn hộ và cập nhật trạng thái `VACANT` / `OCCUPIED`
 - **Truy vết:** `US-001` AC 1, AC 2; `RAW-001` | **Ưu tiên:** `P1`
@@ -332,7 +332,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
 - **Kết quả kỳ vọng:**
   - Lưu thành công, redirect về `/admin/apartments` kèm thông báo thành công.
   - Bảng hiển thị `48.25 m²` và nhãn trạng thái **Đang sử dụng**; số căn đang sử dụng trên Dashboard tăng thêm `1`.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). Sửa K.102 thành 48.25 m² và OCCUPIED; Dashboard cập nhật 11 tổng / 4 sử dụng / 7 trống (BUG-03: flash tiếng Anh).`
 
 ---
 
@@ -350,7 +350,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Bảng **Lịch sử chủ hộ** hiển thị đầy đủ 2 mốc:
     1. **Gán chủ hộ lần đầu** (`Chưa có chủ hộ trước` → `Nguyễn An Mẫu`, `000000000001`).
     2. **Thay chủ hộ** (`Nguyễn An Mẫu` → `Trần Lan Mẫu`), kèm thời gian và mã người thực hiện.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). P.601 hiện Trần Lan Mẫu và 2 mốc lịch sử từ Nguyễn An Mẫu -> Trần Lan Mẫu.`
 
 #### `UAT-S1-16` — Tra cứu CCCD và gán chủ hộ lần đầu cho căn trống `P.701`
 - **Truy vết:** `US-001` AC 3, AC 4; `RAW-002`; `BA-03` | **Ưu tiên:** `P1`
@@ -364,7 +364,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Sau khi bấm **Tra cứu CCCD**, hệ thống báo chưa tìm thấy hồ sơ tồn tại để người dùng nhập hồ sơ mới.
   - Sau khi bấm **Lưu thông tin**, hệ thống lưu thành công (flash thành công), thẻ **CHỦ HỘ HIỆN TẠI** hiển thị `Vũ Minh Mẫu` (`001090000701`, `0988000701`).
   - Bảng **Lịch sử chủ hộ** tự động có 1 dòng **Gán chủ hộ lần đầu** (`Chưa có chủ hộ trước` → snapshot `Vũ Minh Mẫu`) kèm mã người thực hiện đúng tài khoản đang đăng nhập.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). Tra cứu 001090000701 báo chưa có hồ sơ; lưu Vũ Minh Mẫu sinh dòng Gán chủ hộ lần đầu (actor 1); ghi nhận BUG-03 (thông báo tiếng Anh).`
 
 #### `UAT-S1-17` — Chặn khai báo chủ hộ sai định dạng CCCD (12 chữ số) và SĐT (10 chữ số)
 - **Truy vết:** `US-001` AC 4, `RAW-002`, `BA-03`, Bất biến 3 | **Ưu tiên:** `P1`
@@ -379,7 +379,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
 - **Kết quả kỳ vọng:**
   - Cả 4 lượt đều bị chặn lưu; lỗi hiển thị ngay dưới các trường tương ứng (`headPerson.nationalId`, `headPerson.phone`, `movedInDate`).
   - Căn `K.101` vẫn ở trạng thái **Chưa có chủ hộ**, không phát sinh bản ghi rác trong `households` hay `household_head_history`.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). Chặn cả 4 lượt sai (CCCD 11 số, CCCD có chữ, SĐT 9 số, trống ngày chuyển vào); K.101 giữ nguyên Chưa có chủ hộ.`
 
 #### `UAT-S1-18` — Thay chủ hộ mới và xác minh bảo toàn lịch sử snapshot (không xóa cứng)
 - **Truy vết:** `US-001` AC 3, AC 4; `RAW-002`; `BA-03` | **Ưu tiên:** `P1`
@@ -395,7 +395,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Thẻ **CHỦ HỘ HIỆN TẠI** đổi sang `Đỗ Thị Lan Mẫu` (`001090000602`).
   - Bảng **Lịch sử chủ hộ** giữ nguyên dòng gán ban đầu và bổ sung dòng **Thay chủ hộ** với `Chủ hộ trước` = snapshot `Lê Bình Mẫu` (`000000000003`, `0900000003`) và `Chủ hộ mới` = snapshot `Đỗ Thị Lan Mẫu`.
   - Trong PostgreSQL, bản ghi `residents` của `Lê Bình Mẫu` được cập nhật quan hệ sang `SPOUSE` trong cùng giao dịch (không vi phạm trigger `trg_residents_head`).
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). Tra cứu 000000000001 hiện checkbox xác nhận; thay chủ hộ P.602 sang Đỗ Thị Lan Mẫu giữ nguyên snapshot Lê Bình Mẫu và cập nhật residents sang SPOUSE.`
 
 #### `UAT-S1-19` — Cập nhật hồ sơ chủ hộ hiện tại và đối chiếu tính bất biến của snapshot cũ
 - **Truy vết:** `US-001` AC 3, AC 4; `RAW-002`; `BA-03` | **Ưu tiên:** `P1`
@@ -409,7 +409,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   - Thẻ **CHỦ HỘ HIỆN TẠI** hiển thị SĐT mới `0988999701` và Email mới `minh701.moi@example.test`.
   - Bảng **Lịch sử chủ hộ** thêm 1 dòng **Cập nhật hồ sơ** (`PROFILE_UPDATED`) ghi rõ snapshot trước (`0988000701`) và snapshot sau (`0988999701`).
   - Dòng **Gán chủ hộ lần đầu** trước đó vẫn giữ nguyên snapshot SĐT cũ `0988000701` (chứng minh dữ liệu lịch sử là bất biến, không đọc đè từ hồ sơ hiện tại).
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). Sửa SĐT/email trên P.701 thêm dòng Cập nhật hồ sơ; dòng Gán chủ hộ lần đầu trước đó vẫn giữ nguyên SĐT cũ 0988000701.`
 
 ---
 
@@ -423,7 +423,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
   2. Ghi nhận thời gian phản hồi (TTFB / Finish) của từng thao tác.
 - **Kết quả kỳ vọng:**
   - Toàn bộ thao tác chuyển trang, lọc và tra cứu hoàn thành trong `<= 3 giây` (mục tiêu khuyến nghị `<= 2 giây` trên localhost).
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Thời gian đo lớn nhất:* `________ ms`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Thời gian đo lớn nhất:* `TTFB 93 ms / LCP 1400 ms (đạt <= 3000 ms)`
 
 #### `UAT-S1-NFR-02` — Trải nghiệm giao diện tiếng Việt, Responsive & bảo vệ bí mật trên trình duyệt
 - **Truy vết:** `NFR-02`, `NFR-04` | **Ưu tiên:** `P2`
@@ -434,7 +434,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
 - **Kết quả kỳ vọng:**
   - Giao diện sắc nét, không tràn ngang bất thường, nút **Đổi mật khẩu** và **Đăng xuất** hoạt động tốt trên cả Desktop và Tablet.
   - Console không có lỗi JavaScript chưa xử lý; HTML không chứa `passwordHash` hay chuỗi `$2a$10$...`; toàn bộ form `POST` đều có trường ẩn `_csrf`.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [x] Fail` — *Ghi chú:* `Fail một phần (14/12/2026). Đạt Desktop 1440x900, 0 lỗi JS console, không lộ passwordHash/$2a$10$, mọi POST đều có _csrf. Không đạt Tablet 768x1024 (BUG-02 Major: tràn ngang, breakpoint 700px) và còn thông báo tiếng Anh (BUG-03 Major); ghi nhận thêm BUG-05 (Minor).`
 
 #### `UAT-S1-NFR-03` — Đối soát nhật ký kiểm toán (`audit_logs`) và tính append-only sau phiên UAT
 - **Truy vết:** `NFR-03`, `US-SEC-02` DoD 3, `US-001` DoD 3 | **Ưu tiên:** `P2`
@@ -451,7 +451,7 @@ Chiến lược thiết kế: kết hợp **Kiểm thử hộp đen (Black-box �
 - **Kết quả kỳ vọng:**
   - Có đủ bản ghi kiểm toán cho đăng nhập thành công/thất bại, đổi mật khẩu, tạo/sửa/đổi trạng thái tài khoản, tạo/sửa căn hộ và gán/thay/sửa hồ sơ chủ hộ.
   - Cột `details` không chứa mật khẩu dạng rõ hay `password_hash`; toàn bộ thao tác thực hiện với đúng `user_id` tương ứng phiên đăng nhập.
-- **Kết quả thực chạy (`#P03`):** `[ ] Pass  [ ] Fail` — *Ghi chú:* `________________`
+- **Kết quả thực chạy (`#P03`):** `[x] Pass  [ ] Fail` — *Ghi chú:* `Đạt (14/12/2026). PostgreSQL ghi đủ 12 nhóm action (LOGIN_*, PASSWORD_CHANGE, USER, APARTMENT, HOUSEHOLD) đúng user_id/127.0.0.1; leaked_secret_rows = 0.`
 
 ---
 
