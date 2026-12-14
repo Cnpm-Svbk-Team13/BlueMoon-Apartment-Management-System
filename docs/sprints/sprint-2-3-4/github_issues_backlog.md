@@ -307,6 +307,10 @@
   - [ ] Hiển thị bảng danh mục biểu phí hiện hành, đơn giá (VNĐ/m²), trạng thái và nút Thêm/Sửa.
   - [ ] Form cấu hình kiểm tra biên phía client theo loại phí (Phí DV `2.500–16.500`, Phí QL `>= 7.000`) và hiển thị lỗi validation từ backend.
 
+> **Ghi chú bàn giao cho Đức Anh (TV4)**
+>
+> Trong `fee-form.html`, form sửa dùng `th:object="${feeTypeForm}"` và gửi lại giá trị backend cấp bằng `<input type="hidden" th:field="*{revision}">`. Nếu biểu phí đã thay đổi sau khi mở form, hiển thị lỗi chung của form để người dùng biết cần mở lại. Form tạo mới không cần trường này.
+
 ### [Sprint 3][FE] Xây dựng giao diện Tính phí tự động hàng tháng (US-006)
 - **Mã gói / Phần việc:** `#P25` (`FE-S3-02`)
 - **Người phụ trách (Assignee):** Nghiêm Đức Anh (TV4)

@@ -1,7 +1,11 @@
 package com.bluemoon.bfms.repository;
 
 import com.bluemoon.bfms.model.FeeType;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +14,11 @@ import java.util.Optional;
  * Truy vấn cấu hình biểu phí bắt buộc trong bảng {@code fee_types} (US-005, US-006).
  */
 public interface FeeTypeRepository extends JpaRepository<FeeType, Long> {
+    /** Khóa một biểu phí đến khi giao dịch chỉnh sửa kết thúc. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select f from FeeType f where f.id = :id")
+    Optional<FeeType> findByIdForUpdate(@Param("id") Long id);
+
     /**
      * Kiểm tra mã biểu phí đã tồn tại hay chưa.
      *
