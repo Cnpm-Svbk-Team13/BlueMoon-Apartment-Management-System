@@ -13,6 +13,16 @@ import java.util.Optional;
  */
 public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
     /**
+     * Tra cứu cả hóa đơn đã nộp và chưa nộp theo mã căn tại quầy (US-007).
+     *
+     * @param roomNumberKeyword một phần mã căn
+     * @return hóa đơn theo kỳ mới nhất trước, ổn định theo ID trong cùng kỳ
+     */
+    @EntityGraph(attributePaths = {"apartment", "paidBy"})
+    List<Invoice> findAllByApartment_RoomNumberContainingIgnoreCaseOrderByPeriodYearDescPeriodMonthDescIdAsc(
+            String roomNumberKeyword);
+
+    /**
      * Kiểm tra một căn hộ đã được phát sinh hóa đơn cho kỳ tháng/năm hay chưa.
      *
      * <p>Truy vấn tương đương:

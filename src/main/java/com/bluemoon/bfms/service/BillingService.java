@@ -184,10 +184,10 @@ public class BillingService {
         for (InvoiceItem item : invoiceItemRepository
                 .findAllByInvoice_IdInOrderByInvoice_IdAscIdAsc(invoiceIds)) {
             itemsByInvoice.computeIfAbsent(item.getInvoice().getId(), ignored -> new ArrayList<>())
-                    .add(toView(item));
+                    .add(toItemView(item));
         }
         return invoices.stream()
-                .map(invoice -> toView(invoice, itemsByInvoice.getOrDefault(invoice.getId(), List.of())))
+                .map(invoice -> toInvoiceView(invoice, itemsByInvoice.getOrDefault(invoice.getId(), List.of()), null))
                 .toList();
     }
 
@@ -213,7 +213,7 @@ public class BillingService {
         }
     }
 
-    private InvoiceItemView toView(InvoiceItem item) {
+    static InvoiceItemView toItemView(InvoiceItem item) {
         return new InvoiceItemView(
                 item.getId(),
                 item.getFeeType().getId(),
@@ -224,7 +224,7 @@ public class BillingService {
                 item.getAmount());
     }
 
-    private InvoiceSummaryView toView(Invoice invoice, List<InvoiceItemView> items) {
+    static InvoiceSummaryView toInvoiceView(Invoice invoice, List<InvoiceItemView> items, String receiptCode) {
         return new InvoiceSummaryView(
                 invoice.getId(),
                 invoice.getInvoiceCode(),
@@ -240,7 +240,7 @@ public class BillingService {
                 invoice.getPaidAt(),
                 invoice.getPaidBy() == null ? null : invoice.getPaidBy().getUsername(),
                 invoice.getVersion(),
-                null,
+                receiptCode,
                 List.copyOf(items));
     }
 
