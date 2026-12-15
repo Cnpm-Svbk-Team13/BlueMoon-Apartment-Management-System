@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * Kiểm thử đơn vị cho {@link ResidentReportService} (US-004, BE-S2-04, #P17/QA-S2-01).
+ */
 @ExtendWith(MockitoExtension.class)
 class ResidentReportServiceTest {
     @Mock
@@ -93,6 +96,69 @@ class ResidentReportServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> reportService.exportExcel(filter));
         assertThrows(IllegalArgumentException.class, () -> reportService.exportPdf(filter));
+    }
+
+    @Test
+    void exportsEmptyListAndNullFilterAndMissingDobOrNationalIdSafely() throws Exception {
+        when(residentService.getResidents(null)).thenReturn(List.of());
+
+        byte[] emptyExcel = reportService.exportExcel(null);
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(emptyExcel))) {
+            var sheet = workbook.getSheetAt(0);
+            assertEquals(0, sheet.getLastRowNum());
+            assertEquals("Mã căn", sheet.getRow(0).getCell(0).getStringCellValue());
+        }
+
+        byte[] emptyPdf = reportService.exportPdf(null);
+        PdfReader emptyReader = new PdfReader(emptyPdf);
+        try {
+            assertEquals(1, emptyReader.getNumberOfPages());
+        } finally {
+            emptyReader.close();
+        }
+
+        ResidentSummaryView childWithoutIds = new ResidentSummaryView(
+                2L,
+                3L,
+                4L,
+                5L,
+                "P.602",
+                6,
+                "Bé Mẫu Thiếu Giấy Tờ",
+                null,
+                null,
+                AgeGroup.UNKNOWN,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                RelationshipWithHead.CHILD,
+                ResidenceStatus.THUONG_TRU,
+                null,
+                null,
+                null,
+                0L);
+        when(residentService.getResidents(filter)).thenReturn(List.of(childWithoutIds));
+
+        byte[] childExcel = reportService.exportExcel(filter);
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(childExcel))) {
+            var sheet = workbook.getSheetAt(0);
+            assertEquals("P.602", sheet.getRow(1).getCell(0).getStringCellValue());
+            assertEquals("", sheet.getRow(1).getCell(2).getStringCellValue());
+            assertEquals("", sheet.getRow(1).getCell(3).getStringCellValue());
+            assertEquals("Con", sheet.getRow(1).getCell(4).getStringCellValue());
+            assertEquals("Thường trú", sheet.getRow(1).getCell(5).getStringCellValue());
+        }
+
+        byte[] childPdf = reportService.exportPdf(filter);
+        PdfReader childReader = new PdfReader(childPdf);
+        try {
+            assertEquals(1, childReader.getNumberOfPages());
+        } finally {
+            childReader.close();
+        }
     }
 
     private ResidentSummaryView sampleResident() {

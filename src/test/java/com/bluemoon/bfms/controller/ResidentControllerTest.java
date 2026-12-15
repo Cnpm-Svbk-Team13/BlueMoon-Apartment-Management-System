@@ -37,6 +37,10 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * Kiểm thử đơn vị Mockito cho {@link ResidentController} (US-002, US-003,
+ * US-004, NFR-02, BE-S2-04, #P17/QA-S2-01).
+ */
 @ExtendWith(MockitoExtension.class)
 class ResidentControllerTest {
     @Mock
@@ -249,5 +253,36 @@ class ResidentControllerTest {
         assertEquals("giay-to.pdf", response.getHeaders().getContentDisposition().getFilename());
         assertEquals(MediaType.APPLICATION_PDF, response.getHeaders().getContentType());
         assertEquals(resource, response.getBody());
+    }
+
+    @Test
+    void pdfDownloadReturnsRequiredHeadersAndPayload() {
+        ResidentFilterForm filter = new ResidentFilterForm();
+        BeanPropertyBindingResult errors = new BeanPropertyBindingResult(filter, "residentFilterForm");
+        byte[] content = "%PDF-1.4".getBytes();
+        when(reportService.exportPdf(filter)).thenReturn(content);
+
+        var response = controller.exportPdf(filter, errors, principal);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(MediaType.APPLICATION_PDF, response.getHeaders().getContentType());
+        assertTrue(response.getHeaders().getFirst("Content-Disposition").contains(".pdf"));
+        assertArrayEquals(content, response.getBody());
+        verify(reportService).exportPdf(filter);
+    }
+
+    @Test
+    void uploadSuccessRedirectsWithFlashSuccessMessage() {
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "cccd.pdf", "application/pdf", "%PDF-1.4".getBytes());
+        when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+
+        String view = controller.uploadDocument(
+                99L, DocumentType.CCCD_FRONT, file, principal, request, redirect);
+
+        assertEquals("redirect:/admin/residents/99/edit", view);
+        assertEquals("Đã tải giấy tờ lên hồ sơ.", redirect.getFlashAttributes().get("successMessage"));
+        verify(documentService).uploadDocument(99L, DocumentType.CCCD_FRONT, file, 501L, "127.0.0.1");
     }
 }

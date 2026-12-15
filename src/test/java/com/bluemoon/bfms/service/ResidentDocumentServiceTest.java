@@ -31,7 +31,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Kiểm thử đơn vị cho {@link ResidentDocumentService} (US-002 AC 4, BE-S2-03).
+ * Kiểm thử đơn vị cho {@link ResidentDocumentService} (US-002 AC 4, NFR-02,
+ * BE-S2-03, #P17/QA-S2-01).
  */
 @ExtendWith(MockitoExtension.class)
 class ResidentDocumentServiceTest {
@@ -195,5 +196,26 @@ class ResidentDocumentServiceTest {
 
         when(documentRepository.findByIdAndResidentId(101L, 50L)).thenReturn(Optional.of(doc));
         assertThrows(IllegalArgumentException.class, () -> service.loadDocument(50L, 101L));
+    }
+
+    @Test
+    void uploadNormalizesImageJpgAndRejectsNullDocumentTypeOrOverlongIpAddress() {
+        byte[] jpegBytes = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE1};
+        MockMultipartFile jpgAlias = new MockMultipartFile("file", "photo.jpg", "image/jpg", jpegBytes);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.uploadDocument(50L, null, jpgAlias, 1L, "127.0.0.1"));
+
+        String overlongIp = "1".repeat(51);
+        assertThrows(IllegalArgumentException.class,
+                () -> service.uploadDocument(50L, DocumentType.CCCD_FRONT, jpgAlias, 1L, overlongIp));
+
+        when(residentRepository.findByIdWithDetails(50L)).thenReturn(Optional.of(resident));
+        when(documentRepository.save(any(ResidentDocument.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        ResidentDocumentView view = service.uploadDocument(
+                50L, DocumentType.CCCD_FRONT, jpgAlias, 1L, "127.0.0.1");
+        assertEquals("image/jpeg", view.contentType());
+        assertEquals("photo.jpg", view.originalFilename());
     }
 }

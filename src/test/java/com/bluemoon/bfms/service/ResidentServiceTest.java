@@ -47,7 +47,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Kiểm thử đơn vị cho {@link ResidentService} (US-002, US-003, BE-S2-02, BE-S2-03).
+ * Kiểm thử đơn vị cho {@link ResidentService} (US-002, US-003, US-004, NFR-02,
+ * BE-S2-02, BE-S2-03, #P17/QA-S2-01).
  */
 @ExtendWith(MockitoExtension.class)
 class ResidentServiceTest {
@@ -364,6 +365,156 @@ class ResidentServiceTest {
 
         when(residentRepository.findByIdWithDetails(999L)).thenReturn(Optional.empty());
         assertThrows(ResidentNotFoundException.class, () -> service.getResidentById(999L));
+    }
+
+    @Test
+    void getResidentFormForEditAndGetResidentsByApartmentCoverActiveAndInvalidIds() {
+        Person memberPerson = spy(new Person("Phạm Thu Hà", "001201098765", "0912345000", "ha@example.test"));
+        memberPerson.updatePersonalDetails(
+                "Phạm Thu Hà", "001201098765", "0912345000", "ha@example.test",
+                LocalDate.of(2001, 2, 14), Gender.FEMALE,
+                LocalDate.of(2021, 3, 1), "Cục CSQLHC");
+        when(memberPerson.getId()).thenReturn(310L);
+        Resident member = spy(new Resident(
+                memberPerson, household601, RelationshipWithHead.SPOUSE,
+                ResidenceStatus.TAM_TRU, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), "Ghi chú mẫu"));
+        when(member.getId()).thenReturn(110L);
+
+        when(residentRepository.findByIdWithDetails(110L)).thenReturn(Optional.of(member));
+        when(documentRepository.countByResidentId(110L)).thenReturn(1L);
+
+        ResidentForm editForm = service.getResidentFormForEdit(110L);
+        assertEquals(10L, editForm.getApartmentId());
+        assertEquals("Phạm Thu Hà", editForm.getFullName());
+        assertEquals("001201098765", editForm.getNationalId());
+        assertEquals("Cục CSQLHC", editForm.getNationalIdIssuePlace());
+        assertEquals(RelationshipWithHead.SPOUSE, editForm.getRelationshipWithHead());
+        assertEquals(ResidenceStatus.TAM_TRU, editForm.getResidenceStatus());
+        assertEquals(LocalDate.of(2026, 1, 1), editForm.getStartDate());
+        assertEquals(LocalDate.of(2026, 12, 31), editForm.getEndDate());
+        assertEquals("Ghi chú mẫu", editForm.getNotes());
+
+        when(householdRepository.findByApartmentIdAndStatus(10L, HouseholdStatus.ACTIVE))
+                .thenReturn(Optional.of(household601));
+        when(residentRepository.findAllByHouseholdIdOrderByIdAsc(20L)).thenReturn(List.of(member));
+        when(documentRepository.countByResidentIdIn(List.of(110L)))
+                .thenReturn(List.<Object[]>of(new Object[]{110L, 2L}));
+
+        List<ResidentSummaryView> byApartment = service.getResidentsByApartment(10L);
+        assertEquals(1, byApartment.size());
+        assertEquals(110L, byApartment.getFirst().residentId());
+        assertEquals(2L, byApartment.getFirst().documentCount());
+
+        assertThrows(IllegalArgumentException.class, () -> service.getResidentsByApartment(0L));
+        assertThrows(IllegalArgumentException.class, () -> service.getResidentsByApartment(-5L));
+        assertThrows(IllegalArgumentException.class, () -> service.getResidentsByApartment(null));
+    }
+
+    @Test
+    void updateResidentRejectsApartmentChangeHeadDemotionMissingHeadContactAndOtherApartmentDuplicateCccd() {
+        Resident headResident = new Resident(
+                head601, household601, RelationshipWithHead.HEAD,
+                ResidenceStatus.THUONG_TRU, null, null, null);
+        when(residentRepository.findByIdWithDetails(120L)).thenReturn(Optional.of(headResident));
+
+        ResidentForm changeApartmentForm = validResidentForm();
+        changeApartmentForm.setApartmentId(99L);
+        changeApartmentForm.setRelationshipWithHead(RelationshipWithHead.HEAD);
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateResident(120L, changeApartmentForm, 1L, "127.0.0.1"));
+
+        ResidentForm demoteHeadForm = validResidentForm();
+        demoteHeadForm.setRelationshipWithHead(RelationshipWithHead.SPOUSE);
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateResident(120L, demoteHeadForm, 1L, "127.0.0.1"));
+
+        ResidentForm missingHeadCccd = validResidentForm();
+        missingHeadCccd.setRelationshipWithHead(RelationshipWithHead.HEAD);
+        missingHeadCccd.setNationalId(null);
+        when(householdsFor(100L)).thenReturn(List.of(household601));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateResident(120L, missingHeadCccd, 1L, "127.0.0.1"));
+
+        ResidentForm missingHeadPhone = validResidentForm();
+        missingHeadPhone.setRelationshipWithHead(RelationshipWithHead.HEAD);
+        missingHeadPhone.setPhone(null);
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateResident(120L, missingHeadPhone, 1L, "127.0.0.1"));
+
+        ResidentForm dupOtherApartmentForm = validResidentForm();
+        dupOtherApartmentForm.setRelationshipWithHead(RelationshipWithHead.HEAD);
+        Person otherResidentPerson = mock(Person.class);
+        when(otherResidentPerson.getId()).thenReturn(888L);
+        Apartment otherApt = mock(Apartment.class);
+        when(otherApt.getRoomNumber()).thenReturn("P.1502");
+        Household otherHousehold = mock(Household.class);
+        when(otherHousehold.getApartment()).thenReturn(otherApt);
+        Resident otherResident = mock(Resident.class);
+        when(otherResident.getHousehold()).thenReturn(otherHousehold);
+
+        when(userRepository.existsByPerson_Id(100L)).thenReturn(false);
+        when(personRepository.findByNationalId("001200012345")).thenReturn(Optional.of(otherResidentPerson));
+        when(residentRepository.findByPersonId(888L)).thenReturn(Optional.of(otherResident));
+
+        DuplicateNationalIdException dupEx = assertThrows(
+                DuplicateNationalIdException.class,
+                () -> service.updateResident(120L, dupOtherApartmentForm, 1L, "127.0.0.1"));
+        assertEquals("P.1502", dupEx.getConflictingRoomNumber());
+        assertTrue(dupEx.getMessage().contains("P.1502"));
+    }
+
+    @Test
+    void changeResidenceStatusAllowsSameDayTamVangAndClearsProvidedDatesWhenReturningToThuongTru() {
+        Person person = spy(new Person("Vũ Văn E", "001199000010", "0900000010", null));
+        when(person.getId()).thenReturn(320L);
+        Resident resident = spy(new Resident(
+                person, household601, RelationshipWithHead.CHILD,
+                ResidenceStatus.THUONG_TRU, null, null, null));
+        when(resident.getId()).thenReturn(130L);
+        when(residentRepository.findByIdWithDetails(130L)).thenReturn(Optional.of(resident));
+        when(documentRepository.countByResidentId(130L)).thenReturn(0L);
+
+        LocalDate singleDay = LocalDate.of(2026, 12, 15);
+        ResidenceStatusChangeForm sameDayAbsent = new ResidenceStatusChangeForm();
+        sameDayAbsent.setResidenceStatus(ResidenceStatus.TAM_VANG);
+        sameDayAbsent.setStartDate(singleDay);
+        sameDayAbsent.setEndDate(singleDay);
+
+        ResidentSummaryView absentView = service.changeResidenceStatus(130L, sameDayAbsent, 1L, "127.0.0.1");
+        assertEquals(ResidenceStatus.TAM_VANG, absentView.residenceStatus());
+        assertEquals(singleDay, absentView.startDate());
+        assertEquals(singleDay, absentView.endDate());
+
+        ResidenceStatusChangeForm permanentWithStaleDates = new ResidenceStatusChangeForm();
+        permanentWithStaleDates.setResidenceStatus(ResidenceStatus.THUONG_TRU);
+        permanentWithStaleDates.setStartDate(singleDay);
+        permanentWithStaleDates.setEndDate(singleDay.plusDays(30));
+
+        ResidentSummaryView permView = service.changeResidenceStatus(
+                130L, permanentWithStaleDates, 1L, "127.0.0.1");
+        assertEquals(ResidenceStatus.THUONG_TRU, permView.residenceStatus());
+        assertNull(permView.startDate());
+        assertNull(permView.endDate());
+        verify(auditLogRepository, times(2)).save(any(AuditLog.class));
+    }
+
+    @Test
+    void createResidentRejectsTemporaryStatusesWhenEndDateIsBeforeStartDate() {
+        ResidentForm invalidTamTru = validResidentForm();
+        invalidTamTru.setResidenceStatus(ResidenceStatus.TAM_TRU);
+        invalidTamTru.setStartDate(LocalDate.of(2026, 12, 20));
+        invalidTamTru.setEndDate(LocalDate.of(2026, 12, 10));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.createResident(invalidTamTru, 1L, "127.0.0.1"));
+
+        ResidentForm invalidTamVang = validResidentForm();
+        invalidTamVang.setResidenceStatus(ResidenceStatus.TAM_VANG);
+        invalidTamVang.setStartDate(LocalDate.of(2026, 12, 20));
+        invalidTamVang.setEndDate(LocalDate.of(2026, 12, 19));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.createResident(invalidTamVang, 1L, "127.0.0.1"));
+
+        verify(residentRepository, never()).save(any());
     }
 
     private List<Household> householdsFor(Long personId) {
