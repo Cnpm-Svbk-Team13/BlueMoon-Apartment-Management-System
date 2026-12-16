@@ -5,6 +5,7 @@ import com.bluemoon.bfms.model.HouseholdStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,4 +32,16 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
      * @return danh sách hộ mà người này là chủ hộ
      */
     List<Household> findAllByHeadPersonIdOrderById(Long personId);
+
+    /**
+     * Nạp theo lô các hộ theo danh sách căn hộ và trạng thái kèm thông tin căn hộ và chủ hộ
+     * để tránh truy vấn N+1 khi dựng báo cáo nợ phí (US-011).
+     *
+     * @param apartmentIds danh sách ID căn hộ
+     * @param status trạng thái hộ gia đình (thường là {@code ACTIVE})
+     * @return danh sách hộ khớp kèm căn hộ và chủ hộ
+     */
+    @EntityGraph(attributePaths = {"apartment", "headPerson"})
+    List<Household> findAllByApartment_IdInAndStatus(
+            Collection<Long> apartmentIds, HouseholdStatus status);
 }
