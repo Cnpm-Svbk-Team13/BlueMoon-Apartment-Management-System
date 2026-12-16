@@ -24,7 +24,7 @@ import java.util.List;
  * @param paidAt thời điểm đã thu (null nếu chưa nộp)
  * @param paidByUsername username thu ngân xác nhận (null nếu chưa nộp)
  * @param version phiên bản khóa lạc quan hiện tại
- * @param receiptCode mã biên lai nếu đã xuất (null nếu chưa nộp)
+ * @param receiptCode mã biên lai đã lưu khi có trong kết quả tra cứu
  * @param items danh sách các dòng khoản thu chi tiết
  */
 public record InvoiceSummaryView(

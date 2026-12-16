@@ -4,7 +4,10 @@ import com.bluemoon.bfms.model.Receipt;
 import com.bluemoon.bfms.model.ReceiptType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +15,20 @@ import java.util.Optional;
  * Truy vấn chứng từ biên lai thu phí và xác nhận quỹ trong bảng {@code receipts} (US-007, US-009).
  */
 public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
+    /** Nạp mã phiếu theo lô để trang quầy tải lại phiếu của các hóa đơn đã nộp. */
+    @Query("""
+            select r.invoice.id as invoiceId, r.receiptCode as receiptCode
+            from Receipt r
+            where r.invoice.id in :invoiceIds and r.receiptType = :type
+            """)
+    List<InvoiceReceiptCode> findCodesByInvoiceIds(
+            @Param("invoiceIds") Collection<Long> invoiceIds, @Param("type") ReceiptType type);
+
+    interface InvoiceReceiptCode {
+        Long getInvoiceId();
+        String getReceiptCode();
+    }
+
     /**
      * Kiểm tra mã biên lai đã tồn tại hay chưa.
      *
