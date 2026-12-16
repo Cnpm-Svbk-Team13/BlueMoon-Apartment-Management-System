@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${feeTypeId == null ? 'Thêm biểu phí' : 'Chỉnh sửa biểu phí'} + ' | BlueMoon'">
+        Biểu phí | BlueMoon
+    </title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="main-panel">
+        <header th:replace="~{fragments/layout :: header}"></header>
+
+        <main class="content">
+            <div th:replace="~{fragments/flash-messages :: messages}"></div>
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">THU PHÍ · CẤU HÌNH BIỂU PHÍ</p>
+                    <h2 th:text="${feeTypeId == null ? 'Thêm biểu phí' : 'Chỉnh sửa biểu phí'}">Thêm biểu phí</h2>
+                    <p class="muted">Đơn giá áp dụng theo diện tích thông thủy, đơn vị VNĐ/m²/tháng.</p>
+                </div>
+                <a class="button button-quiet"
+                   th:href="${previewMode} ? @{/admin/fees/preview} : @{/admin/fees}">
+                    Quay lại danh sách
+                </a>
+            </div>
+
+            <div class="alert alert-success" th:if="${previewMode}">
+                Đây là trang xem trước với dữ liệu mẫu. Lưu biểu phí chưa kết nối backend.
+            </div>
+
+            <section class="form-panel fee-form-panel">
+                <form method="post"
+                      th:action="${previewMode} ? @{/admin/fees/preview/new}
+                          : (${feeTypeId == null} ? @{/admin/fees} : @{/admin/fees/{id}(id=${feeTypeId})})"
+                      th:object="${feeTypeForm}"
+                      class="account-form fee-form"
+                      data-fee-form
+                      novalidate>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" th:field="*{revision}">
+
+                    <div class="form-section-heading">
+                        <h3>Thông tin biểu phí</h3>
+                        <p class="muted">Kiểm tra kỹ loại phí và đơn giá trước khi lưu.</p>
+                    </div>
+
+                    <div class="account-form-grid">
+                        <div class="form-field">
+                            <label for="feeCode">Mã biểu phí <span>*</span></label>
+                            <input id="feeCode" th:field="*{feeCode}" type="text"
+                                   maxlength="30" required placeholder="Ví dụ: SERVICE_FEE"
+                                   th:readonly="${feeTypeId != null}"
+                                   th:classappend="${#fields.hasErrors('feeCode')} ? ' field-invalid' : ''">
+                            <small th:text="${feeTypeId == null}
+                                ? 'Mã duy nhất, tối đa 30 ký tự; hệ thống chuẩn hóa thành chữ in hoa.'
+                                : 'Mã biểu phí không thể thay đổi sau khi tạo.'">
+                                Mã duy nhất, tối đa 30 ký tự.
+                            </small>
+                            <small class="field-error" th:errors="*{feeCode}"
+                                   th:if="${#fields.hasErrors('feeCode')}">Mã biểu phí không hợp lệ.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="feeName">Tên khoản thu <span>*</span></label>
+                            <input id="feeName" th:field="*{feeName}" type="text"
+                                   maxlength="150" required placeholder="Ví dụ: Phí dịch vụ chung cư"
+                                   th:classappend="${#fields.hasErrors('feeName')} ? ' field-invalid' : ''">
+                            <small class="field-error" th:errors="*{feeName}"
+                                   th:if="${#fields.hasErrors('feeName')}">Tên biểu phí không hợp lệ.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="category">Loại phí <span>*</span></label>
+                            <select id="category" th:field="*{category}" required data-fee-category
+                                    th:classappend="${#fields.hasErrors('category')} ? ' field-invalid' : ''">
+                                <option value="">Chọn loại phí</option>
+                                <option th:each="category : ${feeCategories}"
+                                        th:value="${category}"
+                                        th:text="${category.toString() == 'SERVICE_MANDATORY'}
+                                            ? 'Phí dịch vụ' : 'Phí quản lý'">
+                                    Phí dịch vụ
+                                </option>
+                            </select>
+                            <small class="field-error" th:errors="*{category}"
+                                   th:if="${#fields.hasErrors('category')}">Vui lòng chọn loại phí.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="unitPrice">Đơn giá (VNĐ/m²/tháng) <span>*</span></label>
+                            <input id="unitPrice" th:field="*{unitPrice}" type="number"
+                                   step="0.01" inputmode="decimal"
+                                   required placeholder="Nhập đơn giá" data-fee-price
+                                   th:classappend="${#fields.hasErrors('unitPrice')} ? ' field-invalid' : ''"
+                                   aria-describedby="unitPriceHelp unitPriceError">
+                            <small id="unitPriceHelp" data-fee-price-help>
+                                Phí dịch vụ: từ 2.500 đến 16.500 VNĐ/m²/tháng.
+                            </small>
+                            <small class="field-error" data-fee-client-error aria-live="polite" hidden></small>
+                            <small id="unitPriceError" class="field-error" th:errors="*{unitPrice}"
+                                   th:if="${#fields.hasErrors('unitPrice')}">Đơn giá không hợp lệ.</small>
+                        </div>
+
+                        <label class="checkbox-field fee-active-field" for="active">
+                            <input id="active" th:field="*{active}" type="checkbox">
+                            <span>Đang áp dụng</span>
+                        </label>
+
+                        <div class="form-field form-field-full">
+                            <label for="description">Mô tả</label>
+                            <textarea id="description" th:field="*{description}" rows="3"
+                                      placeholder="Ghi chú về khoản thu (không bắt buộc)..."></textarea>
+                            <small class="field-error" th:errors="*{description}"
+                                   th:if="${#fields.hasErrors('description')}">Mô tả không hợp lệ.</small>
+                        </div>
+                    </div>
+
+                    <div class="fee-rules-note fee-form-rules" role="note">
+                        <strong>Khung đơn giá theo quy định</strong>
+                        <span>Phí dịch vụ: 2.500–16.500 VNĐ/m²/tháng.</span>
+                        <span>Phí quản lý: tối thiểu 7.000 VNĐ/m²/tháng.</span>
+                    </div>
+
+                    <div class="alert alert-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                        <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                    </div>
+
+                    <div class="form-actions">
+                        <a class="button button-quiet"
+                           th:href="${previewMode} ? @{/admin/fees/preview} : @{/admin/fees}">
+                            Hủy
+                        </a>
+                        <button class="button button-primary" type="submit" th:disabled="${previewMode}"
+                                th:text="${feeTypeId == null ? 'Tạo biểu phí' : 'Lưu thay đổi'}">
+                            Lưu biểu phí
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

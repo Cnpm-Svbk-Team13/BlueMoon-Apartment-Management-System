@@ -232,6 +232,7 @@ a {
 
 .form-field input:not([type="checkbox"]),
 .form-field select,
+.form-field textarea,
 .login-form input,
 .apartment-form input[type="text"],
 .apartment-form input[type="number"],
@@ -252,6 +253,7 @@ a {
 
 .form-field input:focus,
 .form-field select:focus,
+.form-field textarea:focus,
 .login-form input:focus,
 .apartment-form input:focus,
 .apartment-form select:focus,
@@ -266,6 +268,16 @@ a {
     line-height: 1.5;
 }
 
+.form-field textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.fee-form textarea {
+    width: 100%;
+}
+
 .apartment-form input::placeholder,
 .apartment-form textarea::placeholder {
     color: #98a2b3;
@@ -276,6 +288,7 @@ a {
 .form-field .field-invalid,
 .form-field input.field-invalid,
 .form-field select.field-invalid,
+.form-field textarea.field-invalid,
 .apartment-form .field-invalid,
 .apartment-form [aria-invalid="true"] {
     border: 1.5px solid var(--red) !important;
@@ -1137,6 +1150,87 @@ a {
     padding-bottom: 25px;
 }
 
+/* Fee configuration */
+
+.fee-summary-row {
+    grid-template-columns: repeat(2, minmax(190px, 260px));
+}
+
+.fees-table .fee-price {
+    color: var(--navy);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.fee-description {
+    display: block;
+    max-width: 360px;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    white-space: normal;
+}
+
+.fee-category-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.fee-category-service {
+    background: var(--blue-soft);
+    color: #245da8;
+}
+
+.fee-category-management {
+    background: #f2edff;
+    color: #6941a5;
+}
+
+.fee-rules-note {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 18px;
+    padding: 14px 18px;
+    border: 1px solid #d6e5fa;
+    border-radius: 10px;
+    background: #f5f9ff;
+    color: #475467;
+    font-size: 12px;
+}
+
+.fee-rules-note strong {
+    color: var(--navy);
+}
+
+.fee-form-panel {
+    max-width: 900px;
+}
+
+.fee-active-field {
+    align-self: center;
+}
+
+.fee-form-rules {
+    margin-top: 22px;
+}
+
+.fee-status-form {
+    display: inline-flex;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.fee-status-button {
+    white-space: nowrap;
+}
+
 /* Data tables */
 
 .table-wrap {
@@ -1459,6 +1553,12 @@ a {
 
     .resident-upload-fields {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .fee-rules-note {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
     }
 }
 
