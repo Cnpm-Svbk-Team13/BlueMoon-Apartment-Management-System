@@ -25,8 +25,7 @@ import java.time.OffsetDateTime;
  *
  * <p>Tuân thủ bất biến XOR: một biên lai hoặc gắn với đúng một hóa đơn phí bắt buộc
  * ({@link ReceiptType#MANDATORY_FEE}), hoặc gắn với đúng một khoản đóng góp quỹ tự nguyện
- * ({@link ReceiptType#VOLUNTARY_FUND}). Cột {@code fund_contribution_id} tạm giữ dạng ID
- * vô hướng trong phạm vi #P19 cho tới khi Entity quỹ tự nguyện được bổ sung ở #P30.</p>
+ * ({@link ReceiptType#VOLUNTARY_FUND}).</p>
  */
 @Entity
 @Table(name = "receipts")
@@ -49,8 +48,9 @@ public class Receipt {
     @JoinColumn(name = "invoice_id", unique = true)
     private Invoice invoice;
 
-    @Column(name = "fund_contribution_id", unique = true)
-    private Long fundContributionId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fund_contribution_id", unique = true)
+    private FundContribution fundContribution;
 
     @NotBlank(message = "Tên người nộp tiền không được để trống.")
     @Size(max = 100, message = "Tên người nộp tiền tối đa 100 ký tự.")
@@ -85,7 +85,7 @@ public class Receipt {
             String receiptCode,
             ReceiptType receiptType,
             Invoice invoice,
-            Long fundContributionId,
+            FundContribution fundContribution,
             String payerName,
             BigDecimal totalAmount,
             PaymentMethod paymentMethod,
@@ -93,7 +93,7 @@ public class Receipt {
         this.receiptCode = receiptCode;
         this.receiptType = receiptType;
         this.invoice = invoice;
-        this.fundContributionId = fundContributionId;
+        this.fundContribution = fundContribution;
         this.payerName = payerName;
         this.totalAmount = totalAmount;
         this.paymentMethod = paymentMethod;
@@ -151,7 +151,28 @@ public class Receipt {
     }
 
     public Long getFundContributionId() {
-        return fundContributionId;
+        return fundContribution == null ? null : fundContribution.getId();
+    }
+
+    public FundContribution getFundContribution() {
+        return fundContribution;
+    }
+
+    /**
+     * Tạo phiếu riêng cho khoản đóng góp đã lưu, không tham chiếu hóa đơn.
+     *
+     * @param receiptCode mã phiếu tự nguyện
+     * @param contribution khoản đóng góp đã lưu
+     * @return phiếu mang thông tin người nộp và số tiền của khoản đóng góp
+     * @throws IllegalArgumentException nếu khoản đóng góp chưa được lưu
+     */
+    public static Receipt forVoluntaryContribution(String receiptCode, FundContribution contribution) {
+        if (contribution == null || contribution.getId() == null) {
+            throw new IllegalArgumentException("Cần lưu khoản đóng góp trước khi cấp phiếu.");
+        }
+        return new Receipt(receiptCode, ReceiptType.VOLUNTARY_FUND, null, contribution,
+                contribution.getContributorName(), contribution.getAmount(),
+                contribution.getPaymentMethod(), contribution.getRecordedBy());
     }
 
     public String getPayerName() {
