@@ -37,7 +37,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** Kiểm thử đơn vị biên giá và nghiệp vụ CRUD cho {@link FeeTypeService} (#P20, #P27/QA-S3-01, US-005). */
+/**
+ * Kiểm thử đơn vị biên giá và nghiệp vụ CRUD cho {@link FeeTypeService} (#P20,
+ * #P27/QA-S3-01, US-005).
+ */
 class FeeTypeServiceTest extends BaseUnitTest {
     @Mock
     private FeeTypeRepository feeTypeRepository;
@@ -87,11 +90,9 @@ class FeeTypeServiceTest extends BaseUnitTest {
     void rejectsPriceOutsideLegalBoundary(FeeCategory category, String price) {
         FeeTypeService service = service();
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.createFeeType(form(category, price), 31L, null));
+        assertThrows(IllegalArgumentException.class, () -> service.createFeeType(form(category, price), 31L, null));
 
-        verify(feeTypeRepository, never()).saveAndFlush(any());
-        verifyNoInteractions(auditLogRepository, userRepository);
+        verifyNoInteractions(feeTypeRepository, auditLogRepository, userRepository);
     }
 
     @ParameterizedTest
@@ -101,8 +102,7 @@ class FeeTypeServiceTest extends BaseUnitTest {
         FeeTypeForm form = form(category, "7000.00");
         form.setUnitPrice(unitPrice);
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.createFeeType(form, 31L, null));
+        assertThrows(IllegalArgumentException.class, () -> service.createFeeType(form, 31L, null));
 
         verifyNoInteractions(feeTypeRepository, auditLogRepository, userRepository);
     }
@@ -112,8 +112,7 @@ class FeeTypeServiceTest extends BaseUnitTest {
     void updateFeeTypeRejectsPriceOutsideLegalBoundary(FeeCategory category, String price) {
         FeeTypeService service = service();
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.updateFeeType(9L, form(category, price), 31L, null));
+        assertThrows(IllegalArgumentException.class, () -> service.updateFeeType(9L, form(category, price), 31L, null));
 
         verifyNoInteractions(feeTypeRepository, auditLogRepository, userRepository);
     }
@@ -129,8 +128,7 @@ class FeeTypeServiceTest extends BaseUnitTest {
         FeeTypeForm form = service.getFeeTypeForm(9L);
         form.setCategory(targetCategory);
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.updateFeeType(9L, form, 31L, null));
+        assertThrows(IllegalArgumentException.class, () -> service.updateFeeType(9L, form, 31L, null));
 
         verify(feeTypeRepository, never()).findByIdForUpdate(any());
         verify(feeTypeRepository, never()).saveAndFlush(any());
@@ -144,8 +142,7 @@ class FeeTypeServiceTest extends BaseUnitTest {
         form.setFeeCode(" phi_dv ");
         when(feeTypeRepository.existsByFeeCode("PHI_DV")).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.createFeeType(form, 31L, null));
+        assertThrows(IllegalArgumentException.class, () -> service.createFeeType(form, 31L, null));
 
         verify(feeTypeRepository).existsByFeeCode("PHI_DV");
         verify(feeTypeRepository, never()).saveAndFlush(any());
@@ -158,13 +155,13 @@ class FeeTypeServiceTest extends BaseUnitTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.createFeeType(null, 31L, null));
 
-        for (String badCode : new String[]{null, "   ", "A".repeat(31)}) {
+        for (String badCode : new String[] { null, "   ", "A".repeat(31) }) {
             FeeTypeForm badForm = form(FeeCategory.SERVICE_MANDATORY, "5000.00");
             badForm.setFeeCode(badCode);
             assertThrows(IllegalArgumentException.class, () -> service.createFeeType(badForm, 31L, null));
         }
 
-        for (String badName : new String[]{null, "   ", "B".repeat(151)}) {
+        for (String badName : new String[] { null, "   ", "B".repeat(151) }) {
             FeeTypeForm badForm = form(FeeCategory.SERVICE_MANDATORY, "5000.00");
             badForm.setFeeName(badName);
             assertThrows(IllegalArgumentException.class, () -> service.createFeeType(badForm, 31L, null));
@@ -192,6 +189,31 @@ class FeeTypeServiceTest extends BaseUnitTest {
         assertEquals("PHI_DV", saved.getFeeCode());
         assertEquals("Phí dịch vụ", saved.getFeeName());
         assertNull(saved.getDescription());
+    }
+
+    @Test
+    void createFeeTypeAcceptsExactMaxLengthBoundaries() {
+        FeeTypeService service = service();
+        String expectedCode = "A".repeat(30);
+        String expectedName = "B".repeat(150);
+        String expectedDescription = "C".repeat(1000);
+
+        FeeTypeForm maxBoundaryForm = form(FeeCategory.SERVICE_MANDATORY, "5000.00");
+        maxBoundaryForm.setFeeCode("  " + "a".repeat(30) + "  ");
+        maxBoundaryForm.setFeeName("  " + expectedName + "  ");
+        maxBoundaryForm.setDescription("  " + expectedDescription + "  ");
+
+        when(feeTypeRepository.existsByFeeCode(expectedCode)).thenReturn(false);
+        when(feeTypeRepository.saveAndFlush(any(FeeType.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(userRepository.getReferenceById(31L)).thenReturn(mock(User.class));
+
+        FeeType saved = service.createFeeType(maxBoundaryForm, 31L, "127.0.0.1");
+
+        assertEquals(expectedCode, saved.getFeeCode());
+        assertEquals(expectedName, saved.getFeeName());
+        assertEquals(expectedDescription, saved.getDescription());
+        verify(feeTypeRepository).saveAndFlush(saved);
+        verify(auditLogRepository).saveAndFlush(any(AuditLog.class));
     }
 
     @Test
@@ -232,7 +254,7 @@ class FeeTypeServiceTest extends BaseUnitTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"   ", "wrong-revision"})
+    @ValueSource(strings = { "   ", "wrong-revision" })
     void updateFeeTypeRejectsMissingOrWrongRevision(String badRevision) {
         FeeTypeService service = service();
         FeeType existing = feeWithId(
@@ -242,8 +264,7 @@ class FeeTypeServiceTest extends BaseUnitTest {
         FeeTypeForm form = form(FeeCategory.SERVICE_MANDATORY, "5500.00");
         form.setRevision(badRevision);
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.updateFeeType(9L, form, 31L, null));
+        assertThrows(IllegalArgumentException.class, () -> service.updateFeeType(9L, form, 31L, null));
 
         verify(feeTypeRepository, never()).saveAndFlush(any());
         verifyNoInteractions(auditLogRepository);
@@ -260,8 +281,7 @@ class FeeTypeServiceTest extends BaseUnitTest {
         FeeTypeForm form = service.getFeeTypeForm(9L);
         form.setFeeCode("PHI_KHAC");
 
-        assertThrows(IllegalArgumentException.class, () ->
-                service.updateFeeType(9L, form, 31L, null));
+        assertThrows(IllegalArgumentException.class, () -> service.updateFeeType(9L, form, 31L, null));
 
         verify(feeTypeRepository, never()).saveAndFlush(any());
         verifyNoInteractions(auditLogRepository);
@@ -309,6 +329,54 @@ class FeeTypeServiceTest extends BaseUnitTest {
         assertEquals("Mô tả", form.getDescription());
         assertNotNull(form.getRevision());
         assertTrue(form.getRevision().matches("^[0-9a-f]{64}$"));
+    }
+
+    @Test
+    void rejectsInvalidOrMissingFeeIdAndInvalidActorId() {
+        FeeTypeService service = service();
+
+        assertThrows(IllegalArgumentException.class, () -> service.getFeeTypeForm(null));
+        assertThrows(IllegalArgumentException.class, () -> service.getFeeTypeForm(0L));
+        assertThrows(IllegalArgumentException.class, () -> service.getFeeTypeForm(-1L));
+
+        when(feeTypeRepository.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> service.getFeeTypeForm(99L));
+
+        when(feeTypeRepository.findByIdForUpdate(99L)).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> service.setActive(99L, false, 31L, null));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.createFeeType(form(FeeCategory.SERVICE_MANDATORY, "5000.00"), null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.createFeeType(form(FeeCategory.SERVICE_MANDATORY, "5000.00"), 0L, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.createFeeType(form(FeeCategory.SERVICE_MANDATORY, "5000.00"), -1L, null));
+        verify(feeTypeRepository, never()).existsByFeeCode(any());
+        verify(feeTypeRepository, never()).saveAndFlush(any());
+        verifyNoInteractions(auditLogRepository, userRepository);
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidActorIds")
+    void setActiveRejectsInvalidActorIdBeforeUpdatingRepository(Long invalidActorId) {
+        FeeTypeService service = service();
+
+        assertThrows(IllegalArgumentException.class, () -> service.setActive(9L, false, invalidActorId, null));
+
+        verify(feeTypeRepository, never()).findByIdForUpdate(any());
+        verify(feeTypeRepository, never()).saveAndFlush(any());
+        verifyNoInteractions(auditLogRepository, userRepository);
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidActorIds")
+    void updateFeeTypeRejectsInvalidActorIdBeforeAccessingRepository(Long invalidActorId) {
+        FeeTypeService service = service();
+        FeeTypeForm updateForm = form(FeeCategory.SERVICE_MANDATORY, "5000.00");
+
+        assertThrows(IllegalArgumentException.class, () -> service.updateFeeType(9L, updateForm, invalidActorId, null));
+
+        verifyNoInteractions(feeTypeRepository, auditLogRepository, userRepository);
     }
 
     private FeeTypeService service() {
@@ -375,5 +443,9 @@ class FeeTypeServiceTest extends BaseUnitTest {
         return Stream.of(
                 Arguments.of(false, "DEACTIVATE"),
                 Arguments.of(true, "ACTIVATE"));
+    }
+
+    private static Stream<Long> invalidActorIds() {
+        return Stream.of(null, 0L, -1L);
     }
 }
