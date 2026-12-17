@@ -81,6 +81,7 @@ public class FeeTypeService {
      */
     @Transactional(rollbackFor = Exception.class)
     public FeeType createFeeType(FeeTypeForm form, Long actorId, String ipAddress) {
+        requireActorId(actorId);
         ValidatedFee input = validate(form);
         if (feeTypeRepository.existsByFeeCode(input.feeCode())) {
             throw new IllegalArgumentException("Mã biểu phí đã tồn tại.");
@@ -106,6 +107,7 @@ public class FeeTypeService {
      */
     @Transactional(rollbackFor = Exception.class)
     public FeeType updateFeeType(Long id, FeeTypeForm form, Long actorId, String ipAddress) {
+        requireActorId(actorId);
         ValidatedFee input = validate(form);
         FeeType feeType = findFeeTypeForUpdate(id);
         if (!revisionOf(feeType).equals(form.getRevision())) {
@@ -129,10 +131,11 @@ public class FeeTypeService {
      * @param actorId ID tài khoản đang thao tác
      * @param ipAddress IP client tùy chọn
      * @return biểu phí đã cập nhật
-     * @throws IllegalArgumentException nếu không tìm thấy biểu phí
+     * @throws IllegalArgumentException nếu ID tài khoản không hợp lệ hoặc không tìm thấy biểu phí
      */
     @Transactional(rollbackFor = Exception.class)
     public FeeType setActive(Long id, boolean active, Long actorId, String ipAddress) {
+        requireActorId(actorId);
         FeeType feeType = findFeeTypeForUpdate(id);
         feeType.setActive(active);
         FeeType saved = feeTypeRepository.saveAndFlush(feeType);
@@ -228,10 +231,13 @@ public class FeeTypeService {
         return normalized;
     }
 
-    private void audit(String action, FeeType feeType, Long actorId, String ipAddress) {
+    private void requireActorId(Long actorId) {
         if (actorId == null || actorId <= 0) {
             throw new IllegalArgumentException("Thiếu tài khoản thực hiện.");
         }
+    }
+
+    private void audit(String action, FeeType feeType, Long actorId, String ipAddress) {
         AuditLog auditLog = new AuditLog(
                 userRepository.getReferenceById(actorId),
                 action,
