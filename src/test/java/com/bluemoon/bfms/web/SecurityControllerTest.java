@@ -175,6 +175,14 @@ class SecurityControllerTest {
                         .param("password", "wrong-password"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?error"));
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "wrong-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+        mvc.perform(get("/login").param("error", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Tên đăng nhập hoặc mật khẩu không chính xác.")));
     }
 
     @Test
@@ -279,6 +287,29 @@ class SecurityControllerTest {
 
     @Test
     @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void duplicateUsernameAndEmailRenderVietnameseErrors() throws Exception {
+        assertDuplicateAccountError("accountant_test", "new_account@example.test",
+                "Tên đăng nhập đã được sử dụng.");
+        assertDuplicateAccountError("new_account", "accountant_test@example.test",
+                "Email đã được sử dụng.");
+    }
+
+    private void assertDuplicateAccountError(String username, String email, String message) throws Exception {
+        mvc.perform(post("/admin/users").with(csrf())
+                        .param("username", username)
+                        .param("fullName", "Tài Khoản Mới")
+                        .param("email", email)
+                        .param("phone", "0901234567")
+                        .param("role", "ROLE_ACCOUNTANT")
+                        .param("password", "Password@123")
+                        .param("confirmPassword", "Password@123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/user-form"))
+                .andExpect(content().string(containsString(message)));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
     void adminCanResetAccountPassword() throws Exception {
         mvc.perform(post("/admin/users/502/reset-password").with(csrf())
                         .param("newPassword", "Replacement@123"))
@@ -295,6 +326,18 @@ class SecurityControllerTest {
                         .param("confirmPassword", "Changed@123"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void wrongCurrentPasswordRendersVietnameseError() throws Exception {
+        mvc.perform(post("/admin/users/change-password").with(csrf())
+                        .param("currentPassword", "wrong-password")
+                        .param("newPassword", "Changed@123")
+                        .param("confirmPassword", "Changed@123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/change-password"))
+                .andExpect(content().string(containsString("Mật khẩu hiện tại không đúng.")));
     }
 
     @Test
@@ -361,7 +404,7 @@ class SecurityControllerTest {
         mvc.perform(get("/admin/users/99999/edit"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/users"))
-                .andExpect(flash().attributeExists("errorMessage"));
+                .andExpect(flash().attribute("errorMessage", "Không tìm thấy tài khoản."));
     }
 
     @Test
@@ -371,7 +414,7 @@ class SecurityControllerTest {
                         .param("active", "false"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/users"))
-                .andExpect(flash().attributeExists("errorMessage"));
+                .andExpect(flash().attribute("errorMessage", "Không tìm thấy tài khoản."));
     }
 
     @Test

@@ -159,13 +159,13 @@ class AuthServiceTest {
         IllegalArgumentException currentPasswordError = assertThrows(
                 IllegalArgumentException.class,
                 () -> service.changePassword(7L, "wrong", "new-password", "new-password", null));
-        assertEquals("Current password is incorrect.", currentPasswordError.getMessage());
+        assertEquals("Mật khẩu hiện tại không đúng.", currentPasswordError.getMessage());
 
         when(passwordEncoder.matches("current", "encoded")).thenReturn(true);
         IllegalArgumentException confirmationError = assertThrows(
                 IllegalArgumentException.class,
                 () -> service.changePassword(7L, "current", "new-password", "different", null));
-        assertEquals("New password confirmation does not match.", confirmationError.getMessage());
+        assertEquals("Xác nhận mật khẩu mới không khớp.", confirmationError.getMessage());
         verify(user, never()).changePasswordHash(any());
         verifyNoInteractions(audits);
     }

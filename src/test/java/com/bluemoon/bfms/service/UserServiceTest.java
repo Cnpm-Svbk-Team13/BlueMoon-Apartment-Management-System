@@ -68,9 +68,10 @@ class UserServiceTest {
     void rejectsDuplicateUsernameBeforeCreatingProfileOrAudit() {
         when(users.existsByUsername("cashier01")).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class, () -> service.createUser(
+        var error = assertThrows(IllegalArgumentException.class, () -> service.createUser(
                 "Cashier01", "Nguyen Van A", "a@example.com", "0912345678",
                 UserRole.ROLE_CASHIER, "starter-pass", 10L, null));
+        assertEquals("Tên đăng nhập đã được sử dụng.", error.getMessage());
 
         verifyNoInteractions(persons, audits);
         verify(users, never()).save(any(User.class));
