@@ -3,12 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cổng cư dân BlueMoon</title>
+    <title>Cổng BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-    <!-- TODO: Add resident balance, invoices, and service request views. -->
-    <main>
+<header class="topbar portal-topbar">
+    <a class="portal-brand" th:href="@{/portal}">BlueMoon</a>
+    <nav class="portal-actions" aria-label="Tài khoản">
+        <a class="button button-quiet" th:href="@{/admin/users/change-password}">Đổi mật khẩu</a>
+        <form th:action="@{/logout}" method="post" class="logout-form">
+            <button type="submit" class="button button-quiet">Đăng xuất</button>
+        </form>
+    </nav>
+</header>
+
+<main class="content portal-content">
+    <section class="portal-welcome">
+        <p class="eyebrow">BLUEMOON · CỔNG THÔNG TIN</p>
         <h1>Cổng cư dân</h1>
-    </main>
+        <p class="muted">Các tiện ích dành cho tài khoản của bạn sẽ được cập nhật tại đây.</p>
+    </section>
+</main>
 </body>
 </html>

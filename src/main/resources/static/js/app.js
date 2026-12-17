@@ -21,8 +21,16 @@ document.addEventListener("DOMContentLoaded", () => {
             toggleButton.setAttribute("aria-expanded", String(isOpen));
         });
 
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && sidebar.classList.contains("is-open")) {
+                sidebar.classList.remove("is-open");
+                toggleButton.setAttribute("aria-expanded", "false");
+                toggleButton.focus();
+            }
+        });
+
         document.addEventListener("click", (event) => {
-            const isMobile = window.matchMedia("(max-width: 700px)").matches;
+            const isMobile = window.matchMedia("(max-width: 900px)").matches;
             const clickedOutside = !sidebar.contains(event.target) && !toggleButton.contains(event.target);
 
             if (isMobile && clickedOutside && sidebar.classList.contains("is-open")) {

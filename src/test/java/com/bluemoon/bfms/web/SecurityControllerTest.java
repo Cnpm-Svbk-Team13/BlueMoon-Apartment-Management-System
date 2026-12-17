@@ -2,11 +2,14 @@ package com.bluemoon.bfms.web;
 
 import com.bluemoon.bfms.repository.AuditLogRepository;
 import jakarta.persistence.EntityManager;
+import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -28,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Kiểm tra RBAC và form login ở tầng Spring Security bằng H2.
@@ -108,7 +112,30 @@ class SecurityControllerTest {
     @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
     void adminCanAccessAdminDashboard() throws Exception {
         mvc.perform(get("/admin"))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/admin/users\"")));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 502, username = "accountant_test", authorities = "ROLE_ACCOUNTANT")
+    void accountantDoesNotSeeAccountManagementSidebarLink() throws Exception {
+        String page = mvc.perform(get("/admin/apartments"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertFalse(page.contains("href=\"/admin/users\""));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 502, username = "accountant_test", authorities = "ROLE_ACCOUNTANT")
+    void forbiddenErrorUsesVietnameseTemplate() throws Exception {
+        mvc.perform(get("/error")
+                        .accept(MediaType.TEXT_HTML)
+                        .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, HttpStatus.FORBIDDEN.value()))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(containsString("Bạn không có quyền truy cập")));
     }
 
     @Test
@@ -188,8 +215,15 @@ class SecurityControllerTest {
     @Test
     @WithAuthenticatedAccount(userId = 503, username = "cashier_test", authorities = "ROLE_CASHIER")
     void cashierCanAccessPortal() throws Exception {
-        mvc.perform(get("/portal"))
-                .andExpect(status().isOk());
+        String page = mvc.perform(get("/portal"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertTrue(page.contains("Đổi mật khẩu"));
+        assertTrue(page.contains("Đăng xuất"));
+        assertEquals(1, page.split("name=\"_csrf\"", -1).length - 1);
     }
 
     @Test
