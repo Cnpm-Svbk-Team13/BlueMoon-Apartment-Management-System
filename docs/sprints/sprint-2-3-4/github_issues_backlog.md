@@ -2,8 +2,8 @@
 ## Dự án: BlueMoon BFMS (IT3180 — Nhóm 13, SoICT / HUST)
 
 > **Lưu ý quy chuẩn:**
-> - Đây là danh mục phần việc đề xuất kích thước **2–4 giờ/việc** (tổng **42 phần việc / 151 giờ ước lượng kỹ thuật**, dự kiến **~90–102 giờ thực tế khi có AI hỗ trợ**) cho khung thời gian rút gọn **08/12/2026 – 24/12/2026**, bám sát [KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md](../../KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md) và [PROJECT_CONVENTIONS.md](../../PROJECT_CONVENTIONS.md).
-> - Mã `#P01` → `#P41` là mã đề xuất nội bộ, **chưa phải ID GitHub Issue thực tế** cho tới khi được tạo trên GitHub.
+> - Đây là danh mục phần việc đề xuất kích thước **2–4 giờ/việc** (tổng **45 phần việc / 158 giờ ước lượng kỹ thuật**, gồm 42 việc gốc `151h` + 3 việc vá lỗi UAT Sprint 1 `7h`; dự kiến **~94–106 giờ thực tế khi có AI hỗ trợ**) cho khung thời gian rút gọn **08/12/2026 – 24/12/2026**, bám sát [KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md](../../KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md) và [PROJECT_CONVENTIONS.md](../../PROJECT_CONVENTIONS.md).
+> - Mã `#P01` → `#P44` là mã đề xuất nội bộ, **chưa phải ID GitHub Issue thực tế** cho tới khi được tạo trên GitHub.
 > - Mỗi phần việc chỉ có **1 người phụ trách chính (Primary Assignee)**; review chéo tuân thủ quy tắc Sơn ↔ Hoà, không tự duyệt PR.
 > - Cột/dòng **Deadline** cập nhật ngày `09/12/2026` theo mốc kết thúc dự án `24/12/2026`. Các thẻ `#P04`, `#P05` đã merge code qua PR `#83` (`2f51066`).
 
@@ -231,6 +231,47 @@
   - [ ] Bổ sung kịch bản UAT Chặng 1 vào hồ sơ UAT và thực thi trực tiếp trên trình duyệt kết nối PostgreSQL thật.
   - [ ] Mở kiểm tra file `.xlsx` và `.pdf` xuất từ `US-004` (đúng cột, không vỡ chữ tiếng Việt).
   - [ ] Cập nhật kết quả đạt/lỗi vào nhật ký UAT để chốt mốc `v0.2` ngày 14/12/2026.
+
+#### Bổ sung vá lỗi sau UAT Sprint 1 ([UAT_REPORT_SPRINT_1.md](../sprint-1/UAT_REPORT_SPRINT_1.md): `BUG-01` → `BUG-06`)
+
+### [Sprint 1-Fix][FE] Sửa tràn khung Tablet 768px, trang lỗi 403 tiếng Việt và hoàn thiện UX Layout
+- **Mã gói / Phần việc:** `#P42` (`FIX-UAT-01`)
+- **Người phụ trách (Assignee):** Nghiêm Đức Anh (TV4)
+- **Ước lượng:** 3h *(AI: ~1.5–2h)* | **Deadline:** **17/12/2026**
+- **Traceability:** `NFR-04`, `US-SEC-01`, `US-SEC-02`, `US-001` (`UAT_REPORT_SPRINT_1.md`: `BUG-01`, `BUG-02`, `BUG-03` phần UI, `BUG-04`, `BUG-05`, `BUG-06`)
+- **Layer Impact:** View (`templates/error/403.html`, `layout.html`, `portal/home.html`, `apartments.html`, `dashboard.html`, `users.html`, `change-password.html`) / Static (`css/app.css`, `js/app.js`)
+- **Prerequisites:** `#P03` ([UAT_REPORT_SPRINT_1.md](../sprint-1/UAT_REPORT_SPRINT_1.md)), `main` (`0d55ec1`)
+- **Acceptance Criteria (Checklist):**
+  - [ ] (`BUG-02` Major) Nâng breakpoint thu gọn sidebar từ `700px` lên `>= 768px` trong `app.css`/`app.js`; tại `768x1024`, `/admin/dashboard`, `/admin/users`, `/admin/apartments` không tràn ngang và nút menu `☰` hiển thị, đóng/mở đúng.
+  - [ ] (`BUG-03` phần UI) Hiển thị nhãn tiếng Việt cho loại mặt bằng trên `apartments.html` (`Kiot`, `Thương mại`, `Căn hộ ở`, `Penthouse`) thay cho mã enum; đồng bộ tiêu đề tiếng Việt trên `dashboard.html`.
+  - [ ] (`BUG-01` Minor) Bổ sung trang `templates/error/403.html` tiếng Việt thay cho *Whitelabel Error Page* khi bị chặn quyền `403`.
+  - [ ] (`BUG-04` Minor) Bổ sung nút **Đổi mật khẩu** và **Đăng xuất** trên `portal/home.html`.
+  - [ ] (`BUG-05`, `BUG-06` Minor) Xóa thẻ `<input name="_csrf">` thủ công bị trùng trên các form đã dùng `th:action`, thêm `id`/`name` cho `input[data-user-search]`, và chỉ hiển thị mục **Quản lý tài khoản** trên sidebar với `ROLE_ADMIN`.
+  - [ ] Kiểm thử thủ công trên trình duyệt (`1440x900` và `768x1024`) và pass `clean verify`.
+
+### [Sprint 1-Fix][BE] Việt hóa thông báo flash và validation phân hệ Căn hộ, Chủ hộ
+- **Mã gói / Phần việc:** `#P43` (`FIX-UAT-02`)
+- **Người phụ trách (Assignee):** Nguyễn Xuân Sơn (TV2)
+- **Ước lượng:** 2h *(AI: ~1h)* | **Deadline:** **17/12/2026**
+- **Traceability:** `NFR-04`, `US-001`, `RAW-001`, `RAW-002` (`UAT_REPORT_SPRINT_1.md`: `BUG-03`)
+- **Layer Impact:** Service / Controller / Test (`ApartmentController`, `ApartmentService`, `HouseholdHeadController`, `HouseholdHeadService` và tests liên quan)
+- **Prerequisites:** `#P03` ([UAT_REPORT_SPRINT_1.md](../sprint-1/UAT_REPORT_SPRINT_1.md)), `main` (`0d55ec1`)
+- **Acceptance Criteria (Checklist):**
+  - [ ] (`BUG-03` Major) Việt hóa toàn bộ thông báo flash/lỗi hiển thị ra UI: tạo/cập nhật căn hộ thành công, trùng mã căn hộ, không tìm thấy hồ sơ khi tra cứu CCCD, lưu chủ hộ thành công và các lỗi validation miền liên quan.
+  - [ ] Cập nhật đồng bộ các assertion trong `ApartmentServiceTest`, `ApartmentControllerTest`, `HouseholdHeadWebTest`.
+  - [ ] Chạy `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify -Psprint1-quality` đạt **BUILD SUCCESS**, giữ line coverage `>= 85%`.
+
+### [Sprint 1-Fix][BE] Việt hóa thông báo lỗi phân hệ Tài khoản BQT và Xác thực
+- **Mã gói / Phần việc:** `#P44` (`FIX-UAT-03`)
+- **Người phụ trách (Assignee):** Phạm Thái Hoà (TV3)
+- **Ước lượng:** 2h *(AI: ~1h)* | **Deadline:** **17/12/2026**
+- **Traceability:** `NFR-04`, `US-SEC-01`, `US-SEC-02`, `NFR-02` (`UAT_REPORT_SPRINT_1.md`: `BUG-03`)
+- **Layer Impact:** Service / Controller / Test (`UserService`, `AuthService`, `AdminController`, `AuthController` và tests liên quan)
+- **Prerequisites:** `#P03` ([UAT_REPORT_SPRINT_1.md](../sprint-1/UAT_REPORT_SPRINT_1.md)), `main` (`0d55ec1`)
+- **Acceptance Criteria (Checklist):**
+  - [ ] (`BUG-03` Major) Việt hóa các thông báo lỗi hiển thị ra UI (`"Account does not exist."`, `"Current password is incorrect."`, lỗi trùng username/email); giữ nguyên quy tắc thông báo chung ở màn hình đăng nhập.
+  - [ ] Cập nhật đồng bộ các assertion trong `AdminControllerTest`, `UserServiceTest`, `AuthServiceTest`, `SecurityControllerTest`.
+  - [ ] Chạy `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify -Psprint1-quality` đạt **BUILD SUCCESS**, giữ line coverage `>= 85%`.
 
 ---
 
@@ -530,11 +571,11 @@
 
 *(Ước lượng kỹ thuật theo từng phần việc 2–4 giờ; cột tổng kèm dự kiến thực tế khi có AI hỗ trợ cho mốc kết thúc **24/12/2026**. Cần xác nhận lại quỹ thời gian học/thi thực tế của từng thành viên.)*
 
-| Thành viên | Chặng 0 (08–11/12) | Chặng 1 (11–14/12: `v0.2`) | Chặng 2 (14–18/12: `v0.3`) | Chặng 3 (17–24/12: `v1.0`) | Tổng gốc → AI | Số phần việc |
+| Thành viên | Chặng 0 (08–11/12) | Chặng 1 + Fix UAT S1 (11–17/12) | Chặng 2 (14–18/12: `v0.3`) | Chặng 3 (17–24/12: `v1.0`) | Tổng gốc → AI | Số phần việc |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | **TV1: Khánh** | 11h *(3 việc)* | 3h *(1 việc)* | 4h *(1 việc)* | 8h *(2 việc)* | **26h → ~18–20h** | **7** |
-| **TV2: Sơn** | 9h *(3 việc, `#P04` xong)* | 10h *(3 việc)* | 8h *(2 việc)* | 12h *(3 việc)* | **39h → ~22–25h** | **11** |
-| **TV3: Hoà** | 3h *(1 việc)* | 3h *(1 việc)* | 10h *(3 việc)* | 14h *(4 việc)* | **30h → ~17–20h** | **9** |
-| **TV4: Đức Anh** | 2h *(1 việc, `#P05` xong)* | 8h *(2 việc)* | 12h *(3 việc)* | 8h *(2 việc)* | **30h → ~16–19h** | **8** |
+| **TV2: Sơn** | 9h *(3 việc, `#P04` xong)* | 12h *(4 việc)* | 8h *(2 việc)* | 12h *(3 việc)* | **41h → ~23–26h** | **12** |
+| **TV3: Hoà** | 3h *(1 việc)* | 5h *(2 việc)* | 10h *(3 việc)* | 14h *(4 việc)* | **32h → ~18–21h** | **10** |
+| **TV4: Đức Anh** | 2h *(1 việc, `#P05` xong)* | 11h *(3 việc)* | 12h *(3 việc)* | 8h *(2 việc)* | **33h → ~17.5–21h** | **9** |
 | **TV5: Huy** | 6h *(2 việc)* | 4h *(1 việc)* | 8h *(2 việc)* | 8h *(2 việc)* | **26h → ~16–18h** | **7** |
-| **TỔNG CỘNG** | **31h** *(10 việc)* | **28h** *(8 việc)* | **42h** *(11 việc)* | **50h** *(13 việc)* | **151h → ~90–102h** | **42** |
+| **TỔNG CỘNG** | **31h** *(10 việc)* | **35h** *(11 việc)* | **42h** *(11 việc)* | **50h** *(13 việc)* | **158h → ~94–106h** | **45** |
