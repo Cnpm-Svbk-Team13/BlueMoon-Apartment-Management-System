@@ -82,10 +82,10 @@ public class UserService {
         writeLock.acquire();
         User actor = requireAdministrator(actorId);
         if (users.existsByUsername(details.username())) {
-            throw new IllegalArgumentException("Username is already in use.");
+            throw new IllegalArgumentException("Tên đăng nhập đã được sử dụng.");
         }
         if (users.existsByPerson_EmailIgnoreCase(details.email())) {
-            throw new IllegalArgumentException("Email is already in use.");
+            throw new IllegalArgumentException("Email đã được sử dụng.");
         }
 
         // Person là hồ sơ dùng chung của hệ thống; User giữ khóa ngoại tới hồ sơ này thay vì lặp thông tin.
@@ -124,7 +124,7 @@ public class UserService {
         User actor = requireAdministrator(actorId);
         User user = findUser(userId);
         if (!details.username().equals(user.getUsername()) && users.existsByUsername(details.username())) {
-            throw new IllegalArgumentException("Username is already in use.");
+            throw new IllegalArgumentException("Tên đăng nhập đã được sử dụng.");
         }
 
         // Vì Person dùng chung giữa các chức năng, cập nhật hồ sơ này cũng cập nhật nguồn dữ liệu cá nhân;
@@ -132,7 +132,7 @@ public class UserService {
         Person person = user.getPerson();
         if (!details.email().equalsIgnoreCase(person.getEmail())
                 && users.existsByPerson_EmailIgnoreCase(details.email())) {
-            throw new IllegalArgumentException("Email is already in use.");
+            throw new IllegalArgumentException("Email đã được sử dụng.");
         }
         person.updatePersonalDetails(details.fullName(), person.getNationalId(), details.phone(),
                 details.email(), person.getDateOfBirth(), person.getGender());
@@ -215,12 +215,12 @@ public class UserService {
 
     private User requireAdministrator(Long actorId) {
         if (actorId == null || actorId <= 0) {
-            throw new IllegalArgumentException("An authenticated administrator is required.");
+            throw new IllegalArgumentException("Cần đăng nhập bằng tài khoản quản trị viên.");
         }
         User actor = users.findById(actorId)
-                .orElseThrow(() -> new IllegalArgumentException("Administrator account does not exist."));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản quản trị viên."));
         if (!actor.isActive() || actor.getRole() != UserRole.ROLE_ADMIN) {
-            throw new IllegalArgumentException("Only an active administrator may manage accounts.");
+            throw new IllegalArgumentException("Chỉ quản trị viên đang hoạt động mới có quyền quản lý tài khoản.");
         }
         // Kiểm tra quyền tại Service; Controller vẫn phải bảo vệ route và lấy ID người thực hiện từ phiên.
         return actor;
@@ -228,29 +228,29 @@ public class UserService {
 
     private User findUser(Long userId) {
         if (userId == null || userId <= 0) {
-            throw new IllegalArgumentException("A valid account ID is required.");
+            throw new IllegalArgumentException("ID tài khoản không hợp lệ.");
         }
         return users.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Account does not exist."));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản."));
     }
 
     private AccountDetails validateDetails(
             String username, String fullName, String email, String phone, UserRole role) {
         if (username == null || username.isBlank() || username.strip().length() > 50) {
-            throw new IllegalArgumentException("Username must contain between 1 and 50 characters.");
+            throw new IllegalArgumentException("Tên đăng nhập phải có từ 1 đến 50 ký tự.");
         }
         if (fullName == null || fullName.isBlank() || fullName.strip().length() > 100) {
-            throw new IllegalArgumentException("Full name must contain between 1 and 100 characters.");
+            throw new IllegalArgumentException("Họ tên phải có từ 1 đến 100 ký tự.");
         }
         if (email == null || email.isBlank() || email.strip().length() > 255
                 || !email.strip().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
-            throw new IllegalArgumentException("A valid email address is required.");
+            throw new IllegalArgumentException("Vui lòng nhập địa chỉ email hợp lệ.");
         }
         if (phone == null || !phone.matches("[0-9]{10}")) {
-            throw new IllegalArgumentException("Phone number must contain exactly 10 digits.");
+            throw new IllegalArgumentException("Số điện thoại phải gồm đúng 10 chữ số.");
         }
         if (role == null) {
-            throw new IllegalArgumentException("A user role is required.");
+            throw new IllegalArgumentException("Vui lòng chọn vai trò cho tài khoản.");
         }
         // Chuẩn hóa trước mọi truy vấn để khớp quy ước username/email lowercase trong schema.
         return new AccountDetails(
@@ -263,17 +263,17 @@ public class UserService {
 
     private void validatePassword(String password) {
         if (password == null || password.length() < 8) {
-            throw new IllegalArgumentException("Password must contain at least 8 characters.");
+            throw new IllegalArgumentException("Mật khẩu phải có ít nhất 8 ký tự.");
         }
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             // BCrypt giới hạn đầu vào theo byte, không phải số ký tự Unicode.
-            throw new IllegalArgumentException("Password exceeds the BCrypt input limit.");
+            throw new IllegalArgumentException("Mật khẩu không được vượt quá 72 byte UTF-8.");
         }
     }
 
     private void validateIpAddress(String ipAddress) {
         if (ipAddress != null && ipAddress.length() > 50) {
-            throw new IllegalArgumentException("Client IP address must contain at most 50 characters.");
+            throw new IllegalArgumentException("Địa chỉ IP không được vượt quá 50 ký tự.");
         }
     }
 

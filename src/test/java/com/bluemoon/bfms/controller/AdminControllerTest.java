@@ -66,7 +66,7 @@ class AdminControllerTest {
         form.setNewPassword("valid-password");
         BeanPropertyBindingResult errors = new BeanPropertyBindingResult(form, "resetPasswordForm");
         ExtendedModelMap model = new ExtendedModelMap();
-        doThrow(new IllegalArgumentException("Account does not exist."))
+        doThrow(new IllegalArgumentException("Không tìm thấy tài khoản."))
                 .when(userService).resetPassword(502L, "valid-password", 501L, null);
 
         String view = controller.resetPassword(
@@ -95,24 +95,24 @@ class AdminControllerTest {
     @Test
     void editUserRedirectsWithErrorFlashWhenAccountDoesNotExist() {
         when(userService.getUserById(999L, 501L))
-                .thenThrow(new IllegalArgumentException("Account does not exist."));
+                .thenThrow(new IllegalArgumentException("Không tìm thấy tài khoản."));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
         String view = controller.editUser(999L, principal, redirect, new ExtendedModelMap());
 
         assertEquals("redirect:/admin/users", view);
-        assertEquals("Account does not exist.", redirect.getFlashAttributes().get("errorMessage"));
+        assertEquals("Không tìm thấy tài khoản.", redirect.getFlashAttributes().get("errorMessage"));
     }
 
     @Test
     void setUserStatusRedirectsWithErrorFlashWhenServiceRejects() {
-        doThrow(new IllegalArgumentException("Account does not exist."))
+        doThrow(new IllegalArgumentException("Không tìm thấy tài khoản."))
                 .when(userService).toggleUserStatus(999L, false, 501L, null);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
         String view = controller.updateUserStatus(999L, false, principal, request, redirect);
 
         assertEquals("redirect:/admin/users", view);
-        assertEquals("Account does not exist.", redirect.getFlashAttributes().get("errorMessage"));
+        assertEquals("Không tìm thấy tài khoản.", redirect.getFlashAttributes().get("errorMessage"));
     }
 }

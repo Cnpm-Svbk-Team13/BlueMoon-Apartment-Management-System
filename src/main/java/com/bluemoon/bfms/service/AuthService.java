@@ -142,21 +142,21 @@ public class AuthService {
             Long userId, String currentPassword, String newPassword, String confirmation, String ipAddress) {
         validateIpAddress(ipAddress);
         if (userId == null || userId <= 0) {
-            throw new IllegalArgumentException("An authenticated account is required.");
+            throw new IllegalArgumentException("Vui lòng đăng nhập để thực hiện thao tác này.");
         }
         // Không đọc User trước advisory lock để tránh giữ dữ liệu cũ khi chờ một transaction ghi khác.
         writeLock.acquire();
         User user = users.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Account does not exist."));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản."));
         if (!user.isActive()) {
-            throw new IllegalArgumentException("The account is inactive.");
+            throw new IllegalArgumentException("Tài khoản đang bị vô hiệu hóa.");
         }
         if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
-            throw new IllegalArgumentException("Current password is incorrect.");
+            throw new IllegalArgumentException("Mật khẩu hiện tại không đúng.");
         }
         validateNewPassword(newPassword);
         if (!Objects.equals(newPassword, confirmation)) {
-            throw new IllegalArgumentException("New password confirmation does not match.");
+            throw new IllegalArgumentException("Xác nhận mật khẩu mới không khớp.");
         }
 
         user.changePasswordHash(passwordEncoder.encode(newPassword));
@@ -171,17 +171,17 @@ public class AuthService {
 
     private void validateNewPassword(String password) {
         if (password == null || password.length() < 8) {
-            throw new IllegalArgumentException("New password must contain at least 8 characters.");
+            throw new IllegalArgumentException("Mật khẩu mới phải có ít nhất 8 ký tự.");
         }
         // BCrypt chỉ nhận tối đa 72 byte; tính theo UTF-8 để cả ký tự nhiều byte cũng được chặn rõ ràng.
         if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("New password exceeds the BCrypt input limit.");
+            throw new IllegalArgumentException("Mật khẩu mới không được vượt quá 72 byte UTF-8.");
         }
     }
 
     private void validateIpAddress(String ipAddress) {
         if (ipAddress != null && ipAddress.length() > 50) {
-            throw new IllegalArgumentException("Client IP address must contain at most 50 characters.");
+            throw new IllegalArgumentException("Địa chỉ IP không được vượt quá 50 ký tự.");
         }
     }
 
