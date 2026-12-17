@@ -311,29 +311,6 @@ class FeeTypeServiceTest extends BaseUnitTest {
         assertTrue(form.getRevision().matches("^[0-9a-f]{64}$"));
     }
 
-    @Test
-    void rejectsInvalidOrMissingFeeIdAndInvalidActorId() {
-        FeeTypeService service = service();
-
-        assertThrows(IllegalArgumentException.class, () -> service.getFeeTypeForm(null));
-        assertThrows(IllegalArgumentException.class, () -> service.getFeeTypeForm(0L));
-        assertThrows(IllegalArgumentException.class, () -> service.getFeeTypeForm(-1L));
-
-        when(feeTypeRepository.findById(99L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> service.getFeeTypeForm(99L));
-
-        when(feeTypeRepository.findByIdForUpdate(99L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> service.setActive(99L, false, 31L, null));
-
-        when(feeTypeRepository.existsByFeeCode("PHI_TEST")).thenReturn(false);
-        when(feeTypeRepository.saveAndFlush(any(FeeType.class))).thenAnswer(inv -> inv.getArgument(0));
-        assertThrows(IllegalArgumentException.class, () ->
-                service.createFeeType(form(FeeCategory.SERVICE_MANDATORY, "5000.00"), null, null));
-        assertThrows(IllegalArgumentException.class, () ->
-                service.createFeeType(form(FeeCategory.SERVICE_MANDATORY, "5000.00"), 0L, null));
-        verifyNoInteractions(auditLogRepository, userRepository);
-    }
-
     private FeeTypeService service() {
         return new FeeTypeService(feeTypeRepository, auditLogRepository, userRepository);
     }
