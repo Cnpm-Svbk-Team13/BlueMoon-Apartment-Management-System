@@ -2,6 +2,8 @@ package com.bluemoon.bfms.web;
 
 import com.bluemoon.bfms.model.Apartment;
 import com.bluemoon.bfms.model.ApartmentType;
+import com.bluemoon.bfms.model.CampaignFund;
+import com.bluemoon.bfms.model.FundContribution;
 import com.bluemoon.bfms.model.Household;
 import com.bluemoon.bfms.model.Invoice;
 import com.bluemoon.bfms.model.PaymentMethod;
@@ -10,12 +12,16 @@ import com.bluemoon.bfms.model.Receipt;
 import com.bluemoon.bfms.model.User;
 import com.bluemoon.bfms.model.UserRole;
 import com.bluemoon.bfms.repository.ApartmentRepository;
+import com.bluemoon.bfms.repository.CampaignFundRepository;
+import com.bluemoon.bfms.repository.FundContributionRepository;
 import com.bluemoon.bfms.repository.HouseholdRepository;
 import com.bluemoon.bfms.repository.InvoiceRepository;
 import com.bluemoon.bfms.repository.PersonRepository;
 import com.bluemoon.bfms.repository.ReceiptRepository;
 import com.bluemoon.bfms.repository.UserRepository;
 import com.bluemoon.bfms.security.AuthenticatedPrincipal;
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -36,6 +42,9 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -57,6 +66,8 @@ class ReportControllerTest {
     @Autowired private HouseholdRepository households;
     @Autowired private InvoiceRepository invoices;
     @Autowired private ReceiptRepository receipts;
+    @Autowired private CampaignFundRepository campaignFunds;
+    @Autowired private FundContributionRepository fundContributions;
     @Autowired private PersonRepository persons;
     @Autowired private UserRepository users;
 
@@ -148,6 +159,106 @@ class ReportControllerTest {
                         .param("periodYear", "2019")
                         .with(auth(admin)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void fundReportSupportsPublicModeFilterValidationAndExports() throws Exception {
+        User accountant = createUser("report-fund-acc", UserRole.ROLE_ACCOUNTANT);
+        User cashier = createUser("report-fund-cashier", UserRole.ROLE_CASHIER);
+        CampaignFund fund = seedSampleFundContributions(accountant);
+
+        mvc.perform(get("/admin/reports/funds").with(auth(cashier)))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(get("/admin/reports/funds")
+                        .param("fundId", fund.getId().toString())
+                        .param("minFloor", "6")
+                        .param("maxFloor", "10")
+                        .param("publicMode", "true")
+                        .with(auth(accountant)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/fund-report"))
+                .andExpect(model().attributeExists("fundSummary"))
+                .andExpect(model().attribute("contributions", hasSize(2)))
+                .andExpect(content().string(containsString("Lê Bình Mẫu")))
+                .andExpect(content().string(containsString("P.602")))
+                .andExpect(content().string(not(containsString("001099887766"))))
+                .andExpect(content().string(not(containsString("0977665544"))));
+
+        mvc.perform(get("/admin/reports/funds")
+                        .param("minFloor", "10")
+                        .param("maxFloor", "5")
+                        .with(auth(accountant)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/fund-report"))
+                .andExpect(model().attributeExists("errorMessage"))
+                .andExpect(model().attribute("contributions", hasSize(0)));
+
+        mvc.perform(get("/admin/reports/funds/export/excel")
+                        .param("fundId", fund.getId().toString())
+                        .param("publicMode", "true")
+                        .with(auth(accountant)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                        containsString("bao-cao-quy-tu-nguyen-cong-khai-")));
+
+        byte[] pdfBytes = mvc.perform(get("/admin/reports/funds/export/pdf")
+                        .param("fundId", fund.getId().toString())
+                        .param("publicMode", "true")
+                        .with(auth(accountant)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                        containsString("bao-cao-quy-tu-nguyen-cong-khai-")))
+                .andReturn().getResponse().getContentAsByteArray();
+
+        try (PdfReader reader = new PdfReader(pdfBytes)) {
+            String text = new PdfTextExtractor(reader).getTextFromPage(1);
+            assertFalse(text.contains("001099887766"));
+            assertFalse(text.contains("0977665544"));
+            assertTrue(text.contains("TỔ DÂN PHỐ"));
+            assertTrue(text.contains("BAN QUẢN TRỊ"));
+        }
+
+        mvc.perform(get("/admin/reports/funds/export/excel")
+                        .param("fromDate", "2026-12-20")
+                        .param("toDate", "2026-12-10")
+                        .with(auth(accountant)))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(get("/admin/reports/funds/export/pdf")
+                        .param("minFloor", "31")
+                        .with(auth(accountant)))
+                .andExpect(status().isBadRequest());
+    }
+
+    private CampaignFund seedSampleFundContributions(User actor) {
+        Apartment apt602 = apartments.save(new Apartment(
+                "P.602", 6, new BigDecimal("85.00"), ApartmentType.RESIDENTIAL));
+        Apartment apt603 = apartments.save(new Apartment(
+                "P.603", 6, new BigDecimal("85.00"), ApartmentType.RESIDENTIAL));
+
+        Person head602 = persons.save(new Person(
+                "Lê Bình Mẫu", "001099887766", "0977665544", null));
+        households.save(new Household(apt602, head602, "HK-FUND-602", LocalDate.of(2026, 10, 1)));
+
+        CampaignFund fund = campaignFunds.save(new CampaignFund(
+                "FUND-RPT-01", "Quỹ Đền Ơn Đáp Nghĩa",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
+                null, null, new BigDecimal("5000000.00"), actor));
+
+        FundContribution positive = fundContributions.save(new FundContribution(
+                fund, apt602, "Lê Bình Mẫu", new BigDecimal("500000.00"),
+                PaymentMethod.CASH, null, actor));
+        receipts.save(Receipt.forVoluntaryContribution("REC-FUND-RPT-1", positive));
+
+        FundContribution zero = fundContributions.save(new FundContribution(
+                fund, apt603, "Nguyễn Văn Không", BigDecimal.ZERO,
+                PaymentMethod.CASH, null, actor));
+        receipts.save(Receipt.forVoluntaryContribution("REC-FUND-RPT-2", zero));
+        return fund;
     }
 
     private void seedSampleInvoices(User cashier) {
