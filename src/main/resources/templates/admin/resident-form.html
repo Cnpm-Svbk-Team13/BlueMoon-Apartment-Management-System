@@ -38,8 +38,6 @@
                       th:object="${residentForm}"
                       class="account-form resident-form"
                       data-resident-form>
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-
                     <div class="form-section-heading">
                         <h3>Thông tin nhân khẩu</h3>
                         <p class="muted">Các trường có dấu * là bắt buộc.</p>
@@ -238,7 +236,6 @@
                       method="post" enctype="multipart/form-data"
                       th:action="@{/admin/residents/{id}/documents(id=${residentId})}"
                       data-resident-upload>
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                     <div class="resident-upload-fields">
                         <div class="form-field">
                             <label for="documentType">Loại giấy tờ <span>*</span></label>
@@ -285,7 +282,9 @@
                             <td th:text="${#temporals.format(document.uploadedAt, 'dd/MM/yyyy HH:mm')}">
                                 01/01/2026 10:30
                             </td>
-                            <td th:text="${#numbers.formatDecimal(document.fileSizeBytes / 1024.0, 1, 0) + ' KB'}">
+                            <td th:if="${document.fileSizeBytes < 1024}">&lt; 1 KB</td>
+                            <td th:unless="${document.fileSizeBytes < 1024}"
+                                th:text="${#numbers.formatDecimal(document.fileSizeBytes / 1024.0, 1, 0) + ' KB'}">
                                 250 KB
                             </td>
                             <td>

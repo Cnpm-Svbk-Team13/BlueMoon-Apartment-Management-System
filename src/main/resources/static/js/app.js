@@ -407,7 +407,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (status) {
-                status.textContent = fileInput.validationMessage || `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+                const fileSize = file.size < 1024
+                    ? "< 1 KB"
+                    : `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+                status.textContent = fileInput.validationMessage || `${file.name} · ${fileSize}`;
             }
             return fileInput.validationMessage === "";
         };

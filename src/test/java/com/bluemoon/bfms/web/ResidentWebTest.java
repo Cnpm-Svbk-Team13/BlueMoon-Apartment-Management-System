@@ -206,12 +206,15 @@ class ResidentWebTest extends BaseTest {
         User admin = fixtures.admin();
         H2Fixtures.OccupiedHousehold occupied = fixtures.occupiedHousehold();
 
-        mockMvc.perform(get("/admin/residents/new")
+        MvcResult result = mockMvc.perform(get("/admin/residents/new")
                         .param("apartmentId", occupied.apartment().getId().toString())
                         .with(authenticatedAs(admin)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/resident-form"))
-                .andExpect(model().attributeExists("residentForm", "apartments", "documents"));
+                .andExpect(model().attributeExists("residentForm", "apartments", "documents"))
+                .andReturn();
+
+        assertEquals(2, result.getResponse().getContentAsString().split("name=\"_csrf\"", -1).length - 1);
     }
 
     @Test
@@ -476,6 +479,13 @@ class ResidentWebTest extends BaseTest {
         assertTrue(Files.isRegularFile(tempDocumentsDir.resolve(pdfDoc.getStoredFilename())));
         assertTrue(Files.isRegularFile(tempDocumentsDir.resolve(pngDoc.getStoredFilename())));
 
+        MvcResult editResult = mockMvc.perform(get("/admin/residents/{id}/edit", ownerResidentId)
+                        .with(authenticatedAs(admin)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/resident-form"))
+                .andReturn();
+        assertTrue(editResult.getResponse().getContentAsString().contains("&lt; 1 KB"));
+
         List<AuditLog> docAudits = auditLogRepository
                 .findAllByEntityNameAndEntityIdOrderByCreatedAtDescIdDesc("ResidentDocument", pdfDoc.getId());
         assertTrue(docAudits.stream().anyMatch(log -> "UPLOAD_RESIDENT_DOCUMENT".equals(log.getAction())));
@@ -585,6 +595,12 @@ class ResidentWebTest extends BaseTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/residents"))
                 .andExpect(model().attribute("residents", hasSize(1)))
+                .andExpect(content().string(containsString("Tầng 10–15")))
+                .andExpect(content().string(containsString("Căn " + roomFloor12)))
+                .andExpect(content().string(containsString("Tạm trú")))
+                .andExpect(content().string(containsString("Từ khóa: Hoàng Nam")))
+                .andExpect(content().string(containsString("Độ tuổi")))
+                .andExpect(content().string(containsString("tuổi")))
                 .andReturn();
 
         @SuppressWarnings("unchecked")
@@ -601,7 +617,8 @@ class ResidentWebTest extends BaseTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/residents"))
                 .andExpect(model().attributeHasErrors("filter"))
-                .andExpect(model().attribute("residents", hasSize(0)));
+                .andExpect(model().attribute("residents", hasSize(0)))
+                .andExpect(content().string(containsString("Dữ liệu lọc không hợp lệ")));
     }
 
     @Test

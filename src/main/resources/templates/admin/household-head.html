@@ -78,9 +78,6 @@
                           novalidate
                           data-household-form>
 
-                        <input type="hidden"
-                               th:name="${_csrf.parameterName}"
-                               th:value="${_csrf.token}">
                         <input type="hidden" th:field="*{expectedHeadPersonId}">
 
                         <div class="alert alert-error"

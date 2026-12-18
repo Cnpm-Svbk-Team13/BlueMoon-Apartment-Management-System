@@ -106,7 +106,6 @@
                                 <form class="inline-form fee-status-form" method="post"
                                       th:unless="${previewMode}"
                                       th:action="@{/admin/fees/{id}/status(id=${feeType.id})}">
-                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                     <input type="hidden" name="active" th:value="${!feeType.active}">
                                     <button class="button button-small fee-status-button" type="submit"
                                             th:classappend="${feeType.active} ? ' button-danger' : ' button-success'"

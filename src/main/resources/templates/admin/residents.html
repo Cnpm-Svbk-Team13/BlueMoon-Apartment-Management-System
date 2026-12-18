@@ -52,7 +52,24 @@
                     <span class="summary-icon icon-purple">▦</span>
                     <div>
                         <span class="summary-label">Bộ lọc hiện tại</span>
-                        <strong th:text="${filter.roomNumber != null ? 'Căn ' + filter.roomNumber : 'Tất cả căn hộ'}">Tất cả căn hộ</strong>
+                        <strong th:if="${filter.minFloor == null && filter.maxFloor == null && filter.roomNumber == null && filter.residenceStatus == null && filter.keyword == null}">
+                            Tất cả căn hộ
+                        </strong>
+                        <div class="resident-filter-summary"
+                             th:if="${filter.minFloor != null || filter.maxFloor != null || filter.roomNumber != null || filter.residenceStatus != null || filter.keyword != null}">
+                            <span th:if="${filter.minFloor != null || filter.maxFloor != null}"
+                                  th:text="${'Tầng ' + (filter.minFloor != null ? filter.minFloor : 1) + '–' + (filter.maxFloor != null ? filter.maxFloor : 30)}">
+                                Tầng 6–29
+                            </span>
+                            <span th:if="${filter.roomNumber != null}"
+                                  th:text="${'Căn ' + filter.roomNumber}">Căn P.601</span>
+                            <span th:if="${filter.residenceStatus != null}"
+                                  th:text="${filter.residenceStatus.name() == 'THUONG_TRU' ? 'Thường trú' : (filter.residenceStatus.name() == 'TAM_TRU' ? 'Tạm trú' : 'Tạm vắng')}">
+                                Thường trú
+                            </span>
+                            <span th:if="${filter.keyword != null}"
+                                  th:text="|Từ khóa: ${filter.keyword}|">Từ khóa: Nguyễn Văn A</span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -105,7 +122,7 @@
                     </div>
 
                     <div class="alert alert-error"
-                         th:if="${#fields.hasErrors('minFloor') || #fields.hasErrors('maxFloor') || #fields.hasErrors('roomNumber') || #fields.hasErrors('keyword')}">
+                         th:if="${#fields.hasGlobalErrors() || #fields.hasErrors('minFloor') || #fields.hasErrors('maxFloor') || #fields.hasErrors('roomNumber') || #fields.hasErrors('keyword')}">
                         Dữ liệu lọc không hợp lệ. Vui lòng kiểm tra lại các điều kiện tìm kiếm.
                     </div>
                 </form>
@@ -117,6 +134,7 @@
                             <th>Mã căn</th>
                             <th>Họ tên</th>
                             <th>Ngày sinh</th>
+                            <th>Độ tuổi</th>
                             <th>CCCD</th>
                             <th>Quan hệ</th>
                             <th>Trạng thái</th>
@@ -139,6 +157,15 @@
                                 </span>
                             </td>
                             <td th:text="${resident.dateOfBirth != null ? #temporals.format(resident.dateOfBirth, 'dd/MM/yyyy') : '—'}">01/01/1990</td>
+                            <td>
+                                <span th:text="${resident.age != null ? resident.age + ' tuổi' : '—'}">35 tuổi</span>
+                                <small th:switch="${resident.ageGroup.name()}">
+                                    <span th:case="'CHILDREN'">Trẻ em</span>
+                                    <span th:case="'WORKING_AGE'">Độ tuổi lao động</span>
+                                    <span th:case="'ELDERLY'">Người cao tuổi</span>
+                                    <span th:case="*">Chưa rõ</span>
+                                </small>
+                            </td>
                             <td th:text="${resident.nationalId != null ? resident.nationalId : '—'}">001234567890</td>
                             <td th:switch="${resident.relationshipWithHead.name()}">
                                 <span th:case="'HEAD'">Chủ hộ</span>
