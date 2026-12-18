@@ -21,8 +21,16 @@ document.addEventListener("DOMContentLoaded", () => {
             toggleButton.setAttribute("aria-expanded", String(isOpen));
         });
 
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && sidebar.classList.contains("is-open")) {
+                sidebar.classList.remove("is-open");
+                toggleButton.setAttribute("aria-expanded", "false");
+                toggleButton.focus();
+            }
+        });
+
         document.addEventListener("click", (event) => {
-            const isMobile = window.matchMedia("(max-width: 700px)").matches;
+            const isMobile = window.matchMedia("(max-width: 900px)").matches;
             const clickedOutside = !sidebar.contains(event.target) && !toggleButton.contains(event.target);
 
             if (isMobile && clickedOutside && sidebar.classList.contains("is-open")) {
@@ -399,7 +407,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (status) {
-                status.textContent = fileInput.validationMessage || `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+                const fileSize = file.size < 1024
+                    ? "< 1 KB"
+                    : `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+                status.textContent = fileInput.validationMessage || `${file.name} · ${fileSize}`;
             }
             return fileInput.validationMessage === "";
         };

@@ -45,7 +45,8 @@
                     </div>
                     <label class="users-search">
                         <span aria-hidden="true">🔎︎</span>
-                        <input type="search" placeholder="Tìm tài khoản..." data-user-search>
+                        <input id="userSearch" name="userSearch" type="search"
+                               placeholder="Tìm tài khoản..." data-user-search>
                     </label>
                 </div>
 
@@ -98,7 +99,6 @@
                                           th:action="@{/admin/users/{id}/status(id=${user.id})}"
                                           class="inline-form"
                                           data-confirm="Bạn có chắc muốn đổi trạng thái tài khoản này?">
-                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                         <input type="hidden" name="active" th:value="${!user.active}">
                                         <button type="submit"
                                                 class="button button-small"

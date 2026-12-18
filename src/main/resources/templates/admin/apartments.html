@@ -87,7 +87,12 @@
                             <td th:text="|Tầng ${apartment.floorNumber}|">Tầng 6</td>
                             <td th:text="|${apartment.areaSqm} m²|">75.50 m²</td>
                             <td>
-                                <span class="type-badge" th:text="${apartment.apartmentType}">RESIDENTIAL</span>
+                                <span class="type-badge"
+                                      th:text="${apartment.apartmentType.name() == 'KIOT'} ? 'Kiot' :
+                                               (${apartment.apartmentType.name() == 'COMMERCIAL'} ? 'Thương mại' :
+                                               (${apartment.apartmentType.name() == 'RESIDENTIAL'} ? 'Căn hộ ở' : 'Penthouse'))">
+                                    Căn hộ ở
+                                </span>
                             </td>
                             <td>
                                 <span class="status-badge"

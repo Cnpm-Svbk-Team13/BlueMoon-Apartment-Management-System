@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 
 <aside class="sidebar" th:fragment="sidebar">
@@ -20,7 +21,7 @@
             <span class="nav-icon">▦</span>
             <span>Quản lý căn hộ</span>
         </a>
-        <a class="nav-item" th:href="@{/admin/users}">
+        <a class="nav-item" th:href="@{/admin/users}" sec:authorize="hasAuthority('ROLE_ADMIN')">
             <span class="nav-icon">☺</span>
             <span>Quản lý tài khoản</span>
         </a>
@@ -69,7 +70,6 @@
         <a class="button button-quiet" th:href="@{/admin/users/change-password}">Đổi mật khẩu</a>
 
         <form th:action="@{/logout}" method="post" class="logout-form">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <button type="submit" class="button button-quiet">Đăng xuất</button>
         </form>
     </div>
