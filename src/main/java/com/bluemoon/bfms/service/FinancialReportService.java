@@ -4,11 +4,22 @@ import com.bluemoon.bfms.dto.ApartmentPaymentHistoryRowView;
 import com.bluemoon.bfms.dto.DebtInvoiceRowView;
 import com.bluemoon.bfms.dto.DebtReportSummaryView;
 import com.bluemoon.bfms.dto.DebtReportView;
+import com.bluemoon.bfms.dto.FundContributionRowView;
+import com.bluemoon.bfms.dto.FundReportFilterForm;
+import com.bluemoon.bfms.dto.FundReportSummaryView;
+import com.bluemoon.bfms.dto.FundReportView;
+import com.bluemoon.bfms.model.CampaignFund;
+import com.bluemoon.bfms.model.FundContribution;
 import com.bluemoon.bfms.model.Household;
 import com.bluemoon.bfms.model.HouseholdStatus;
 import com.bluemoon.bfms.model.Invoice;
+import com.bluemoon.bfms.model.PaymentMethod;
 import com.bluemoon.bfms.model.PaymentStatus;
+import com.bluemoon.bfms.model.Person;
 import com.bluemoon.bfms.model.ReceiptType;
+import com.bluemoon.bfms.repository.ApartmentRepository;
+import com.bluemoon.bfms.repository.CampaignFundRepository;
+import com.bluemoon.bfms.repository.FundContributionRepository;
 import com.bluemoon.bfms.repository.HouseholdRepository;
 import com.bluemoon.bfms.repository.InvoiceRepository;
 import com.bluemoon.bfms.repository.ReceiptRepository;
@@ -79,6 +90,9 @@ public class FinancialReportService {
     private final InvoiceRepository invoices;
     private final ReceiptRepository receipts;
     private final HouseholdRepository households;
+    private final FundContributionRepository fundContributions;
+    private final CampaignFundRepository campaignFunds;
+    private final ApartmentRepository apartments;
     private final Clock clock;
 
     /**
@@ -88,8 +102,12 @@ public class FinancialReportService {
     public FinancialReportService(
             InvoiceRepository invoices,
             ReceiptRepository receipts,
-            HouseholdRepository households) {
-        this(invoices, receipts, households, Clock.system(VIETNAM_ZONE));
+            HouseholdRepository households,
+            FundContributionRepository fundContributions,
+            CampaignFundRepository campaignFunds,
+            ApartmentRepository apartments) {
+        this(invoices, receipts, households, fundContributions, campaignFunds, apartments,
+                Clock.system(VIETNAM_ZONE));
     }
 
     /** Constructor package-private cho phép truyền {@link Clock} cố định trong unit test. */
@@ -97,10 +115,16 @@ public class FinancialReportService {
             InvoiceRepository invoices,
             ReceiptRepository receipts,
             HouseholdRepository households,
+            FundContributionRepository fundContributions,
+            CampaignFundRepository campaignFunds,
+            ApartmentRepository apartments,
             Clock clock) {
         this.invoices = invoices;
         this.receipts = receipts;
         this.households = households;
+        this.fundContributions = fundContributions;
+        this.campaignFunds = campaignFunds;
+        this.apartments = apartments;
         this.clock = clock;
     }
 
@@ -221,6 +245,167 @@ public class FinancialReportService {
             return output.toByteArray();
         } catch (IOException | DocumentException exception) {
             throw new IllegalStateException("Không thể tạo báo cáo nợ phí PDF.", exception);
+        }
+    }
+
+    /**
+     * Lấy danh sách đợt vận động quỹ tự nguyện để nạp bộ lọc báo cáo.
+     *
+     * @return danh sách đợt vận động sắp xếp mới trước
+     */
+    @Transactional(readOnly = true)
+    public List<CampaignFund> listCampaignFunds() {
+        return campaignFunds.findAllByOrderByStartDateDescIdDesc();
+    }
+
+    /**
+     * Tổng hợp báo cáo đóng góp quỹ tự nguyện theo đợt vận động, khoảng thời gian,
+     * khoảng tầng và chế độ công khai sảnh (#P33 / US-010).
+     *
+     * <p>Tuân thủ Nghị định 13/2023/NĐ-CP: khi {@code publicMode = true}, toàn bộ số CCCD
+     * và số điện thoại chủ hộ đều bị xóa ({@code null}) ngay trong DTO trả về.</p>
+     *
+     * @param rawFilter bộ lọc báo cáo (nếu {@code null} sẽ dùng bộ lọc mặc định không công khai)
+     * @return dữ liệu tổng hợp và danh sách đóng góp tương ứng
+     * @throws IllegalArgumentException nếu bộ lọc không hợp lệ hoặc đợt vận động không tồn tại
+     */
+    @Transactional(readOnly = true)
+    public FundReportView getFundReport(FundReportFilterForm rawFilter) {
+        FundReportFilterForm filter = rawFilter == null
+                ? new FundReportFilterForm(null, null, null, null, null, false)
+                : rawFilter;
+        CampaignFund selectedFund = validateFundFilter(filter);
+
+        OffsetDateTime fromAt = filter.fromDate() == null
+                ? null : filter.fromDate().atStartOfDay(VIETNAM_ZONE).toOffsetDateTime();
+        OffsetDateTime toAtExclusive = filter.toDate() == null
+                ? null : filter.toDate().plusDays(1).atStartOfDay(VIETNAM_ZONE).toOffsetDateTime();
+
+        List<FundContribution> matched = fundContributions.searchForReport(
+                filter.fundId(), fromAt, toAtExclusive, filter.minFloor(), filter.maxFloor());
+
+        Map<Long, Person> headsByApartment = loadActiveHeads(matched);
+        Map<Long, String> receiptCodes = filter.publicMode() || matched.isEmpty()
+                ? Map.of()
+                : loadFundReceiptCodes(matched);
+
+        BigDecimal totalCollected = ZERO_MONEY;
+        for (FundContribution contribution : matched) {
+            totalCollected = totalCollected.add(contribution.getAmount());
+        }
+        long participatingApartments = matched.stream()
+                .filter(c -> c.getAmount().compareTo(BigDecimal.ZERO) > 0)
+                .map(c -> c.getApartment().getId())
+                .distinct()
+                .count();
+        long totalApartments = apartments.count();
+        BigDecimal participationRate = totalApartments <= 0
+                ? ZERO_MONEY
+                : BigDecimal.valueOf(participatingApartments)
+                        .multiply(HUNDRED)
+                        .divide(BigDecimal.valueOf(totalApartments), 2, RoundingMode.HALF_UP);
+
+        FundReportSummaryView summary = new FundReportSummaryView(
+                selectedFund == null ? null : selectedFund.getId(),
+                selectedFund == null ? null : selectedFund.getFundCode(),
+                selectedFund == null ? null : selectedFund.getFundName(),
+                filter.fromDate(),
+                filter.toDate(),
+                filter.minFloor(),
+                filter.maxFloor(),
+                filter.publicMode(),
+                totalCollected.setScale(2, RoundingMode.HALF_UP),
+                matched.size(),
+                participatingApartments,
+                totalApartments,
+                participationRate);
+
+        List<FundContributionRowView> rows = matched.stream()
+                .map(contribution -> toFundContributionRow(
+                        contribution,
+                        headsByApartment.get(contribution.getApartment().getId()),
+                        receiptCodes.get(contribution.getId()),
+                        filter.publicMode()))
+                .toList();
+
+        return new FundReportView(summary, rows);
+    }
+
+    /**
+     * Xuất báo cáo quỹ tự nguyện ra tệp Excel ({@code .xlsx}).
+     *
+     * <p>Khi {@code publicMode = true}, sheet danh sách chỉ gồm 5 cột công khai
+     * (STT, Mã căn, Họ và tên, Đợt vận động, Số tiền) và tuyệt đối không ghi CCCD/SĐT.</p>
+     *
+     * @param filter bộ lọc báo cáo quỹ và cờ {@code publicMode}
+     * @return mảng byte nội dung workbook OOXML
+     * @throws IllegalArgumentException nếu bộ lọc không hợp lệ
+     * @throws IllegalStateException nếu không thể tạo workbook Excel
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportFundReportExcel(FundReportFilterForm filter) {
+        FundReportView report = getFundReport(filter);
+
+        try (XSSFWorkbook workbook = new XSSFWorkbook();
+                ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            CellStyle headerStyle = createHeaderStyle(workbook);
+            CellStyle boldStyle = createBoldStyle(workbook);
+            CellStyle moneyStyle = createMoneyStyle(workbook);
+
+            writeFundSummarySheet(
+                    workbook.createSheet("Tổng hợp Quỹ"),
+                    report.summary(),
+                    boldStyle,
+                    moneyStyle);
+            writeFundContributionsSheet(
+                    workbook.createSheet("Danh sách đóng góp"),
+                    report.summary().publicMode(),
+                    report.contributions(),
+                    headerStyle,
+                    moneyStyle);
+
+            workbook.write(output);
+            return output.toByteArray();
+        } catch (IOException exception) {
+            throw new IllegalStateException("Không thể tạo báo cáo quỹ tự nguyện Excel.", exception);
+        }
+    }
+
+    /**
+     * Xuất báo cáo quỹ tự nguyện ra tệp PDF tiếng Việt chuẩn A4 kèm khối chữ ký
+     * giữa Đại diện Tổ dân phố và Ban Quản trị (#P33 / US-010).
+     *
+     * @param filter bộ lọc báo cáo quỹ và cờ {@code publicMode}
+     * @return mảng byte nội dung tệp PDF
+     * @throws IllegalArgumentException nếu bộ lọc không hợp lệ
+     * @throws IllegalStateException nếu không thể nạp font Unicode hoặc dựng PDF
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportFundReportPdf(FundReportFilterForm filter) {
+        FundReportView report = getFundReport(filter);
+        boolean publicMode = report.summary().publicMode();
+
+        try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            BaseFont baseFont = loadVietnameseFont();
+            Font normal = new Font(baseFont, 10);
+            Font bold = new Font(baseFont, 10, Font.BOLD);
+            Font heading = new Font(baseFont, 14, Font.BOLD);
+
+            Document document = new Document(
+                    publicMode ? PageSize.A4 : PageSize.A4.rotate(), 28, 28, 24, 24);
+            PdfWriter.getInstance(document, output);
+            document.open();
+            try {
+                addFundPdfHeader(document, report.summary(), normal, bold, heading);
+                addFundPdfSummaryBlock(document, report.summary(), normal, bold);
+                addFundPdfTable(document, publicMode, report.contributions(), normal, bold);
+                addFundPdfSignatures(document, normal, bold);
+            } finally {
+                document.close();
+            }
+            return output.toByteArray();
+        } catch (IOException | DocumentException exception) {
+            throw new IllegalStateException("Không thể tạo báo cáo quỹ tự nguyện PDF.", exception);
         }
     }
 
@@ -674,5 +859,319 @@ public class FinancialReportService {
         symbols.setGroupingSeparator('.');
         DecimalFormat formatter = new DecimalFormat("#,##0", symbols);
         return formatter.format(amount.setScale(0, RoundingMode.HALF_UP));
+    }
+
+    private CampaignFund validateFundFilter(FundReportFilterForm filter) {
+        if (filter.fundId() != null && filter.fundId() <= 0) {
+            throw new IllegalArgumentException("Mã đợt vận động không hợp lệ.");
+        }
+        if (filter.fromDate() != null && filter.toDate() != null
+                && filter.fromDate().isAfter(filter.toDate())) {
+            throw new IllegalArgumentException("Ngày bắt đầu không được sau ngày kết thúc.");
+        }
+        if ((filter.minFloor() != null && (filter.minFloor() < 1 || filter.minFloor() > 30))
+                || (filter.maxFloor() != null && (filter.maxFloor() < 1 || filter.maxFloor() > 30))) {
+            throw new IllegalArgumentException("Số tầng lọc phải nằm trong khoảng 1 đến 30.");
+        }
+        if (filter.minFloor() != null && filter.maxFloor() != null
+                && filter.minFloor() > filter.maxFloor()) {
+            throw new IllegalArgumentException("Tầng bắt đầu không được lớn hơn tầng kết thúc.");
+        }
+        if (filter.fundId() == null) {
+            return null;
+        }
+        return campaignFunds.findById(filter.fundId())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đợt vận động đã chọn."));
+    }
+
+    private Map<Long, Person> loadActiveHeads(List<FundContribution> matched) {
+        if (matched.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> apartmentIds = matched.stream()
+                .map(c -> c.getApartment().getId())
+                .distinct()
+                .toList();
+        Map<Long, Person> result = new HashMap<>();
+        for (Household household : households.findAllByApartment_IdInAndStatus(
+                apartmentIds, HouseholdStatus.ACTIVE)) {
+            result.put(household.getApartment().getId(), household.getHeadPerson());
+        }
+        return result;
+    }
+
+    private Map<Long, String> loadFundReceiptCodes(List<FundContribution> matched) {
+        List<Long> contributionIds = matched.stream()
+                .map(FundContribution::getId)
+                .toList();
+        return receipts.findCodesByFundContributionIds(contributionIds, ReceiptType.VOLUNTARY_FUND).stream()
+                .collect(Collectors.toMap(
+                        ReceiptRepository.FundReceiptCode::getFundContributionId,
+                        ReceiptRepository.FundReceiptCode::getReceiptCode,
+                        (first, ignored) -> first));
+    }
+
+    private static FundContributionRowView toFundContributionRow(
+            FundContribution contribution, Person head, String receiptCode, boolean publicMode) {
+        String displayName = head != null && head.getFullName() != null
+                ? head.getFullName()
+                : contribution.getContributorName();
+        return new FundContributionRowView(
+                contribution.getId(),
+                contribution.getFund().getFundCode(),
+                contribution.getFund().getFundName(),
+                contribution.getApartment().getRoomNumber(),
+                contribution.getApartment().getFloorNumber(),
+                displayName,
+                publicMode || head == null ? null : head.getNationalId(),
+                publicMode || head == null ? null : head.getPhone(),
+                contribution.getAmount(),
+                publicMode ? null : contribution.getPaymentMethod(),
+                publicMode ? null : receiptCode,
+                contribution.getContributedAt());
+    }
+
+    private void writeFundSummarySheet(
+            Sheet sheet,
+            FundReportSummaryView summary,
+            CellStyle boldStyle,
+            CellStyle moneyStyle) {
+        writeSummaryPair(sheet, 0, "Đợt vận động", formatFundScope(summary), boldStyle, null);
+        writeSummaryPair(sheet, 1, "Khoảng thời gian", formatDateRange(summary.fromDate(), summary.toDate()),
+                boldStyle, null);
+        writeSummaryPair(sheet, 2, "Khoảng tầng", formatFloorRange(summary.minFloor(), summary.maxFloor()),
+                boldStyle, null);
+        writeSummaryPair(sheet, 3, "Chế độ xuất",
+                summary.publicMode() ? "Công khai sảnh (Ẩn CCCD/SĐT - NĐ 13/2023)" : "Đối soát nội bộ",
+                boldStyle, null);
+        writeSummaryMoneyPair(sheet, 4, "Tổng số tiền đã thu (VNĐ)",
+                summary.totalCollectedAmount(), boldStyle, moneyStyle);
+        writeSummaryPair(sheet, 5, "Số lượt đóng góp", String.valueOf(summary.contributionCount()),
+                boldStyle, null);
+        writeSummaryPair(sheet, 6, "Số căn hộ tham gia",
+                summary.participatingApartmentCount() + " / " + summary.totalBuildingApartments(),
+                boldStyle, null);
+        writeSummaryPair(sheet, 7, "Tỷ lệ tham gia toàn tòa nhà (%)",
+                summary.participationRatePercent().toPlainString() + "%", boldStyle, null);
+
+        sheet.autoSizeColumn(0);
+        sheet.autoSizeColumn(1);
+        sheet.setColumnWidth(0, Math.min(sheet.getColumnWidth(0) + 512, 12_000));
+        sheet.setColumnWidth(1, Math.min(sheet.getColumnWidth(1) + 512, 16_000));
+    }
+
+    private void writeFundContributionsSheet(
+            Sheet sheet,
+            boolean publicMode,
+            List<FundContributionRowView> rows,
+            CellStyle headerStyle,
+            CellStyle moneyStyle) {
+        String[] headers = publicMode
+                ? new String[]{"STT", "Mã căn", "Họ và tên", "Đợt vận động", "Số tiền (VNĐ)"}
+                : new String[]{"STT", "Mã căn", "Tầng", "Đợt vận động", "Họ và tên",
+                        "CCCD", "Số điện thoại", "Số tiền (VNĐ)", "Hình thức",
+                        "Mã biên lai", "Thời gian đóng góp"};
+        Row headerRow = sheet.createRow(0);
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(headers[i]);
+            cell.setCellStyle(headerStyle);
+        }
+
+        int rowIdx = 1;
+        int stt = 1;
+        for (FundContributionRowView item : rows) {
+            Row row = sheet.createRow(rowIdx++);
+            if (publicMode) {
+                row.createCell(0).setCellValue(stt++);
+                row.createCell(1).setCellValue(item.roomNumber());
+                row.createCell(2).setCellValue(item.displayName());
+                row.createCell(3).setCellValue(item.fundName());
+                Cell moneyCell = row.createCell(4);
+                moneyCell.setCellValue(item.amount().doubleValue());
+                moneyCell.setCellStyle(moneyStyle);
+            } else {
+                row.createCell(0).setCellValue(stt++);
+                row.createCell(1).setCellValue(item.roomNumber());
+                row.createCell(2).setCellValue(item.floorNumber());
+                row.createCell(3).setCellValue(item.fundName());
+                row.createCell(4).setCellValue(item.displayName());
+                row.createCell(5).setCellValue(item.headNationalId() != null ? item.headNationalId() : "—");
+                row.createCell(6).setCellValue(item.headPhone() != null ? item.headPhone() : "—");
+                Cell moneyCell = row.createCell(7);
+                moneyCell.setCellValue(item.amount().doubleValue());
+                moneyCell.setCellStyle(moneyStyle);
+                row.createCell(8).setCellValue(formatPaymentMethod(item.paymentMethod()));
+                row.createCell(9).setCellValue(item.receiptCode() != null ? item.receiptCode() : "—");
+                row.createCell(10).setCellValue(formatDateTime(item.contributedAt()));
+            }
+        }
+
+        for (int col = 0; col < headers.length; col++) {
+            sheet.autoSizeColumn(col);
+            sheet.setColumnWidth(col, Math.min(sheet.getColumnWidth(col) + 512, 14_000));
+        }
+        sheet.createFreezePane(0, 1);
+    }
+
+    private void addFundPdfHeader(
+            Document document, FundReportSummaryView summary, Font normal, Font bold, Font heading)
+            throws DocumentException {
+        Paragraph org = new Paragraph("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON — VĂN PHÚ", bold);
+        org.setAlignment(Element.ALIGN_CENTER);
+        document.add(org);
+
+        Paragraph motto = new Paragraph(
+                "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nĐộc lập - Tự do - Hạnh phúc", normal);
+        motto.setAlignment(Element.ALIGN_CENTER);
+        motto.setSpacingAfter(8);
+        document.add(motto);
+
+        String titleText = summary.publicMode()
+                ? "DANH SÁCH CÔNG KHAI ĐÓNG GÓP QUỸ TỰ NGUYỆN"
+                : "BÁO CÁO TỔNG KẾT ĐỢT VẬN ĐỘNG QUỸ TỰ NGUYỆN";
+        Paragraph title = new Paragraph(titleText, heading);
+        title.setAlignment(Element.ALIGN_CENTER);
+        title.setSpacingAfter(summary.publicMode() ? 4 : 10);
+        document.add(title);
+
+        if (summary.publicMode()) {
+            Paragraph notice = new Paragraph(
+                    "Chế độ công khai sảnh — Đã ẩn CCCD và số điện thoại theo Nghị định 13/2023/NĐ-CP",
+                    normal);
+            notice.setAlignment(Element.ALIGN_CENTER);
+            notice.setSpacingAfter(10);
+            document.add(notice);
+        }
+    }
+
+    private void addFundPdfSummaryBlock(
+            Document document, FundReportSummaryView summary, Font normal, Font bold)
+            throws DocumentException {
+        PdfPTable table = new PdfPTable(new float[]{2.4f, 2.6f, 2.4f, 2.2f});
+        table.setWidthPercentage(100);
+        table.setSpacingAfter(10);
+        addSummaryCell(table, "Đợt vận động:", bold);
+        addSummaryCell(table, formatFundScope(summary), normal);
+        addSummaryCell(table, "Khoảng thời gian:", bold);
+        addSummaryCell(table, formatDateRange(summary.fromDate(), summary.toDate()), normal);
+        addSummaryCell(table, "Khoảng tầng:", bold);
+        addSummaryCell(table, formatFloorRange(summary.minFloor(), summary.maxFloor()), normal);
+        addSummaryCell(table, "Tổng số tiền đã thu:", bold);
+        addSummaryCell(table, formatMoney(summary.totalCollectedAmount()) + " VNĐ", bold);
+        addSummaryCell(table, "Số căn tham gia:", bold);
+        addSummaryCell(table, summary.participatingApartmentCount() + " / "
+                + summary.totalBuildingApartments() + " căn", normal);
+        addSummaryCell(table, "Tỷ lệ tham gia:", bold);
+        addSummaryCell(table, summary.participationRatePercent().toPlainString() + " %", bold);
+        document.add(table);
+    }
+
+    private void addFundPdfTable(
+            Document document,
+            boolean publicMode,
+            List<FundContributionRowView> rows,
+            Font normal,
+            Font bold) throws DocumentException {
+        float[] widths = publicMode
+                ? new float[]{0.8f, 1.5f, 3.2f, 3.0f, 2.2f}
+                : new float[]{0.6f, 1.2f, 2.3f, 2.2f, 1.7f, 1.4f, 1.8f, 1.9f, 1.7f};
+        String[] headers = publicMode
+                ? new String[]{"STT", "Mã căn", "Họ và tên", "Đợt vận động", "Số tiền (VNĐ)"}
+                : new String[]{"STT", "Mã căn", "Đợt vận động", "Họ và tên",
+                        "CCCD", "Số điện thoại", "Số tiền (VNĐ)", "Mã biên lai", "Ngày thu"};
+
+        PdfPTable table = new PdfPTable(widths);
+        table.setWidthPercentage(100);
+        table.setSpacingAfter(12);
+        for (String h : headers) {
+            PdfPCell cell = new PdfPCell(new Phrase(h, bold));
+            cell.setBackgroundColor(new Color(230, 236, 245));
+            cell.setPadding(5);
+            table.addCell(cell);
+        }
+        table.setHeaderRows(1);
+
+        if (rows.isEmpty()) {
+            PdfPCell emptyCell = new PdfPCell(
+                    new Phrase("Không có dữ liệu đóng góp quỹ phù hợp bộ lọc.", normal));
+            emptyCell.setColspan(headers.length);
+            emptyCell.setPadding(6);
+            table.addCell(emptyCell);
+        } else {
+            int stt = 1;
+            for (FundContributionRowView item : rows) {
+                if (publicMode) {
+                    addDataCell(table, String.valueOf(stt++), normal, Element.ALIGN_CENTER);
+                    addDataCell(table, item.roomNumber(), normal, Element.ALIGN_LEFT);
+                    addDataCell(table, item.displayName(), normal, Element.ALIGN_LEFT);
+                    addDataCell(table, item.fundName(), normal, Element.ALIGN_LEFT);
+                    addDataCell(table, formatMoney(item.amount()), normal, Element.ALIGN_RIGHT);
+                } else {
+                    addDataCell(table, String.valueOf(stt++), normal, Element.ALIGN_CENTER);
+                    addDataCell(table, item.roomNumber(), normal, Element.ALIGN_LEFT);
+                    addDataCell(table, item.fundName(), normal, Element.ALIGN_LEFT);
+                    addDataCell(table, item.displayName(), normal, Element.ALIGN_LEFT);
+                    addDataCell(table, item.headNationalId() != null ? item.headNationalId() : "—",
+                            normal, Element.ALIGN_CENTER);
+                    addDataCell(table, item.headPhone() != null ? item.headPhone() : "—",
+                            normal, Element.ALIGN_CENTER);
+                    addDataCell(table, formatMoney(item.amount()), normal, Element.ALIGN_RIGHT);
+                    addDataCell(table, item.receiptCode() != null ? item.receiptCode() : "—",
+                            normal, Element.ALIGN_LEFT);
+                    addDataCell(table, formatDateTime(item.contributedAt()), normal, Element.ALIGN_CENTER);
+                }
+            }
+        }
+        document.add(table);
+    }
+
+    private void addFundPdfSignatures(Document document, Font normal, Font bold) throws DocumentException {
+        PdfPTable sigTable = new PdfPTable(new float[]{1f, 1f});
+        sigTable.setWidthPercentage(100);
+        sigTable.setSpacingBefore(12);
+
+        PdfPCell left = new PdfPCell(new Phrase("ĐẠI DIỆN TỔ DÂN PHỐ\n(Ký, ghi rõ họ tên)", bold));
+        left.setBorder(0);
+        left.setHorizontalAlignment(Element.ALIGN_CENTER);
+        sigTable.addCell(left);
+
+        String dateLine = "Hà Nội, ngày " + LocalDate.now(clock).format(DATE_FORMAT);
+        PdfPCell right = new PdfPCell(new Phrase(
+                dateLine + "\nTM. BAN QUẢN TRỊ CHUNG CƯ BLUEMOON\n(Ký, đóng dấu và ghi rõ họ tên)", bold));
+        right.setBorder(0);
+        right.setHorizontalAlignment(Element.ALIGN_CENTER);
+        sigTable.addCell(right);
+
+        document.add(sigTable);
+    }
+
+    private static String formatFundScope(FundReportSummaryView summary) {
+        return summary.fundName() != null ? summary.fundName() : "Tất cả đợt vận động";
+    }
+
+    private static String formatDateRange(LocalDate fromDate, LocalDate toDate) {
+        if (fromDate == null && toDate == null) {
+            return "Toàn thời gian";
+        }
+        String fromText = fromDate != null ? DATE_FORMAT.format(fromDate) : "...";
+        String toText = toDate != null ? DATE_FORMAT.format(toDate) : "...";
+        return fromText + " - " + toText;
+    }
+
+    private static String formatFloorRange(Integer minFloor, Integer maxFloor) {
+        if (minFloor == null && maxFloor == null) {
+            return "Tất cả tầng (1 - 30)";
+        }
+        String minText = minFloor != null ? String.valueOf(minFloor) : "1";
+        String maxText = maxFloor != null ? String.valueOf(maxFloor) : "30";
+        return "Tầng " + minText + " - " + maxText;
+    }
+
+    private static String formatPaymentMethod(PaymentMethod method) {
+        if (method == null) {
+            return "—";
+        }
+        return method == PaymentMethod.CASH ? "Tiền mặt" : "Chuyển khoản";
     }
 }

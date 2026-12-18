@@ -32,6 +32,20 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
         String getReceiptCode();
     }
 
+    /** Nạp mã phiếu xác nhận quỹ tự nguyện theo lô phục vụ đối soát báo cáo (#P33 / US-010). */
+    @Query("""
+            select r.fundContribution.id as fundContributionId, r.receiptCode as receiptCode
+            from Receipt r
+            where r.fundContribution.id in :contributionIds and r.receiptType = :type
+            """)
+    List<FundReceiptCode> findCodesByFundContributionIds(
+            @Param("contributionIds") Collection<Long> contributionIds, @Param("type") ReceiptType type);
+
+    interface FundReceiptCode {
+        Long getFundContributionId();
+        String getReceiptCode();
+    }
+
     /**
      * Kiểm tra mã biên lai đã tồn tại hay chưa.
      *
