@@ -69,7 +69,7 @@ public class HouseholdHeadController {
                 model.addAttribute("existingPerson", existing.get());
                 form.setHeadPerson(existing.get().profile());
             } else {
-                model.addAttribute("lookupMessage", "No existing person was found. Enter a new profile.");
+                model.addAttribute("lookupMessage", "Không tìm thấy hồ sơ khớp CCCD. Vui lòng nhập hồ sơ mới.");
             }
         } catch (IllegalArgumentException exception) {
             errors.rejectValue("headPerson.nationalId", "invalid", exception.getMessage());
@@ -102,13 +102,13 @@ public class HouseholdHeadController {
         if (!errors.hasErrors()) {
             try {
                 operation.run();
-                redirect.addFlashAttribute("successMessage", "Household head information saved.");
+                redirect.addFlashAttribute("successMessage", "Lưu thông tin chủ hộ thành công.");
                 redirect.addAttribute("id", id);
                 return "redirect:/admin/apartments/{id}/household";
             } catch (IllegalArgumentException exception) {
                 errors.reject("invalid", exception.getMessage());
             } catch (DataAccessException | TransactionException exception) {
-                errors.reject("storage", "The household change could not be saved. Please review the details.");
+                errors.reject("storage", "Không thể lưu thay đổi chủ hộ. Vui lòng kiểm tra lại thông tin.");
             }
         }
         return view(id, editing, model);

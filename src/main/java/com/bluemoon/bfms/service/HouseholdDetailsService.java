@@ -50,7 +50,7 @@ public class HouseholdDetailsService {
     @Transactional(readOnly = true)
     public ApartmentHouseholdView getDetails(Long apartmentId) {
         if (apartmentId == null) {
-            throw new IllegalArgumentException("Apartment ID must not be null.");
+            throw new IllegalArgumentException("Mã căn hộ không được để trống.");
         }
         var apartment = apartments.findById(apartmentId).orElseThrow(ApartmentNotFoundException::new);
         var household = households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE).orElse(null);
@@ -77,7 +77,7 @@ public class HouseholdDetailsService {
     @Transactional(readOnly = true)
     public Optional<ExistingPerson> findExistingPerson(String nationalId) {
         if (nationalId == null || !nationalId.matches("[0-9]{12}")) {
-            throw new IllegalArgumentException("National ID must contain 12 digits.");
+            throw new IllegalArgumentException("Số CCCD phải gồm đúng 12 chữ số.");
         }
         return persons.findByNationalId(nationalId).map(person -> new ExistingPerson(person.getId(), toForm(person)));
     }

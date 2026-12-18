@@ -7,6 +7,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @ResponseStatus(HttpStatus.NOT_FOUND)
 public class ApartmentNotFoundException extends RuntimeException {
     public ApartmentNotFoundException() {
-        super("Apartment not found.");
+        super("Không tìm thấy căn hộ.");
     }
 }

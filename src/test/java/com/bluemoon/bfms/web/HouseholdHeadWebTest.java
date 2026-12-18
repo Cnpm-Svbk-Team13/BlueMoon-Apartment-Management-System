@@ -83,7 +83,8 @@ class HouseholdHeadWebTest {
 
         mvc.perform(headPost(url, "000000000002", "Next Head")
                         .param("expectedHeadPersonId", firstId.toString()))
-                .andExpect(redirectedUrl(url));
+                .andExpect(redirectedUrl(url))
+                .andExpect(flash().attribute("successMessage", "Lưu thông tin chủ hộ thành công."));
         Long nextId = persons.findByNationalId("000000000002").orElseThrow().getId();
         mvc.perform(get(url).param("editProfile", "true")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Next Head")));
@@ -115,6 +116,10 @@ class HouseholdHeadWebTest {
 
     @Test
     void reusesConfirmedPersonWithoutOverwritingProfile() throws Exception {
+        mvc.perform(post(url + "/lookup").with(csrf())
+                        .param("headPerson.nationalId", "000000000099"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Không tìm thấy hồ sơ khớp CCCD. Vui lòng nhập hồ sơ mới.")));
         Person existing = persons.save(new Person("Existing Person", "000000000003", "0123456789", null));
         mvc.perform(post(url + "/lookup").with(csrf())
                         .param("headPerson.nationalId", "000000000003"))
@@ -160,7 +165,7 @@ class HouseholdHeadWebTest {
         mvc.perform(headPost(url, "000000000004", "Stale Head")
                         .param("movedInDate", "2026-11-01"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("The household head has changed.")));
+                .andExpect(content().string(containsString("Thông tin chủ hộ đã thay đổi. Vui lòng tải lại trang và thử lại.")));
         assertTrue(persons.findByNationalId("000000000004").isEmpty());
     }
 
@@ -263,7 +268,7 @@ class HouseholdHeadWebTest {
     void rejectsFirstAssignmentWithoutMovedInDate() throws Exception {
         mvc.perform(headPost(url, "000000000023", "No Move Date"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Please enter the move-in date.")));
+                .andExpect(content().string(containsString("Vui lòng nhập ngày chuyển vào.")));
         assertTrue(households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE).isEmpty());
     }
 
@@ -274,7 +279,7 @@ class HouseholdHeadWebTest {
         mvc.perform(headPost(url, "000000000024", "Different Name")
                         .param("movedInDate", "2026-11-01"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Look up and confirm the existing person before saving.")));
+                .andExpect(content().string(containsString("Vui lòng tra cứu và xác nhận hồ sơ đã tồn tại trước khi lưu.")));
         assertTrue(households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE).isEmpty());
     }
 
@@ -287,7 +292,7 @@ class HouseholdHeadWebTest {
         mvc.perform(headPost(url + "/profile", "000000000025", "First Head")
                         .param("expectedHeadPersonId", firstId.toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("National ID already belongs to another person.")));
+                .andExpect(content().string(containsString("Số CCCD đã thuộc về một hồ sơ khác.")));
         assertEquals("000000000001", persons.findById(firstId).orElseThrow().getNationalId());
     }
 
@@ -300,7 +305,7 @@ class HouseholdHeadWebTest {
                         .param("confirmedPersonId", firstId.toString())
                         .param("expectedHeadPersonId", firstId.toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("This person is already the household head.")));
+                .andExpect(content().string(containsString("Người này hiện đã là chủ hộ của căn hộ.")));
         assertEquals(1, history.findByHouseholdApartmentIdOrderByChangedAtDescIdDesc(apartmentId).size());
     }
 
@@ -318,7 +323,7 @@ class HouseholdHeadWebTest {
         mvc.perform(headPost(url, "000000000026", "New Head")
                         .param("expectedHeadPersonId", oldId.toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Select a new relationship for the previous head.")));
+                .andExpect(content().string(containsString("Vui lòng chọn mối quan hệ mới cho chủ hộ cũ.")));
         assertEquals(oldId, households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE)
                 .orElseThrow().getHeadPerson().getId());
     }
@@ -340,7 +345,7 @@ class HouseholdHeadWebTest {
                         .param("movedInDate", "2026-11-01")
                         .param("confirmedPersonId", otherResident.getId().toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("The selected person resides in another household.")));
+                .andExpect(content().string(containsString("Người được chọn đang cư trú tại một hộ gia đình khác.")));
         assertTrue(households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE).isEmpty());
     }
 
@@ -348,7 +353,7 @@ class HouseholdHeadWebTest {
     void rejectsProfileUpdateWhenApartmentHasNoActiveHousehold() throws Exception {
         mvc.perform(headPost(url + "/profile", "000000000028", "No Household Head"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("No active household exists.")));
+                .andExpect(content().string(containsString("Căn hộ chưa có hộ gia đình đang hoạt động.")));
     }
 
     @Test
@@ -365,7 +370,8 @@ class HouseholdHeadWebTest {
     private void assignFirst() throws Exception {
         mvc.perform(headPost(url, "000000000001", "First Head")
                         .param("movedInDate", "2026-11-01"))
-                .andExpect(redirectedUrl(url));
+                .andExpect(redirectedUrl(url))
+                .andExpect(flash().attribute("successMessage", "Lưu thông tin chủ hộ thành công."));
     }
 
     private MockHttpServletRequestBuilder headPost(String target, String nationalId, String name) {

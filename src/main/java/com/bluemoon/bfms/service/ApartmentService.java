@@ -117,7 +117,7 @@ public class ApartmentService {
         validateApartmentDetails(form);
         validateActor(currentUserId, clientIpAddress);
         if (form.getStatus() == null) {
-            throw new IllegalArgumentException("Please select an apartment status.");
+            throw new IllegalArgumentException("Vui lòng chọn trạng thái căn hộ.");
         }
         Apartment apartment = apartmentRepository.findById(id).orElseThrow(ApartmentNotFoundException::new);
         String roomNumber = normalizeRoomNumber(form.getRoomNumber());
@@ -131,10 +131,10 @@ public class ApartmentService {
 
     private void validateActor(Long currentUserId, String clientIpAddress) {
         if (currentUserId == null || currentUserId <= 0) {
-            throw new IllegalArgumentException("An authenticated user ID is required.");
+            throw new IllegalArgumentException("Yêu cầu tài khoản đã xác thực.");
         }
         if (clientIpAddress != null && clientIpAddress.length() > 50) {
-            throw new IllegalArgumentException("Client IP address must contain at most 50 characters.");
+            throw new IllegalArgumentException("Địa chỉ IP không được vượt quá 50 ký tự.");
         }
 
     }
@@ -232,7 +232,7 @@ public class ApartmentService {
 
     private void validateFloorNumber(Integer floorNumber) {
         if (floorNumber == null || floorNumber < 1 || floorNumber > 30) {
-            throw new IllegalArgumentException("Floor number must be between 1 and 30.");
+            throw new IllegalArgumentException("Số tầng phải từ 1 đến 30.");
         }
     }
 
@@ -247,14 +247,14 @@ public class ApartmentService {
 
     private String normalizeRoomNumber(String roomNumber) {
         if (roomNumber == null || roomNumber.isBlank()) {
-            throw new IllegalArgumentException("Please enter a room number.");
+            throw new IllegalArgumentException("Vui lòng nhập mã căn hộ.");
         }
 
         // Mã căn lưu dạng uppercase để tìm kiếm/so sánh không phụ thuộc cách nhập hoa-thường.
         String normalizedRoomNumber = roomNumber.trim().toUpperCase(Locale.ROOT);
 
         if (normalizedRoomNumber.length() > 20) {
-            throw new IllegalArgumentException("Room number must contain at most 20 characters.");
+            throw new IllegalArgumentException("Mã căn hộ tối đa 20 ký tự.");
         }
 
         return normalizedRoomNumber;
@@ -262,34 +262,34 @@ public class ApartmentService {
 
     private void validateApartmentDetails(ApartmentForm form) {
         if (form == null) {
-            throw new IllegalArgumentException("Missing apartment information.");
+            throw new IllegalArgumentException("Thiếu thông tin căn hộ.");
         }
 
         Integer floorNumber = form.getFloorNumber();
 
         if (floorNumber == null || floorNumber < 1 || floorNumber > 30) {
-            throw new IllegalArgumentException("Floor Number must be between 1 and 30.");
+            throw new IllegalArgumentException("Số tầng phải từ 1 đến 30.");
         }
 
         BigDecimal areaSqm = form.getAreaSqm();
         // Diện tích thông thủy phải dương, tối đa hai chữ số thập phân và vừa DECIMAL(12,2).
         if (areaSqm == null || areaSqm.compareTo(BigDecimal.ZERO) <= 0){
-            throw new IllegalArgumentException("Area Sqm must be larger than 0.");
+            throw new IllegalArgumentException("Diện tích sử dụng phải lớn hơn 0.");
         }
 
         if (areaSqm.scale() > 2) {
-            throw new IllegalArgumentException("Usable area must have at most two decimal places.");
+            throw new IllegalArgumentException("Diện tích sử dụng tối đa 2 chữ số thập phân.");
         }
 
         if (areaSqm.compareTo(new BigDecimal("9999999999.99")) > 0) {
             throw new IllegalArgumentException(
-                    "Usable area exceeds the supported limit."
+                    "Diện tích sử dụng vượt quá giới hạn cho phép."
             );
         }
 
         ApartmentType apartmentType = form.getApartmentType();
         if (apartmentType == null){
-            throw new IllegalArgumentException("Please select apartment type!");
+            throw new IllegalArgumentException("Vui lòng chọn loại căn hộ.");
         }
     }
 }
