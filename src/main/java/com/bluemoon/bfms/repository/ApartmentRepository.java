@@ -18,6 +18,8 @@ import java.util.List;
  * nghiệp vụ và kiểm tra quyền được giữ ở Service.</p>
  */
 public interface ApartmentRepository extends JpaRepository<Apartment, Long> {
+    /** Giới hạn kết quả tìm theo mã căn tại quầy thu quỹ. */
+    List<Apartment> findTop20ByRoomNumberContainingIgnoreCaseOrderByRoomNumberAsc(String roomNumber);
     /**
      * Khóa các căn theo thứ tự ID với SELECT FOR UPDATE đến khi giao dịch lập bảng kê kết thúc.
      *

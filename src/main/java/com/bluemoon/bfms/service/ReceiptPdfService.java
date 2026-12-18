@@ -118,4 +118,58 @@ public class ReceiptPdfService {
                     true, input.readAllBytes(), null);
         }
     }
+
+    /**
+     * Tạo phiếu xác nhận từ chứng từ quỹ tự nguyện đã lưu.
+     *
+     * @param receiptCode mã phiếu
+     * @param actorId tài khoản tải phiếu
+     * @return nội dung PDF tiếng Việt
+     * @throws NoSuchElementException nếu mã không thuộc phiếu tự nguyện
+     * @throws IllegalStateException nếu không dựng được PDF
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportVoluntaryReceipt(String receiptCode, Long actorId) {
+        payments.requireCashier(actorId);
+        Receipt receipt = receipts.findByReceiptCodeAndReceiptType(receiptCode, ReceiptType.VOLUNTARY_FUND)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy phiếu xác nhận ủng hộ."));
+        var contribution = receipt.getFundContribution();
+        try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            BaseFont baseFont = loadFont();
+            Font text = new Font(baseFont, 11);
+            Font title = new Font(baseFont, 16, Font.BOLD);
+            Document document = new Document(PageSize.A4);
+            PdfWriter.getInstance(document, output);
+            document.open();
+            try {
+                var logo = new ClassPathResource("images/bqt-logo.png");
+                if (logo.exists()) {
+                    try (var input = logo.getInputStream()) {
+                        var image = com.lowagie.text.Image.getInstance(input.readAllBytes());
+                        image.scaleToFit(96, 64);
+                        document.add(image);
+                    }
+                }
+                document.add(new Paragraph("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON", text));
+                document.add(new Paragraph("PHIẾU XÁC NHẬN ỦNG HỘ TỰ NGUYỆN", title));
+                document.add(new Paragraph("Mã phiếu: " + receipt.getReceiptCode(), text));
+                document.add(new Paragraph("Đợt vận động: " + contribution.getFund().getFundName(), text));
+                document.add(new Paragraph("Mã căn: " + contribution.getApartment().getRoomNumber(), text));
+                document.add(new Paragraph("Người nộp: " + receipt.getPayerName(), text));
+                document.add(new Paragraph("Số tiền: " + receipt.getTotalAmount().toPlainString() + " VNĐ", text));
+                document.add(new Paragraph("Hình thức: " + (receipt.getPaymentMethod() == PaymentMethod.CASH
+                        ? "Tiền mặt" : "Chuyển khoản"), text));
+                document.add(new Paragraph("Người thu: " + receipt.getIssuedBy().getUsername(), text));
+                if (receipt.getIssuedAt() != null) {
+                    document.add(new Paragraph("Ngày thu: " + RECEIPT_TIME.format(receipt.getIssuedAt()), text));
+                }
+                document.add(new Paragraph("Xin cảm ơn sự ủng hộ tự nguyện của quý cư dân.", text));
+            } finally {
+                document.close();
+            }
+            return output.toByteArray();
+        } catch (IOException | DocumentException exception) {
+            throw new IllegalStateException("Không thể tạo PDF. Vui lòng thử tải lại phiếu xác nhận.", exception);
+        }
+    }
 }

@@ -15,6 +15,9 @@ import java.util.Optional;
  * Truy vấn chứng từ biên lai thu phí và xác nhận quỹ trong bảng {@code receipts} (US-007, US-009).
  */
 public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
+    /** Nạp phiếu tự nguyện cùng quỹ và căn hộ để dựng PDF. */
+    @EntityGraph(attributePaths = {"fundContribution.fund", "fundContribution.apartment", "issuedBy"})
+    Optional<Receipt> findByReceiptCodeAndReceiptType(String receiptCode, ReceiptType receiptType);
     /** Nạp mã phiếu theo lô để trang quầy tải lại phiếu của các hóa đơn đã nộp. */
     @Query("""
             select r.invoice.id as invoiceId, r.receiptCode as receiptCode

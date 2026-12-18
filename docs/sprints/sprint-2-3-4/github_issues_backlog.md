@@ -435,6 +435,8 @@
   - [ ] Hỗ trợ chuyển trạng thái `ACTIVE` / `CLOSED`; chỉ đợt `ACTIVE` xuất hiện trong danh mục thu quỹ.
   - [ ] Bọc thao tác ghi trong `@Transactional(rollbackFor = Exception.class)` và ghi `AuditLog`.
 
+> Quỹ được đóng/mở thủ công. Từ ngày sau ngày kết thúc theo giờ Việt Nam, quỹ còn `ACTIVE` hiện cảnh báo “Đã qua ngày kết thúc, quỹ vẫn đang mở” trên màn hình quản lý. Quầy tiếp tục nhận đóng góp khi quỹ còn `ACTIVE`. Service từ chối thao tác thu sau khi quỹ chuyển sang `CLOSED`.
+
 ### [Sprint 4][BE] Hiện thực hóa FundContributionService, PDF Phiếu xác nhận và FundController
 - **Mã gói / Phần việc:** `#P32` (`BE-S4-03`)
 - **Người phụ trách (Assignee):** Phạm Thái Hoà (TV3)
@@ -481,6 +483,8 @@
 - **Acceptance Criteria (Checklist):**
   - [ ] Giao diện danh sách & form đợt vận động kiểm tra ngày kết thúc `>=` ngày bắt đầu, hỗ trợ nút Đóng/Mở quỹ.
   - [ ] Giao diện thu quỹ tìm nhanh mã căn, cho phép nhập số tiền `>= 0` (hỗ trợ `0`), chọn Tiền mặt/Chuyển khoản và có nút **Lưu & In phiếu xác nhận PDF**.
+
+> **Contract bàn giao P35:** `GET /admin/funds` trả `campaigns`, mỗi dòng gồm `fund` và `overdue`. Hiện cảnh báo cạnh nút đóng quỹ khi `overdue = true`. Form danh mục dùng `campaignFundForm`; thao tác đóng/mở gửi `status=ACTIVE|CLOSED` tới `POST /admin/funds/{id}/status`. Quầy thu dùng `GET /cashier/funds?q=<mã căn>` với model `activeFunds`, `apartments`, `paymentMethods` và `fundContributionForm`. Gửi form đến `POST /cashier/funds/contributions` kèm CSRF. Sau khi lưu, dùng flash `receiptCode` để mở `GET /cashier/funds/receipts/{receiptCode}/pdf`.
 
 ### [Sprint 4][FE] Xây dựng giao diện Báo cáo Quỹ (Public Mode) và Báo cáo Nợ phí (US-010/011)
 - **Mã gói / Phần việc:** `#P36` (`FE-S4-02`)

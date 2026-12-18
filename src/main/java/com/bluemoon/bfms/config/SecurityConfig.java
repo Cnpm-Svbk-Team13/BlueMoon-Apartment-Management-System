@@ -118,7 +118,7 @@ public class SecurityConfig {
                     .hasAnyAuthority("ROLE_ADMIN", "ROLE_ACCOUNTANT")
                 .requestMatchers("/admin/fees/**", "/admin/invoices/**")
                     .hasAnyAuthority("ROLE_ADMIN", "ROLE_ACCOUNTANT")
-                .requestMatchers("/admin/reports/**")
+                .requestMatchers("/admin/reports/**", "/admin/funds/**")
                     .hasAnyAuthority("ROLE_ADMIN", "ROLE_ACCOUNTANT")
                 .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                 .requestMatchers("/cashier/**")
