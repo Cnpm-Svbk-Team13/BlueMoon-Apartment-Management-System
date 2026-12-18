@@ -308,9 +308,9 @@ class ResidentWebTest extends BaseTest {
                 occupied.household(),
                 memberPerson,
                 RelationshipWithHead.CHILD,
-                ResidenceStatus.THUONG_TRU,
-                null,
-                null);
+                ResidenceStatus.TAM_VANG,
+                LocalDate.of(2026, 12, 10),
+                LocalDate.of(2027, 1, 10));
 
         mockMvc.perform(get("/admin/residents/{id}/edit", member.getId())
                         .with(authenticatedAs(admin)))
@@ -337,9 +337,16 @@ class ResidentWebTest extends BaseTest {
 
         Resident updated = residentRepository.findByIdWithDetails(member.getId()).orElseThrow();
         assertEquals("Lê Thành Viên Đã Sửa", updated.getPerson().getFullName());
+        assertEquals(ResidenceStatus.THUONG_TRU, updated.getResidenceStatus());
+        assertNull(updated.getStartDate());
+        assertNull(updated.getEndDate());
         List<AuditLog> audits = auditLogRepository
                 .findAllByEntityNameAndEntityIdOrderByCreatedAtDescIdDesc("Resident", member.getId());
         assertTrue(audits.stream().anyMatch(log -> "UPDATE_RESIDENT".equals(log.getAction())));
+        List<AuditLog> statusChanges = audits.stream()
+                .filter(log -> "CHANGE_RESIDENCE_STATUS".equals(log.getAction())).toList();
+        assertEquals(1, statusChanges.size());
+        assertTrue(statusChanges.getFirst().getDetails().contains("TAM_VANG -> THUONG_TRU"));
 
         mockMvc.perform(post("/admin/residents/{id}", member.getId())
                         .with(authenticatedAs(admin))

@@ -7,6 +7,7 @@ import com.bluemoon.bfms.model.Gender;
 import com.bluemoon.bfms.model.RelationshipWithHead;
 import com.bluemoon.bfms.model.ResidenceStatus;
 import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,6 +72,7 @@ class ResidentReportServiceTest {
 
     @Test
     void exportsReadablePdfWithEmbeddedReportContent() throws Exception {
+        filter.setKeyword("  Đạt  ");
         when(residentService.getResidents(filter)).thenReturn(List.of(sampleResident()));
 
         byte[] content = reportService.exportPdf(filter);
@@ -83,6 +85,7 @@ class ResidentReportServiceTest {
             assertEquals(1, reader.getNumberOfPages());
             assertTrue(reader.getPageSizeWithRotation(1).getWidth()
                     > reader.getPageSizeWithRotation(1).getHeight());
+            assertTrue(new PdfTextExtractor(reader).getTextFromPage(1).contains("Từ khóa: Đạt"));
         } finally {
             reader.close();
         }

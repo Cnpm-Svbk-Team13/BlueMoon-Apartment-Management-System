@@ -296,6 +296,7 @@ public class ResidentService {
                 issuePlace);
 
         resident.changeRelationship(form.getRelationshipWithHead());
+        ResidenceStatus previousStatus = resident.getResidenceStatus();
         resident.changeResidence(form.getResidenceStatus(), dates.startDate(), dates.endDate());
         resident.updateNotes(notes);
 
@@ -303,6 +304,9 @@ public class ResidentService {
                 "Cập nhật nhân khẩu " + person.getFullName() + " tại căn hộ "
                         + household.getApartment().getRoomNumber(),
                 ipAddress);
+        if (previousStatus != resident.getResidenceStatus()) {
+            recordResidenceStatusChange(resident, previousStatus, dates, actorId, ipAddress);
+        }
         long docCount = documents.countByResidentId(resident.getId());
         return toSummaryView(resident, docCount);
     }
@@ -345,13 +349,7 @@ public class ResidentService {
             resident.updateNotes(notes);
         }
 
-        String details = String.format(
-                "Đổi trạng thái cư trú %s -> %s (%s) tại căn hộ %s",
-                previousStatus,
-                form.getResidenceStatus(),
-                formatDateWindow(dates),
-                resident.getHousehold().getApartment().getRoomNumber());
-        recordAudit(actorId, "CHANGE_RESIDENCE_STATUS", resident.getId(), details, ipAddress);
+        recordResidenceStatusChange(resident, previousStatus, dates, actorId, ipAddress);
 
         long docCount = documents.countByResidentId(resident.getId());
         return toSummaryView(resident, docCount);
@@ -530,6 +528,17 @@ public class ResidentService {
                 resident.getEndDate(),
                 resident.getNotes(),
                 documentCount);
+    }
+
+    private void recordResidenceStatusChange(
+            Resident resident, ResidenceStatus previousStatus, ResidenceDates dates, Long actorId, String ipAddress) {
+        String details = String.format(
+                "Đổi trạng thái cư trú %s -> %s (%s) tại căn hộ %s",
+                previousStatus,
+                resident.getResidenceStatus(),
+                formatDateWindow(dates),
+                resident.getHousehold().getApartment().getRoomNumber());
+        recordAudit(actorId, "CHANGE_RESIDENCE_STATUS", resident.getId(), details, ipAddress);
     }
 
     private void recordAudit(Long actorId, String action, Long entityId, String details, String ipAddress) {

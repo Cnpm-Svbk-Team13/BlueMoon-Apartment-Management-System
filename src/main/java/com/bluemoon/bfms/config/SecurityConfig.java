@@ -2,6 +2,7 @@ package com.bluemoon.bfms.config;
 
 import com.bluemoon.bfms.service.AuthService;
 import com.bluemoon.bfms.security.AuthenticatedPrincipal;
+import com.bluemoon.bfms.security.ResidentUploadLimitFilter;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,6 +19,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.web.multipart.MultipartResolver;
+import org.springframework.web.servlet.DispatcherServlet;
+import org.springframework.web.servlet.FlashMapManager;
+import org.springframework.web.servlet.support.SessionFlashMapManager;
 
 import java.io.IOException;
 import java.util.List;
@@ -102,12 +108,20 @@ public class SecurityConfig {
         };
     }
 
+    @Bean(DispatcherServlet.FLASH_MAP_MANAGER_BEAN_NAME)
+    public FlashMapManager flashMapManager() {
+        return new SessionFlashMapManager();
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             AuthenticationProvider authenticationProvider,
-            AuthenticationSuccessHandler authenticationSuccessHandler) throws Exception {
+            AuthenticationSuccessHandler authenticationSuccessHandler,
+            MultipartResolver multipartResolver,
+            FlashMapManager flashMapManager) throws Exception {
         http.authenticationProvider(authenticationProvider);
+        http.addFilterBefore(new ResidentUploadLimitFilter(multipartResolver, flashMapManager), CsrfFilter.class);
 
         http.authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/login", "/css/**", "/js/**", "/images/**").permitAll()
