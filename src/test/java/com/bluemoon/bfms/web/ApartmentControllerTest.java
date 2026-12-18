@@ -78,7 +78,7 @@ class ApartmentControllerTest {
                         .param("currentUserId", "999"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/apartments"))
-                .andExpect(flash().attributeExists("successMessage"));
+                .andExpect(flash().attribute("successMessage", "Tạo căn hộ thành công."));
         var apartment = apartments.findByRoomNumber("WEB0601").orElseThrow();
         var audit = audits.findAll().stream()
                 .filter(record -> apartment.getId().equals(record.getEntityId())).findFirst().orElseThrow();
@@ -99,7 +99,7 @@ class ApartmentControllerTest {
         mvc.perform(creation("web0602", "80.50", "COMMERCIAL"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrors("apartmentForm", "roomNumber"))
-                .andExpect(content().string(containsString("Room number already exists.")))
+                .andExpect(content().string(containsString("Mã căn hộ đã tồn tại.")))
                 .andExpect(content().string(containsString("80.50")));
         assertEquals(auditCount, audits.count());
     }
@@ -172,7 +172,8 @@ class ApartmentControllerTest {
                         .param("roomNumber", "EDIT-SIX").param("floorNumber", "6")
                         .param("areaSqm", "80.00").param("apartmentType", "KIOT")
                         .param("status", "OCCUPIED").param("description", "Updated details"))
-                .andExpect(redirectedUrl("/admin/apartments"));
+                .andExpect(redirectedUrl("/admin/apartments"))
+                .andExpect(flash().attribute("successMessage", "Cập nhật căn hộ thành công."));
         assertEquals("OCCUPIED", apartments.findById(id).orElseThrow().getStatus().name());
         assertTrue(audits.findAll().stream().anyMatch(log ->
                 id.equals(log.getEntityId()) && "UPDATE".equals(log.getAction())));

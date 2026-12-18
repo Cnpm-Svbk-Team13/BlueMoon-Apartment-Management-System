@@ -73,18 +73,18 @@ public class HouseholdHeadService {
         // So sánh ID từ form với dữ liệu vừa đọc để từ chối yêu cầu gửi từ trang đã lỗi thời.
         checkExpectedHead(form, previous);
         if (household == null && form.getMovedInDate() == null) {
-            throw new IllegalArgumentException("Please enter the move-in date.");
+            throw new IllegalArgumentException("Vui lòng nhập ngày chuyển vào.");
         }
 
         Person next = resolveHead(form);
         if (previous != null && Objects.equals(previous.getId(), next.getId())) {
-            throw new IllegalArgumentException("This person is already the household head.");
+            throw new IllegalArgumentException("Người này hiện đã là chủ hộ của căn hộ.");
         }
         Resident nextResidence = residents.findByPersonId(next.getId()).orElse(null);
         // Một người không thể đồng thời là cư dân hiện tại của hai hộ khác nhau.
         if (nextResidence != null && (household == null
                 || !Objects.equals(nextResidence.getHousehold().getId(), household.getId()))) {
-            throw new IllegalArgumentException("The selected person resides in another household.");
+            throw new IllegalArgumentException("Người được chọn đang cư trú tại một hộ gia đình khác.");
         }
 
         if (household == null) {
@@ -115,14 +115,14 @@ public class HouseholdHeadService {
         validate(form, actorId, ipAddress);
         writeLock.acquire();
         Household household = households.findByApartmentIdAndStatus(apartmentId, HouseholdStatus.ACTIVE)
-                .orElseThrow(() -> new IllegalArgumentException("No active household exists."));
+                .orElseThrow(() -> new IllegalArgumentException("Căn hộ chưa có hộ gia đình đang hoạt động."));
         Person person = household.getHeadPerson();
         checkExpectedHead(form, person);
         HeadProfileForm profile = form.getHeadPerson();
         // CCCD là khóa định danh duy nhất; chỉ cho phép giữ CCCD của chính người đang sửa.
         persons.findByNationalId(profile.getNationalId()).ifPresent(existing -> {
             if (!Objects.equals(existing.getId(), person.getId())) {
-                throw new IllegalArgumentException("National ID already belongs to another person.");
+                throw new IllegalArgumentException("Số CCCD đã thuộc về một hồ sơ khác.");
             }
         });
         JsonNode before = snapshot(person);
@@ -140,10 +140,10 @@ public class HouseholdHeadService {
     private void validate(HouseholdHeadForm form, Long actorId, String ipAddress) {
         // Service tự xác minh DTO để các lời gọi không qua Controller cũng không bỏ qua ràng buộc.
         if (form == null || !validator.validate(form).isEmpty()) {
-            throw new IllegalArgumentException("Please provide valid head profile details.");
+            throw new IllegalArgumentException("Thông tin hồ sơ chủ hộ chưa hợp lệ. Vui lòng kiểm tra lại.");
         }
         if (actorId == null || actorId <= 0 || (ipAddress != null && ipAddress.length() > 50)) {
-            throw new IllegalArgumentException("Invalid audit actor or client IP address.");
+            throw new IllegalArgumentException("Thông tin người thao tác hoặc địa chỉ IP không hợp lệ.");
         }
     }
 
@@ -151,7 +151,7 @@ public class HouseholdHeadService {
         Long currentId = currentHead == null ? null : currentHead.getId();
         // ID null biểu thị trạng thái chưa có chủ hộ; mọi khác biệt đều cần người dùng tải lại trang.
         if (!Objects.equals(form.getExpectedHeadPersonId(), currentId)) {
-            throw new IllegalArgumentException("The household head has changed. Reload the page and try again.");
+            throw new IllegalArgumentException("Thông tin chủ hộ đã thay đổi. Vui lòng tải lại trang và thử lại.");
         }
     }
 
@@ -161,16 +161,16 @@ public class HouseholdHeadService {
         if (existing != null) {
             // Bắt buộc xác nhận hồ sơ đã tra cứu để tránh vô tình gắn nhầm người chỉ bằng CCCD.
             if (!Objects.equals(existing.getId(), form.getConfirmedPersonId())) {
-                throw new IllegalArgumentException("Look up and confirm the existing person before saving.");
+                throw new IllegalArgumentException("Vui lòng tra cứu và xác nhận hồ sơ đã tồn tại trước khi lưu.");
             }
             if (existing.getPhone() == null) {
-                throw new IllegalArgumentException("The existing person needs a valid phone number.");
+                throw new IllegalArgumentException("Hồ sơ đã tồn tại cần có số điện thoại hợp lệ.");
             }
             return existing;
         }
         if (form.getConfirmedPersonId() != null) {
             // Hồ sơ được xác nhận có thể đã đổi/mất trong lúc người dùng mở form; không tự tạo bản ghi thay thế.
-            throw new IllegalArgumentException("The selected person no longer matches the national ID.");
+            throw new IllegalArgumentException("Hồ sơ đã xác nhận không còn khớp với số CCCD.");
         }
         return persons.save(new Person(profile.getFullName().strip(), profile.getNationalId(),
                 profile.getPhone(), normalizedEmail(profile.getEmail())));
@@ -183,7 +183,7 @@ public class HouseholdHeadService {
                 .filter(old -> Objects.equals(old.getHousehold().getId(), household.getId()))
                 .ifPresent(old -> {
                     if (replacement == null || replacement == RelationshipWithHead.HEAD) {
-                        throw new IllegalArgumentException("Select a new relationship for the previous head.");
+                        throw new IllegalArgumentException("Vui lòng chọn mối quan hệ mới cho chủ hộ cũ.");
                     }
                     old.changeRelationship(replacement);
                 });

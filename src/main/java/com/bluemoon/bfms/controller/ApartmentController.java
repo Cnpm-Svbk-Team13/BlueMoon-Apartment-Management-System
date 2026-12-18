@@ -86,7 +86,7 @@ public class ApartmentController {
             HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         Long actorId = accessService.requireEditorId(principal == null ? null : principal.userId());
-        return save(errors, redirectAttributes, "Apartment created successfully.",
+        return save(errors, redirectAttributes, "Tạo căn hộ thành công.",
                 () -> apartmentService.createApartment(form, actorId, request.getRemoteAddr()));
     }
 
@@ -99,7 +99,7 @@ public class ApartmentController {
         Long actorId = accessService.requireEditorId(principal == null ? null : principal.userId());
         model.addAttribute("apartmentId", id);
         model.addAttribute("apartmentStatuses", ApartmentStatus.values());
-        return save(errors, redirectAttributes, "Apartment updated successfully.",
+        return save(errors, redirectAttributes, "Cập nhật căn hộ thành công.",
                 () -> apartmentService.updateApartment(id, form, actorId, request.getRemoteAddr()));
     }
 
@@ -115,7 +115,7 @@ public class ApartmentController {
         } catch (IllegalArgumentException exception) {
             errors.reject("invalid", exception.getMessage());
         } catch (DataAccessException exception) {
-            errors.reject("storage", "The apartment could not be saved. Please try again.");
+            errors.reject("storage", "Không thể lưu thông tin căn hộ. Vui lòng thử lại.");
         }
         if (errors.hasErrors()) {
             return "admin/apartment-form";

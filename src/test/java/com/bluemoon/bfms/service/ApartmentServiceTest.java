@@ -224,7 +224,7 @@ class ApartmentServiceTest {
                                                 DuplicateRoomNumberException.class,
                                                 () -> service.createApartment(decisionForm, 7L, null),
                                                 caseId + " " + rule + " " + dataSummary);
-                                assertEquals("Room number already exists.", duplicate.getMessage());
+                                assertEquals("Mã căn hộ đã tồn tại.", duplicate.getMessage());
                                 verify(apartmentRepository).existsByRoomNumber(roomNumber);
                                 verify(apartmentRepository, never()).saveAndFlush(any());
                                 verifyNoInteractions(auditLogRepository);
@@ -326,9 +326,9 @@ class ApartmentServiceTest {
         /** Hành động duy nhất của một cột trên bảng quyết định. */
         private enum DecisionOutcome {
                 DUPLICATE(null),
-                FLOOR("Floor Number must be between 1 and 30."),
-                AREA("Area Sqm must be larger than 0."),
-                TYPE("Please select apartment type!"),
+                FLOOR("Số tầng phải từ 1 đến 30."),
+                AREA("Diện tích sử dụng phải lớn hơn 0."),
+                TYPE("Vui lòng chọn loại căn hộ."),
                 SAVE(null);
 
                 private final String message;

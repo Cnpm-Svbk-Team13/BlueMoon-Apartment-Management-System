@@ -22,14 +22,14 @@ import java.math.BigDecimal;
 public class ApartmentForm {
 
     /** Mã định danh căn, bắt buộc và tối đa 20 ký tự. */
-    @NotBlank(message = "Please enter the room number.")
-    @Size(max = 20, message = "Room number must contain at most 20 characters.")
+    @NotBlank(message = "Vui lòng nhập mã căn hộ.")
+    @Size(max = 20, message = "Mã căn hộ tối đa 20 ký tự.")
     private String roomNumber;
 
     /** Tầng của căn; giới hạn theo tòa nhà từ tầng 1 đến tầng 30. */
-    @NotNull(message = "Please enter floor number.")
-    @Min(value = 1, message = "Floor number must be between 1 and 30!")
-    @Max(value = 30, message = "Floor number must be between 1 and 30!")
+    @NotNull(message = "Vui lòng nhập số tầng.")
+    @Min(value = 1, message = "Số tầng phải từ 1 đến 30.")
+    @Max(value = 30, message = "Số tầng phải từ 1 đến 30.")
     private Integer floorNumber;
 
     /**
@@ -38,17 +38,17 @@ public class ApartmentForm {
      * <p>Giá trị phải lớn hơn 0 và có tối đa 10 chữ số phần nguyên,
      * 2 chữ số thập phân, tương ứng kiểu dữ liệu tiền/diện tích trong schema.</p>
      */
-    @NotNull(message = "Please enter the usable area.")
-    @DecimalMin(value = "0.01", message = "Usable area must be greater than zero.")
+    @NotNull(message = "Vui lòng nhập diện tích sử dụng.")
+    @DecimalMin(value = "0.01", message = "Diện tích sử dụng phải lớn hơn 0.")
     @Digits(
             integer = 10,
             fraction = 2,
-            message = "Maximum capacity of 10 digits for the integer part and 2 decimal places."
+            message = "Diện tích tối đa 10 chữ số phần nguyên và 2 chữ số thập phân."
     )
     private BigDecimal areaSqm;
 
     /** Loại hình mặt bằng lấy từ danh mục ApartmentType, không nhận chuỗi tự do. */
-    @NotNull(message = "Please select apartment type!")
+    @NotNull(message = "Vui lòng chọn loại căn hộ.")
     private ApartmentType apartmentType;
 
     /** Trạng thái khai thác; mặc định là căn đang trống khi tạo mới. */
