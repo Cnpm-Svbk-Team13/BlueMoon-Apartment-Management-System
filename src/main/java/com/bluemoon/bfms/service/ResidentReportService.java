@@ -198,6 +198,10 @@ public class ResidentReportService {
                 + "    |    Mã căn: " + valueOrAll(criteria.getRoomNumber())
                 + "    |    Trạng thái: " + (criteria.getResidenceStatus() == null
                         ? "Tất cả" : residenceStatusLabel(criteria.getResidenceStatus()));
+        String keyword = criteria.getKeyword();
+        if (keyword != null && !keyword.isBlank()) {
+            summary += "    |    Từ khóa: " + keyword.strip();
+        }
         Paragraph paragraph = new Paragraph(summary, font);
         paragraph.setSpacingAfter(8);
         document.add(paragraph);
