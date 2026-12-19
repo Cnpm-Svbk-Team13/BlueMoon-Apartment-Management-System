@@ -1020,6 +1020,19 @@ a {
     padding: 0 22px 18px;
 }
 
+.billing-period-form .billing-period-field {
+    flex: 1 1 145px;
+}
+
+.billing-period-form .billing-form-errors {
+    flex-basis: 100%;
+    margin-bottom: 0;
+}
+
+.billing-period-form .billing-submit {
+    align-self: flex-end;
+}
+
 .filter-input-wrap {
     min-width: 220px;
     max-width: 350px;
