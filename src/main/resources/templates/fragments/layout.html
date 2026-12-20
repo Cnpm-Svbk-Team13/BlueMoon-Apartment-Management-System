@@ -70,11 +70,10 @@
 
     <div class="topbar-right">
         <div class="user-info">
-            <span class="user-avatar">BM</span>
+            <span class="user-avatar" th:text="${currentUserInitials ?: 'BM'}" aria-hidden="true">BM</span>
             <span class="user-copy">
-                <!-- <strong th:text="${#request.remoteUser != null ? #request.remoteUser : 'Tài khoản'}">Tài khoản</strong> -->
-                <strong>Tài khoản</strong>
-                <small>Người dùng hệ thống</small>
+                <strong th:text="${currentUserDisplayName ?: 'Tài khoản'}">Tài khoản</strong>
+                <small th:text="${currentUserRoleLabel ?: 'Người dùng hệ thống'}">Người dùng hệ thống</small>
             </span>
         </div>
 

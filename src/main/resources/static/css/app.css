@@ -550,7 +550,21 @@ a {
 }
 
 .user-info {
+    min-width: 0;
     gap: 10px;
+}
+
+.user-copy {
+    min-width: 0;
+    max-width: 150px;
+}
+
+.user-copy strong,
+.user-copy small {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .user-avatar {
@@ -566,10 +580,7 @@ a {
 }
 
 .user-copy strong {
-    max-width: 150px;
-    overflow: hidden;
     font-size: 13px;
-    text-overflow: ellipsis;
 }
 
 .user-copy small {
@@ -1855,7 +1866,8 @@ a {
     }
 
     .user-copy {
-        display: none;
+        display: block;
+        max-width: 110px;
     }
 
     .logout-button {
