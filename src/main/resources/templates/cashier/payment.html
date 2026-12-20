@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quầy thu tiền | BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="main-panel">
+        <header th:replace="~{fragments/layout :: header}"></header>
+
+        <main class="content">
+            <div th:replace="~{fragments/flash-messages :: messages}"></div>
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">THU PHÍ · US-007</p>
+                    <h2>Quầy thu tiền</h2>
+                    <p class="muted">Tra cứu hóa đơn theo mã căn, ghi nhận thanh toán và tải phiếu thu.</p>
+                </div>
+            </div>
+
+            <section class="panel cashier-search-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Tra cứu theo căn hộ</h3>
+                        <p class="muted">Nhập toàn bộ hoặc một phần mã căn để xem các hóa đơn cần thu và đã thu.</p>
+                    </div>
+                </div>
+                <form class="filter-form cashier-search-form" method="get" th:action="@{/cashier/payments}">
+                    <label class="sr-only" for="roomSearch">Mã căn hộ</label>
+                    <input id="roomSearch" class="cashier-search-input" type="search" name="q"
+                           th:value="${q}" placeholder="Ví dụ: P.601" autocomplete="off">
+                    <button class="button button-primary" type="submit">Tìm hóa đơn</button>
+                    <a class="button button-quiet" th:href="@{/cashier/payments}">Xóa tìm kiếm</a>
+                </form>
+            </section>
+
+            <section class="cashier-section" th:if="${q != null and !#strings.isEmpty(q.strip())}">
+                <div class="cashier-section-heading">
+                    <div>
+                        <h3>Hóa đơn chưa thanh toán</h3>
+                        <p class="muted">Xác nhận thông tin người nộp và hình thức thanh toán để gạch nợ.</p>
+                    </div>
+                    <span class="cashier-count" th:text="${#lists.size(invoices)} + ' hóa đơn'">0 hóa đơn</span>
+                </div>
+
+                <div class="empty-state cashier-empty-state" th:if="${#lists.isEmpty(invoices)}">
+                    <span class="empty-icon">✓</span>
+                    <h3>Không có hóa đơn chưa nộp</h3>
+                    <p>Không tìm thấy khoản cần thu cho mã căn này.</p>
+                </div>
+
+                <article class="panel cashier-invoice-card" th:each="invoice : ${invoices}">
+                    <div class="cashier-invoice-heading">
+                        <div>
+                            <span class="eyebrow">HÓA ĐƠN · CHƯA NỘP</span>
+                            <h4 th:text="|${invoice.roomNumber} · ${invoice.invoiceCode}|">P.601 · BILL-202612-1</h4>
+                            <p class="muted"
+                               th:text="|Kỳ ${invoice.periodMonth}/${invoice.periodYear} · Diện tích ${#numbers.formatDecimal(invoice.areaSqmSnapshot, 1, 'COMMA', 2, 'POINT')} m² · Hạn nộp ${#temporals.format(invoice.dueDate, 'dd/MM/yyyy')}|">
+                                Kỳ 12/2026 · Diện tích 80.00 m² · Hạn nộp 31/12/2026
+                            </p>
+                        </div>
+                        <span class="account-status account-inactive">Chưa nộp</span>
+                    </div>
+
+                    <div class="table-wrap cashier-items-wrap">
+                        <table class="data-table cashier-items-table">
+                            <thead>
+                            <tr>
+                                <th>Khoản thu</th>
+                                <th>Diện tích (m²)</th>
+                                <th>Đơn giá (VNĐ/m²)</th>
+                                <th>Thành tiền (VNĐ)</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${invoice.items}">
+                                <td>
+                                    <strong th:text="${item.itemName}">Phí dịch vụ</strong>
+                                    <small class="cashier-fee-code" th:text="${item.feeCode}">SERVICE_FEE</small>
+                                </td>
+                                <td th:text="${#numbers.formatDecimal(item.quantity, 1, 'COMMA', 2, 'POINT')}">
+                                    80.00
+                                </td>
+                                <td th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 0, 'POINT')}">
+                                    5,000
+                                </td>
+                                <td th:text="|${#numbers.formatDecimal(item.amount, 1, 'COMMA', 0, 'POINT')} đ|">
+                                    400,000 đ
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="cashier-invoice-footer">
+                        <div class="cashier-total">
+                            <span>Tổng cần thu</span>
+                            <strong th:text="|${#numbers.formatDecimal(invoice.totalAmount, 1, 'COMMA', 0, 'POINT')} đ|">
+                                400,000 đ
+                            </strong>
+                            <small th:if="${totalsByApartment[invoice.apartmentId] != null}"
+                                   th:text="|Tổng nợ căn hộ: ${#numbers.formatDecimal(totalsByApartment[invoice.apartmentId], 1, 'COMMA', 0, 'POINT')} đ|">
+                                Tổng nợ căn hộ: 400,000 đ
+                            </small>
+                        </div>
+
+                        <form class="cashier-payment-form" method="post"
+                              th:action="@{/cashier/payments/{id}/pay(id=${invoice.invoiceId})}"
+                              th:object="${paymentForm}">
+                            <input type="hidden" name="expectedVersion" th:value="${invoice.version}">
+                            <input type="hidden" name="q" th:value="${q}">
+                            <label class="cashier-form-field">
+                                <span>Người nộp tiền</span>
+                                <input type="text" name="payerName" maxlength="100" required
+                                       placeholder="Nhập họ tên người nộp">
+                            </label>
+                            <label class="cashier-form-field">
+                                <span>Hình thức thanh toán</span>
+                                <select name="paymentMethod" required>
+                                    <option th:each="method : ${paymentMethods}"
+                                            th:value="${method}"
+                                            th:text="${method.name() == 'CASH'} ? 'Tiền mặt' : 'Chuyển khoản'">
+                                        Tiền mặt
+                                    </option>
+                                </select>
+                            </label>
+                            <button class="button button-primary cashier-pay-button" type="submit">
+                                Xác nhận gạch nợ
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            </section>
+
+            <section class="cashier-section" th:if="${q != null and !#strings.isEmpty(q.strip())}">
+                <div class="cashier-section-heading">
+                    <div>
+                        <h3>Hóa đơn đã thanh toán</h3>
+                        <p class="muted">Tải lại phiếu thu PDF của các hóa đơn đã ghi nhận thanh toán.</p>
+                    </div>
+                    <span class="cashier-count" th:text="${#lists.size(paidInvoices)} + ' hóa đơn'">0 hóa đơn</span>
+                </div>
+
+                <div class="empty-state cashier-empty-state" th:if="${#lists.isEmpty(paidInvoices)}">
+                    <span class="empty-icon">▤</span>
+                    <h3>Chưa có phiếu thu</h3>
+                    <p>Hóa đơn đã thanh toán của căn hộ sẽ hiển thị tại đây.</p>
+                </div>
+
+                <div class="panel" th:if="${!#lists.isEmpty(paidInvoices)}">
+                    <div class="table-wrap">
+                        <table class="data-table cashier-paid-table">
+                            <thead>
+                            <tr>
+                                <th>Mã hóa đơn</th>
+                                <th>Mã căn</th>
+                                <th>Kỳ thu</th>
+                                <th>Tổng tiền (VNĐ)</th>
+                                <th>Ngày thanh toán</th>
+                                <th>Trạng thái</th>
+                                <th>Phiếu thu</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="invoice : ${paidInvoices}">
+                                <td><strong th:text="${invoice.invoiceCode}">BILL-202612-1</strong></td>
+                                <td th:text="${invoice.roomNumber}">P.601</td>
+                                <td th:text="|${invoice.periodMonth}/${invoice.periodYear}|">12/2026</td>
+                                <td th:text="|${#numbers.formatDecimal(invoice.totalAmount, 1, 'COMMA', 0, 'POINT')} đ|">
+                                    400,000 đ
+                                </td>
+                                <td th:text="${invoice.paidAt != null ? #temporals.format(invoice.paidAt, 'dd/MM/yyyy HH:mm') : '—'}">
+                                    31/12/2026 10:30
+                                </td>
+                                <td><span class="account-status account-active">Đã nộp</span></td>
+                                <td>
+                                    <a class="button button-small button-quiet"
+                                       th:if="${invoice.receiptCode != null}"
+                                       th:href="@{/cashier/payments/receipts/{code}/pdf(code=${invoice.receiptCode})}"
+                                       th:attr="download=${invoice.receiptCode + '.pdf'}">
+                                        In/Tải Phiếu thu PDF
+                                    </a>
+                                    <span class="muted" th:if="${invoice.receiptCode == null}">Chưa có phiếu thu</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel cashier-search-prompt" th:if="${q == null or #strings.isEmpty(q.strip())}">
+                <div class="empty-state">
+                    <span class="empty-icon">⌕</span>
+                    <h3>Tra cứu căn hộ để bắt đầu</h3>
+                    <p>Nhập mã căn ở trên để xem hóa đơn cần thu và phiếu thu đã phát hành.</p>
+                </div>
+            </section>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

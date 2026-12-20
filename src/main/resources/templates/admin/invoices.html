@@ -25,6 +25,47 @@
                 </div>
             </div>
 
+            <section class="panel billing-filter-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Tra cứu bảng kê</h3>
+                        <p class="muted">Chọn tháng và năm để xem lại bảng kê đã lập.</p>
+                    </div>
+                </div>
+
+                <form class="filter-form billing-period-form"
+                    method="get"
+                    th:action="@{/admin/invoices}">
+
+                    <div class="form-field billing-period-field">
+                        <label for="filterMonth">Tháng</label>
+                        <select id="filterMonth" name="periodMonth" required>
+                            <option th:each="month : ${#numbers.sequence(1, 12)}"
+                                    th:value="${month}"
+                                    th:text="${month}"
+                                    th:selected="${month == periodMonth}">
+                                1
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-field billing-period-field">
+                        <label for="filterYear">Năm</label>
+                        <input id="filterYear"
+                            type="number"
+                            name="periodYear"
+                            min="2020"
+                            max="2100"
+                            th:value="${periodYear}"
+                            required>
+                    </div>
+
+                    <button class="button button-primary" type="submit">
+                        Tra cứu
+                    </button>
+                </form>
+            </section>
+
             <section class="panel billing-generation-panel">
                 <div class="panel-heading">
                     <div>
