@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý quỹ tự nguyện | BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="main-panel">
+        <header th:replace="~{fragments/layout :: header}"></header>
+
+        <main class="content">
+            <div th:replace="~{fragments/flash-messages :: messages}"></div>
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">QUỸ TỰ NGUYỆN · ĐỢT VẬN ĐỘNG</p>
+                    <h2>Quản lý đợt vận động</h2>
+                    <p class="muted">Tạo, cập nhật và điều chỉnh trạng thái các đợt thu quỹ tự nguyện.</p>
+                </div>
+                <a class="button button-primary" th:href="@{/admin/funds/new}">
+                    <span aria-hidden="true">＋</span> Thêm đợt vận động
+                </a>
+            </div>
+
+            <section class="summary-row fund-summary-row" aria-label="Tổng quan đợt vận động">
+                <div class="summary-card">
+                    <span class="summary-icon icon-blue">♥</span>
+                    <div>
+                        <span class="summary-label">Tổng đợt vận động</span>
+                        <strong th:text="${#lists.size(campaigns)}">0</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon icon-green">✓</span>
+                    <div>
+                        <span class="summary-label">Đang mở</span>
+                        <strong th:text="${#lists.size(campaigns.?[fund.status.name() == 'ACTIVE'])}">0</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon icon-orange">!</span>
+                    <div>
+                        <span class="summary-label">Quá hạn chưa đóng</span>
+                        <strong th:text="${#lists.size(campaigns.?[overdue])}">0</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Danh sách đợt vận động</h3>
+                        <p class="muted">Quỹ hết hạn nhưng chưa đóng vẫn hiển thị nhắc nhở để Ban quản trị xử lý.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap" th:if="${!#lists.isEmpty(campaigns)}">
+                    <table class="data-table fund-table">
+                        <thead>
+                        <tr>
+                            <th>Mã đợt</th>
+                            <th>Tên đợt vận động</th>
+                            <th>Thời gian</th>
+                            <th>Mục tiêu (VNĐ)</th>
+                            <th>Trạng thái</th>
+                            <th class="actions-heading">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${campaigns}">
+                            <td><strong th:text="${row.fund.fundCode}">FUND-001</strong></td>
+                            <td>
+                                <strong th:text="${row.fund.fundName}">Ủng hộ cư dân</strong>
+                                <small class="fund-description"
+                                       th:text="${row.fund.recipientOrganization != null ? row.fund.recipientOrganization : 'Đơn vị tiếp nhận chưa cập nhật'}">
+                                    Đơn vị tiếp nhận
+                                </small>
+                            </td>
+                            <td th:text="${#temporals.format(row.fund.startDate, 'dd/MM/yyyy') + ' – ' + #temporals.format(row.fund.endDate, 'dd/MM/yyyy')}">
+                                01/12/2026 – 31/12/2026
+                            </td>
+                            <td th:text="${row.fund.targetAmount != null ? #numbers.formatDecimal(row.fund.targetAmount, 1, 'COMMA', 0, 'POINT') + ' đ' : 'Không đặt mục tiêu'}">
+                                50,000,000 đ
+                            </td>
+                            <td>
+                                <span class="account-status"
+                                      th:classappend="${row.fund.status.name() == 'ACTIVE'} ? ' account-active' : ' account-inactive'"
+                                      th:text="${row.fund.status.name() == 'ACTIVE'} ? 'Đang mở' : 'Đã đóng'">
+                                    Đang mở
+                                </span>
+                                <small class="fund-overdue" th:if="${row.overdue}">
+                                    Đã quá hạn · cần đóng quỹ
+                                </small>
+                            </td>
+                            <td>
+                                <a class="text-link"
+                                   th:href="@{/admin/funds/{id}/edit(id=${row.fund.id})}">Sửa</a>
+                                <form class="inline-form" method="post"
+                                      th:action="@{/admin/funds/{id}/status(id=${row.fund.id})}"
+                                      data-confirm="Xác nhận thay đổi trạng thái quỹ?">
+                                    <input type="hidden" name="status"
+                                           th:value="${row.fund.status.name() == 'ACTIVE'} ? 'CLOSED' : 'ACTIVE'">
+                                    <button class="button button-small" type="submit"
+                                            th:classappend="${row.fund.status.name() == 'ACTIVE'} ? ' button-danger' : ' button-success'"
+                                            th:text="${row.fund.status.name() == 'ACTIVE'} ? 'Đóng quỹ' : 'Mở quỹ'">
+                                        Đóng quỹ
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(campaigns)}">
+                    <span class="empty-icon">♥</span>
+                    <h3>Chưa có đợt vận động</h3>
+                    <p>Tạo đợt vận động đầu tiên để bắt đầu thu quỹ tự nguyện.</p>
+                    <a class="button button-primary" th:href="@{/admin/funds/new}">Thêm đợt vận động</a>
+                </div>
+            </section>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>
