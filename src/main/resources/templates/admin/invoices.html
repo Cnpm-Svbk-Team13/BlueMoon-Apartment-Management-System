@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lập bảng kê tháng | BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="main-panel">
+        <header th:replace="~{fragments/layout :: header}"></header>
+
+        <main class="content">
+            <div th:replace="~{fragments/flash-messages :: messages}"></div>
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">THU PHÍ · US-006</p>
+                    <h2>Tính phí tự động hàng tháng</h2>
+                    <p class="muted">Lập và tra cứu bảng kê các khoản phí bắt buộc theo kỳ thu.</p>
+                </div>
+            </div>
+
+            <section class="panel billing-filter-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Tra cứu bảng kê</h3>
+                        <p class="muted">Chọn tháng và năm để xem lại bảng kê đã lập.</p>
+                    </div>
+                </div>
+
+                <form class="filter-form billing-period-form"
+                    method="get"
+                    th:action="@{/admin/invoices}">
+
+                    <div class="form-field billing-period-field">
+                        <label for="filterMonth">Tháng</label>
+                        <select id="filterMonth" name="periodMonth" required>
+                            <option th:each="month : ${#numbers.sequence(1, 12)}"
+                                    th:value="${month}"
+                                    th:text="${month}"
+                                    th:selected="${month == periodMonth}">
+                                1
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-field billing-period-field">
+                        <label for="filterYear">Năm</label>
+                        <input id="filterYear"
+                            type="number"
+                            name="periodYear"
+                            min="2020"
+                            max="2100"
+                            th:value="${periodYear}"
+                            required>
+                    </div>
+
+                    <button class="button button-primary" type="submit">
+                        Tra cứu
+                    </button>
+                </form>
+            </section>
+
+            <section class="panel billing-generation-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Lập bảng kê thu phí</h3>
+                        <p class="muted">Chọn kỳ thu và hạn nộp. Hóa đơn đã tồn tại sẽ được giữ nguyên.</p>
+                    </div>
+                </div>
+
+                <form class="filter-form billing-period-form" method="post"
+                      th:action="@{/admin/invoices/generate}" th:object="${billingRunForm}">
+                    <div class="alert alert-error billing-form-errors" role="alert"
+                         th:if="${#fields.hasErrors('*')}">
+                        <p th:each="error : ${#fields.errors('*')}" th:text="${error}">Kiểm tra lại thông tin.</p>
+                    </div>
+
+                    <div class="form-field billing-period-field">
+                        <label for="periodMonth">Tháng</label>
+                        <select id="periodMonth" th:field="*{periodMonth}" required>
+                            <option th:each="month : ${#numbers.sequence(1, 12)}"
+                                    th:value="${month}" th:text="${month}">1</option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('periodMonth')}"
+                               th:errors="*{periodMonth}">Tháng không hợp lệ.</small>
+                    </div>
+
+                    <div class="form-field billing-period-field">
+                        <label for="periodYear">Năm</label>
+                        <input id="periodYear" type="number" min="2020" max="2100"
+                               th:field="*{periodYear}" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('periodYear')}"
+                               th:errors="*{periodYear}">Năm không hợp lệ.</small>
+                    </div>
+
+                    <div class="form-field billing-period-field">
+                        <label for="dueDate">Hạn nộp</label>
+                        <input id="dueDate" type="date" th:field="*{dueDate}" required>
+                        <small class="field-error" th:if="${#fields.hasErrors('dueDate')}"
+                               th:errors="*{dueDate}">Hạn nộp không hợp lệ.</small>
+                    </div>
+
+                    <button class="button button-primary billing-submit" type="submit">
+                        Lập bảng kê tháng
+                    </button>
+                </form>
+            </section>
+
+            <section class="alert alert-error" role="alert"
+                     th:if="${billingResult != null and !#lists.isEmpty(billingResult.warnings)}">
+                <strong>Cảnh báo khi lập bảng kê</strong>
+                <ul>
+                    <li th:each="warning : ${billingResult.warnings}" th:text="${warning}">
+                        Một số căn hộ chưa được lập hóa đơn.
+                    </li>
+                </ul>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3 th:text="|Bảng kê tháng ${periodMonth}/${periodYear}|">Bảng kê tháng 12/2026</h3>
+                        <p class="muted">Danh sách hóa đơn phí bắt buộc trong kỳ.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap" th:if="${!#lists.isEmpty(invoices)}">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Mã hóa đơn</th>
+                            <th>Mã căn</th>
+                            <th>Diện tích (m²)</th>
+                            <th>Tổng tiền (VNĐ)</th>
+                            <th>Hạn nộp</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="invoice : ${invoices}">
+                            <td><strong th:text="${invoice.invoiceCode}">BILL-202612-1</strong></td>
+                            <td th:text="${invoice.roomNumber}">P.601</td>
+                            <td th:text="|${#numbers.formatDecimal(invoice.areaSqmSnapshot, 1, 'COMMA', 2, 'POINT')} m²|">
+                                80.00 m²
+                            </td>
+                            <td th:text="|${#numbers.formatDecimal(invoice.totalAmount, 1, 'COMMA', 0, 'POINT')} đ|">
+                                400.000 đ
+                            </td>
+                            <td th:text="${#temporals.format(invoice.dueDate, 'dd/MM/yyyy')}">31/12/2026</td>
+                            <td>
+                                <span class="account-status"
+                                      th:classappend="${invoice.paymentStatus.name() == 'PAID'} ? ' account-active' : ' account-inactive'"
+                                      th:text="${invoice.paymentStatus.name() == 'PAID'} ? 'Đã nộp' : 'Chưa nộp'">
+                                    Chưa nộp
+                                </span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(invoices)}">
+                    <span class="empty-icon">₫</span>
+                    <h3>Chưa có hóa đơn trong kỳ này</h3>
+                    <p>Lập bảng kê tháng để tạo hóa đơn từ các biểu phí bắt buộc đang áp dụng.</p>
+                </div>
+            </section>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

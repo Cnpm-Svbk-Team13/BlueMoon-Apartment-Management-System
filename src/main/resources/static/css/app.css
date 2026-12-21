@@ -550,7 +550,21 @@ a {
 }
 
 .user-info {
+    min-width: 0;
     gap: 10px;
+}
+
+.user-copy {
+    min-width: 0;
+    max-width: 150px;
+}
+
+.user-copy strong,
+.user-copy small {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .user-avatar {
@@ -566,10 +580,7 @@ a {
 }
 
 .user-copy strong {
-    max-width: 150px;
-    overflow: hidden;
     font-size: 13px;
-    text-overflow: ellipsis;
 }
 
 .user-copy small {
@@ -1018,6 +1029,177 @@ a {
     align-items: center;
     gap: 10px;
     padding: 0 22px 18px;
+}
+
+.billing-period-form .billing-period-field {
+    flex: 1 1 145px;
+}
+
+.billing-period-form .billing-form-errors {
+    flex-basis: 100%;
+    margin-bottom: 0;
+}
+
+.billing-period-form .billing-submit {
+    align-self: flex-end;
+}
+
+.cashier-search-panel,
+.cashier-section,
+.cashier-search-prompt {
+    margin-bottom: 20px;
+}
+
+.cashier-search-form {
+    align-items: flex-end;
+}
+
+.cashier-search-input {
+    min-width: 220px;
+    min-height: 40px;
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--text);
+}
+
+.cashier-search-input:focus,
+.cashier-form-field input:focus,
+.cashier-form-field select:focus {
+    border-color: var(--blue);
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(40, 120, 232, .11);
+}
+
+.cashier-section-heading,
+.cashier-invoice-heading,
+.cashier-invoice-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.cashier-section-heading {
+    margin: 24px 2px 12px;
+}
+
+.cashier-section-heading h3,
+.cashier-invoice-heading h4 {
+    margin: 0 0 5px;
+}
+
+.cashier-section-heading p,
+.cashier-invoice-heading p {
+    margin: 0;
+}
+
+.cashier-count {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.cashier-invoice-card {
+    margin-bottom: 14px;
+}
+
+.cashier-invoice-heading {
+    align-items: flex-start;
+    padding: 18px 20px;
+}
+
+.cashier-invoice-heading h4 {
+    margin-top: 5px;
+    color: var(--text);
+    font-size: 15px;
+}
+
+.cashier-items-wrap {
+    border-top: 1px solid var(--border);
+}
+
+.cashier-fee-code {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.cashier-items-table th,
+.cashier-items-table td {
+    padding-right: 14px;
+    padding-left: 14px;
+}
+
+.cashier-invoice-footer {
+    align-items: flex-end;
+    padding: 18px 20px;
+    border-top: 1px solid var(--border);
+}
+
+.cashier-total {
+    display: grid;
+    gap: 3px;
+    min-width: 135px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.cashier-total strong {
+    color: var(--text);
+    font-size: 20px;
+}
+
+.cashier-total small {
+    font-size: 11px;
+}
+
+.cashier-payment-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    flex: 1;
+}
+
+.cashier-form-field {
+    min-width: 160px;
+    display: grid;
+    gap: 6px;
+    color: #475467;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.cashier-form-field input,
+.cashier-form-field select {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #d8e0ea;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.cashier-pay-button {
+    min-height: 38px;
+}
+
+.cashier-empty-state {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+}
+
+.cashier-paid-table td:last-child {
+    min-width: 185px;
 }
 
 .filter-input-wrap {
@@ -1684,7 +1866,8 @@ a {
     }
 
     .user-copy {
-        display: none;
+        display: block;
+        max-width: 110px;
     }
 
     .logout-button {
@@ -1793,6 +1976,30 @@ a {
         align-items: stretch;
         padding-right: 15px;
         padding-left: 15px;
+    }
+
+    .cashier-section-heading {
+        align-items: flex-start;
+    }
+
+    .cashier-invoice-heading,
+    .cashier-invoice-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cashier-payment-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cashier-form-field {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .cashier-pay-button {
+        width: 100%;
     }
 
     .filter-input-wrap {
