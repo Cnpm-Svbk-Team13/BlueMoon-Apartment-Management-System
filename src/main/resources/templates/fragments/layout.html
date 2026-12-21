@@ -54,9 +54,15 @@
             <span class="nav-icon">₫</span>
             <span>Thu quỹ tự nguyện</span>
         </a>
-        <a class="nav-item" href="#" aria-disabled="true" title="Phân hệ đang được phát triển">
-            <span class="nav-icon">▤</span>
-            <span>Báo cáo</span>
+        <a class="nav-item" th:href="@{/admin/reports/debt}"
+           sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_ACCOUNTANT')">
+            <span class="nav-icon">₫</span>
+            <span>Báo cáo nợ phí</span>
+        </a>
+        <a class="nav-item" th:href="@{/admin/reports/funds}"
+           sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_ACCOUNTANT')">
+            <span class="nav-icon">♥</span>
+            <span>Báo cáo quỹ tự nguyện</span>
         </a>
     </nav>
 

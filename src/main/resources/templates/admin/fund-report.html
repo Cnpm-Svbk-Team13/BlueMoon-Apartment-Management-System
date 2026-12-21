@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Báo cáo quỹ tự nguyện | BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="main-panel">
+        <header th:replace="~{fragments/layout :: header}"></header>
+
+        <main class="content">
+            <div class="page-heading report-heading">
+                <div>
+                    <p class="eyebrow">BÁO CÁO · QUỸ TỰ NGUYỆN</p>
+                    <h2>Báo cáo quỹ tự nguyện</h2>
+                    <p class="muted">Tổng hợp đóng góp và hiển thị công khai theo đợt vận động.</p>
+                </div>
+                <div class="report-export-actions">
+                    <a class="button button-success"
+                       th:href="@{/admin/reports/funds/export/excel(fundId=${filter.fundId},fromDate=${filter.fromDate},toDate=${filter.toDate},minFloor=${filter.minFloor},maxFloor=${filter.maxFloor},publicMode=${filter.publicMode})}">
+                        Xuất Excel
+                    </a>
+                    <a class="button button-quiet"
+                       th:href="@{/admin/reports/funds/export/pdf(fundId=${filter.fundId},fromDate=${filter.fromDate},toDate=${filter.toDate},minFloor=${filter.minFloor},maxFloor=${filter.maxFloor},publicMode=${filter.publicMode})}">
+                        Xuất PDF
+                    </a>
+                </div>
+            </div>
+
+            <section class="panel report-filter-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Bộ lọc báo cáo</h3>
+                        <p class="muted">Lọc theo đợt, thời gian và phạm vi tầng.</p>
+                    </div>
+                </div>
+
+                <form class="report-filter-form" method="get" th:action="@{/admin/reports/funds}">
+                    <div class="form-field report-filter-fund">
+                        <label for="fundId">Đợt vận động</label>
+                        <select id="fundId" name="fundId">
+                            <option value="">Tất cả đợt vận động</option>
+                            <option th:each="fund : ${funds}"
+                                    th:value="${fund.id}"
+                                    th:text="${fund.fundCode + ' - ' + fund.fundName}"
+                                    th:selected="${filter.fundId != null && fund.id == filter.fundId}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="fromDate">Từ ngày</label>
+                        <input id="fromDate" name="fromDate" type="date" th:value="${filter.fromDate}">
+                    </div>
+                    <div class="form-field">
+                        <label for="toDate">Đến ngày</label>
+                        <input id="toDate" name="toDate" type="date" th:value="${filter.toDate}">
+                    </div>
+                    <div class="form-field">
+                        <label for="minFloor">Tầng từ</label>
+                        <input id="minFloor" name="minFloor" type="number" min="1" max="30"
+                               th:value="${filter.minFloor}" placeholder="1">
+                    </div>
+                    <div class="form-field">
+                        <label for="maxFloor">Tầng đến</label>
+                        <input id="maxFloor" name="maxFloor" type="number" min="1" max="30"
+                               th:value="${filter.maxFloor}" placeholder="30">
+                    </div>
+                    <label class="checkbox-field public-mode-field" for="publicMode">
+                        <input id="publicMode" name="publicMode" type="checkbox" value="true"
+                               th:checked="${filter.publicMode}" data-public-mode-toggle>
+                        <span>Chế độ công khai sảnh (Public Mode)</span>
+                    </label>
+                    <div class="report-filter-actions">
+                        <button class="button button-primary" type="submit">Lọc báo cáo</button>
+                        <a class="button button-quiet" th:href="@{/admin/reports/funds}">Xóa bộ lọc</a>
+                    </div>
+                </form>
+            </section>
+
+            <div class="alert alert-error" role="alert" th:if="${errorMessage != null}"
+                 th:text="${errorMessage}">Dữ liệu lọc không hợp lệ.</div>
+
+            <section class="summary-row report-summary-row" aria-label="Thông tin tổng hợp quỹ"
+                     th:if="${fundSummary != null}">
+                <div class="summary-card">
+                    <span class="summary-icon icon-green">₫</span>
+                    <div>
+                        <span class="summary-label">Tổng đã thu</span>
+                        <strong th:text="|${#numbers.formatDecimal(fundSummary.totalCollectedAmount, 1, 'COMMA', 0, 'POINT')} đ|">0 đ</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon icon-blue">⌂</span>
+                    <div>
+                        <span class="summary-label">Căn tham gia</span>
+                        <strong th:text="|${fundSummary.participatingApartmentCount}/${fundSummary.totalBuildingApartments}|">0/0</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon icon-purple">%</span>
+                    <div>
+                        <span class="summary-label">Tỷ lệ tham gia</span>
+                        <strong th:text="|${#numbers.formatDecimal(fundSummary.participationRatePercent, 1, 'COMMA', 2, 'POINT')}%|">0%</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon icon-orange">#</span>
+                    <div>
+                        <span class="summary-label">Số lượt đóng góp</span>
+                        <strong th:text="${fundSummary.contributionCount}">0</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading report-panel-heading">
+                    <div>
+                        <h3>Danh sách đóng góp</h3>
+                        <p class="muted"
+                           th:text="${filter.publicMode} ? 'Đang bật chế độ công khai sảnh: đã ẩn CCCD, SĐT và thông tin giao dịch.' : 'Hiển thị đầy đủ thông tin quản trị.'">
+                            Hiển thị đầy đủ thông tin quản trị.
+                        </p>
+                    </div>
+                    <span class="status-badge resident-status-permanent" th:if="${filter.publicMode}">CHẾ ĐỘ CÔNG KHAI</span>
+                </div>
+
+                <div class="table-wrap" th:if="${!#lists.isEmpty(contributions)}">
+                    <table class="data-table fund-report-table">
+                        <thead>
+                        <tr>
+                            <th>Mã căn</th>
+                            <th>Tầng</th>
+                            <th>Người đóng góp</th>
+                            <th th:if="${!filter.publicMode}">CCCD chủ hộ</th>
+                            <th th:if="${!filter.publicMode}">SĐT chủ hộ</th>
+                            <th>Số tiền (VNĐ)</th>
+                            <th th:if="${!filter.publicMode}">Hình thức</th>
+                            <th th:if="${!filter.publicMode}">Mã phiếu</th>
+                            <th>Thời gian</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${contributions}">
+                            <td><strong th:text="${row.roomNumber}">P.602</strong></td>
+                            <td th:text="${row.floorNumber}">6</td>
+                            <td th:text="${row.displayName}">Nguyễn Văn A</td>
+                            <td th:if="${!filter.publicMode}" th:text="${row.headNationalId ?: '—'}">001099887766</td>
+                            <td th:if="${!filter.publicMode}" th:text="${row.headPhone ?: '—'}">0977665544</td>
+                            <td th:text="|${#numbers.formatDecimal(row.amount, 1, 'COMMA', 0, 'POINT')} đ|">1.000.000 đ</td>
+                            <td th:if="${!filter.publicMode}" th:switch="${row.paymentMethod != null ? row.paymentMethod.name() : ''}">
+                                <span th:case="'CASH'">Tiền mặt</span>
+                                <span th:case="'BANK_TRANSFER'">Chuyển khoản</span>
+                                <span th:case="*" th:text="${row.paymentMethod}">Khác</span>
+                            </td>
+                            <td th:if="${!filter.publicMode}" th:text="${row.receiptCode ?: '—'}">REC-001</td>
+                            <td th:text="${row.contributedAt != null ? #temporals.format(row.contributedAt, 'dd/MM/yyyy HH:mm') : '—'}">21/12/2026</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(contributions)}">
+                    <span class="empty-icon">₫</span>
+                    <h3>Chưa có đóng góp phù hợp</h3>
+                    <p>Thay đổi bộ lọc hoặc kiểm tra các đợt vận động tự nguyện.</p>
+                </div>
+            </section>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>
