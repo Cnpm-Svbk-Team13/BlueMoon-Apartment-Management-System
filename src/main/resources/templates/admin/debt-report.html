@@ -181,7 +181,7 @@
                                       th:classappend="${row.paymentStatus.name() == 'PAID'} ? ' account-active' : ' account-inactive'"
                                       th:text="${row.paymentStatus.name() == 'PAID'} ? 'Đã nộp' : 'Chưa nộp'">Chưa nộp</span>
                             </td>
-                            <td th:text="${row.paidAt != null ? #temporals.format(row.paidAt, 'dd/MM/yyyy HH:mm') : '—'}">—</td>
+                            <td th:text="${row.paidAt != null ? #temporals.format(row.paidAt.atZoneSameInstant(T(java.time.ZoneId).of('Asia/Ho_Chi_Minh')), 'dd/MM/yyyy HH:mm') : '—'}">—</td>
                             <td th:text="${row.paidByUsername ?: '—'}">admin</td>
                             <td th:text="${row.receiptCode ?: '—'}">REC-001</td>
                         </tr>

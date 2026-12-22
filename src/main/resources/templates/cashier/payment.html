@@ -176,7 +176,7 @@
                                 <td th:text="|${#numbers.formatDecimal(invoice.totalAmount, 1, 'COMMA', 0, 'POINT')} đ|">
                                     400,000 đ
                                 </td>
-                                <td th:text="${invoice.paidAt != null ? #temporals.format(invoice.paidAt, 'dd/MM/yyyy HH:mm') : '—'}">
+                                <td th:text="${invoice.paidAt != null ? #temporals.format(invoice.paidAt.atZoneSameInstant(T(java.time.ZoneId).of('Asia/Ho_Chi_Minh')), 'dd/MM/yyyy HH:mm') : '—'}">
                                     31/12/2026 10:30
                                 </td>
                                 <td><span class="account-status account-active">Đã nộp</span></td>
