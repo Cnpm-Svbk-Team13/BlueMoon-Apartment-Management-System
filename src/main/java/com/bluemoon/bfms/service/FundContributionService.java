@@ -73,6 +73,9 @@ public class FundContributionService {
     @Transactional(rollbackFor = Exception.class)
     public String record(FundContributionForm form, Long actorId, String ip) {
         var actor = cashierAccess.requireCashier(actorId);
+        if (ip != null && ip.length() > 50) {
+            throw new IllegalArgumentException("Địa chỉ IP không hợp lệ.");
+        }
         CampaignFundService.validateForm(validator, form);
         var fund = campaigns.lockFund(form.fundId());
         if (fund.getStatus() != CampaignFundStatus.ACTIVE) {
@@ -80,7 +83,7 @@ public class FundContributionService {
         }
         var apartment = apartments.findById(form.apartmentId())
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy căn hộ."));
-        var contribution = contributions.save(new FundContribution(fund, apartment, form.contributorName().strip(),
+        var contribution = contributions.save(new FundContribution(fund, apartment, form.contributorName(),
                 form.amount(), form.paymentMethod(), CampaignFundService.trimOptional(form.notes()), actor));
         String code = "REC-FUND-" + contribution.getId();
         receipts.save(Receipt.forVoluntaryContribution(code, contribution));

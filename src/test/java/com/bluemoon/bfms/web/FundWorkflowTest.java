@@ -26,7 +26,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -86,11 +85,12 @@ class FundWorkflowTest {
         assertEquals(apartment.getId(), collection.options(" p.80 ", cashier.getId()).apartments().getFirst().id());
         long invoiceCount = invoices.count();
 
+        String contributorName = "Nguyễn An " + "A".repeat(90);
         var response = mvc.perform(post("/cashier/funds/contributions").with(authentication(auth(cashier))).with(csrf())
                         .param("fundId", fund.getId().toString())
                         .param("apartmentId", apartment.getId().toString())
                         .param("amount", "0")
-                        .param("contributorName", "Nguyễn An")
+                        .param("contributorName", "\u00A0 " + contributorName + "  ")
                         .param("paymentMethod", "CASH"))
                 .andExpect(redirectedUrl("/cashier/funds"))
                 .andExpect(flash().attributeExists("receiptCode")).andReturn();
@@ -98,6 +98,7 @@ class FundWorkflowTest {
         var receipt = receipts.findByReceiptCodeAndReceiptType(code, ReceiptType.VOLUNTARY_FUND).orElseThrow();
         assertNull(receipt.getInvoice());
         assertNotNull(receipt.getFundContributionId());
+        assertEquals(contributorName, receipt.getPayerName());
         assertEquals(0, receipt.getTotalAmount().compareTo(BigDecimal.ZERO));
         assertEquals(invoiceCount, invoices.count());
 
@@ -129,8 +130,7 @@ class FundWorkflowTest {
         var negative = new FundContributionForm(fund.getId(), apartment.getId(), "Nguyễn An",
                 new BigDecimal("-0.01"), PaymentMethod.CASH, null);
         assertThrows(IllegalArgumentException.class, () -> collection.record(negative, cashier.getId(), null));
-        // Ép lỗi ở lệnh chèn audit sau khi hai bản ghi tài chính đã được tạo trong giao dịch.
-        assertThrows(DataIntegrityViolationException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> collection.record(positive, cashier.getId(), "x".repeat(51)));
         assertEquals(beforeFailure, contributions.count());
         assertEquals(receiptsBeforeFailure, receipts.count());

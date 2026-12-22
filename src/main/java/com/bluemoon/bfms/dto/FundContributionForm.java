@@ -16,4 +16,22 @@ public record FundContributionForm(
         BigDecimal amount,
         @NotNull(message = "Vui lòng chọn hình thức thanh toán.") PaymentMethod paymentMethod,
         String notes) {
+
+    public FundContributionForm {
+        if (contributorName != null) {
+            int start = 0;
+            int end = contributorName.length();
+            while (start < end && isNameWhitespace(contributorName.charAt(start))) {
+                start++;
+            }
+            while (end > start && isNameWhitespace(contributorName.charAt(end - 1))) {
+                end--;
+            }
+            contributorName = contributorName.substring(start, end);
+        }
+    }
+
+    private static boolean isNameWhitespace(char character) {
+        return Character.isWhitespace(character) || Character.isSpaceChar(character) || character == '\u0085';
+    }
 }
