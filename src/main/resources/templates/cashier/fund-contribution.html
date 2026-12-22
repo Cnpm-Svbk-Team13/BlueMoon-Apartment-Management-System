@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thu quỹ tự nguyện | BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="main-panel">
+        <header th:replace="~{fragments/layout :: header}"></header>
+
+        <main class="content">
+            <div th:replace="~{fragments/flash-messages :: messages}"></div>
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">QUỸ TỰ NGUYỆN · GHI NHẬN ĐÓNG GÓP</p>
+                    <h2>Thu quỹ tự nguyện</h2>
+                    <p class="muted">Tìm căn hộ, ghi nhận khoản đóng góp và tạo phiếu xác nhận PDF.</p>
+                </div>
+            </div>
+
+            <div class="alert alert-success" role="status" th:if="${receiptCode != null}">
+                <span>Đã ghi nhận đóng góp thành công.</span>
+                <a class="button button-small button-primary"
+                   th:href="@{/cashier/funds/receipts/{code}/pdf(code=${receiptCode})}"
+                   th:attr="download=${receiptCode + '.pdf'}">In phiếu xác nhận PDF</a>
+            </div>
+
+            <section class="panel cashier-search-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Tra cứu nhanh mã căn</h3>
+                        <p class="muted">Nhập toàn bộ hoặc một phần mã căn để chọn căn hộ đóng góp.</p>
+                    </div>
+                </div>
+                <form class="filter-form cashier-search-form" method="get" th:action="@{/cashier/funds}">
+                    <label class="sr-only" for="fundRoomSearch">Mã căn hộ</label>
+                    <input id="fundRoomSearch" class="cashier-search-input" type="search" name="q"
+                           th:value="${q}" placeholder="Ví dụ: P.801" autocomplete="off">
+                    <button class="button button-primary" type="submit">Tìm căn</button>
+                    <a class="button button-quiet" th:href="@{/cashier/funds}">Xóa tìm kiếm</a>
+                </form>
+            </section>
+
+            <section class="form-panel fund-contribution-panel"
+                     th:if="${q != null and !#strings.isEmpty(q.strip())}">
+                <div class="form-section-heading">
+                    <h3>Kết quả và thông tin đóng góp</h3>
+                    <p class="muted"
+                       th:text="${#lists.size(apartments)} == 0 ? 'Không tìm thấy căn hộ phù hợp.' : 'Chọn căn hộ và nhập nội dung đóng góp.'">
+                        Chọn căn hộ
+                    </p>
+                </div>
+
+                <div class="empty-state fund-apartment-empty" th:if="${#lists.isEmpty(apartments)}">
+                    <span class="empty-icon">⌕</span>
+                    <h3>Không tìm thấy mã căn</h3>
+                    <p>Kiểm tra lại mã căn hoặc nhập một phần mã để tìm nhanh.</p>
+                </div>
+
+                <form th:if="${!#lists.isEmpty(apartments)}"
+                      method="post" th:action="@{/cashier/funds/contributions}"
+                      th:object="${fundContributionForm}"
+                      class="account-form fund-contribution-form"
+                      data-fund-contribution-form novalidate>
+                    <input type="hidden" name="q" th:value="${q}">
+
+                    <div class="account-form-grid">
+                        <div class="form-field">
+                            <label for="fundId">Đợt vận động <span>*</span></label>
+                            <select id="fundId" th:field="*{fundId}" required
+                                    th:classappend="${#fields.hasErrors('fundId')} ? ' field-invalid' : ''">
+                                <option value="">Chọn đợt đang mở</option>
+                                <option th:each="fund : ${activeFunds}"
+                                        th:value="${fund.id}"
+                                        th:text="${fund.fundName + ' (' + fund.fundCode + ')'}">
+                                    Ủng hộ cư dân
+                                </option>
+                            </select>
+                            <small class="field-error" th:errors="*{fundId}"
+                                   th:if="${#fields.hasErrors('fundId')}">Vui lòng chọn đợt vận động.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="apartmentId">Mã căn <span>*</span></label>
+                            <select id="apartmentId" th:field="*{apartmentId}" required
+                                    th:classappend="${#fields.hasErrors('apartmentId')} ? ' field-invalid' : ''">
+                                <option value="">Chọn căn hộ</option>
+                                <option th:each="apartment : ${apartments}"
+                                        th:value="${apartment.id}"
+                                        th:text="${apartment.roomNumber}">
+                                    P.801
+                                </option>
+                            </select>
+                            <small class="field-error" th:errors="*{apartmentId}"
+                                   th:if="${#fields.hasErrors('apartmentId')}">Vui lòng chọn căn hộ.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="contributorName">Người nộp <span>*</span></label>
+                            <input id="contributorName" th:field="*{contributorName}" type="text"
+                                   maxlength="100" required placeholder="Họ tên người nộp"
+                                   th:classappend="${#fields.hasErrors('contributorName')} ? ' field-invalid' : ''">
+                            <small class="field-error" th:errors="*{contributorName}"
+                                   th:if="${#fields.hasErrors('contributorName')}">Vui lòng nhập tên người nộp.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="amount">Số tiền (VNĐ) <span>*</span></label>
+                            <input id="amount" th:field="*{amount}" type="number"
+                                   min="0" step="0.01" inputmode="decimal" required placeholder="0"
+                                   th:classappend="${#fields.hasErrors('amount')} ? ' field-invalid' : ''">
+                            <small>Cho phép nhập 0 VNĐ.</small>
+                            <small class="field-error" th:errors="*{amount}"
+                                   th:if="${#fields.hasErrors('amount')}">Số tiền không hợp lệ.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="paymentMethod">Hình thức thanh toán <span>*</span></label>
+                            <select id="paymentMethod" th:field="*{paymentMethod}" required
+                                    th:classappend="${#fields.hasErrors('paymentMethod')} ? ' field-invalid' : ''">
+                                <option value="">Chọn hình thức</option>
+                                <option th:each="method : ${paymentMethods}"
+                                        th:value="${method}"
+                                        th:text="${method.name() == 'CASH'} ? 'Tiền mặt' : 'Chuyển khoản'">
+                                    Tiền mặt
+                                </option>
+                            </select>
+                            <small class="field-error" th:errors="*{paymentMethod}"
+                                   th:if="${#fields.hasErrors('paymentMethod')}">Vui lòng chọn hình thức thanh toán.</small>
+                        </div>
+
+                        <div class="form-field form-field-full">
+                            <label for="notes">Ghi chú</label>
+                            <textarea id="notes" th:field="*{notes}" rows="3"
+                                      placeholder="Nội dung ghi chú (không bắt buộc)..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                        <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                    </div>
+
+                    <div class="alert alert-error" role="alert" th:if="${#lists.isEmpty(activeFunds)}">
+                        Không có đợt vận động đang mở. Vui lòng liên hệ quản trị viên để mở quỹ.
+                    </div>
+
+                    <div class="form-actions">
+                        <a class="button button-quiet" th:href="@{/cashier/funds}">Hủy</a>
+                        <button class="button button-primary" type="submit"
+                                th:disabled="${#lists.isEmpty(activeFunds)}">
+                            Lưu &amp; In phiếu xác nhận PDF
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel cashier-search-prompt"
+                     th:if="${q == null or #strings.isEmpty(q.strip())}">
+                <div class="empty-state">
+                    <span class="empty-icon">♥</span>
+                    <h3>Tra cứu căn hộ để bắt đầu</h3>
+                    <p>Nhập mã căn ở trên để tìm người nộp và ghi nhận đóng góp quỹ.</p>
+                </div>
+            </section>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

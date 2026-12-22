@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${fundId == null ? 'Thêm đợt vận động' : 'Chỉnh sửa đợt vận động'} + ' | BlueMoon'">
+        Đợt vận động | BlueMoon
+    </title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="main-panel">
+        <header th:replace="~{fragments/layout :: header}"></header>
+
+        <main class="content">
+            <div th:replace="~{fragments/flash-messages :: messages}"></div>
+
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">QUỸ TỰ NGUYỆN · THÔNG TIN ĐỢT VẬN ĐỘNG</p>
+                    <h2 th:text="${fundId == null ? 'Thêm đợt vận động' : 'Chỉnh sửa đợt vận động'}">Thêm đợt vận động</h2>
+                    <p class="muted">Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.</p>
+                </div>
+                <a class="button button-quiet" th:href="@{/admin/funds}">Quay lại danh sách</a>
+            </div>
+
+            <section class="form-panel fund-form-panel">
+                <form method="post"
+                      th:action="${fundId == null} ? @{/admin/funds} : @{/admin/funds/{id}(id=${fundId})}"
+                      th:object="${campaignFundForm}"
+                      class="account-form fund-form"
+                      data-fund-form novalidate>
+
+                    <div class="form-section-heading">
+                        <h3>Thông tin đợt vận động</h3>
+                        <p class="muted" th:if="${fundCode != null}">
+                            Mã đợt: <strong th:text="${fundCode}">FUND-001</strong>
+                        </p>
+                    </div>
+
+                    <div class="account-form-grid">
+                        <div class="form-field form-field-full">
+                            <label for="fundName">Tên đợt vận động <span>*</span></label>
+                            <input id="fundName" th:field="*{fundName}" type="text" maxlength="150" required
+                                   placeholder="Ví dụ: Ủng hộ sửa chữa khu vui chơi"
+                                   th:classappend="${#fields.hasErrors('fundName')} ? ' field-invalid' : ''">
+                            <small class="field-error" th:errors="*{fundName}"
+                                   th:if="${#fields.hasErrors('fundName')}">Tên đợt vận động không hợp lệ.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="startDate">Ngày bắt đầu <span>*</span></label>
+                            <input id="startDate" th:field="*{startDate}" type="date" required
+                                   th:classappend="${#fields.hasErrors('startDate')} ? ' field-invalid' : ''">
+                            <small class="field-error" th:errors="*{startDate}"
+                                   th:if="${#fields.hasErrors('startDate')}">Vui lòng chọn ngày bắt đầu.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="endDate">Ngày kết thúc <span>*</span></label>
+                            <input id="endDate" th:field="*{endDate}" type="date" required
+                                   th:classappend="${#fields.hasErrors('endDate')} ? ' field-invalid' : ''">
+                            <small class="field-error" th:errors="*{endDate}"
+                                   th:if="${#fields.hasErrors('endDate')}">Ngày kết thúc không hợp lệ.</small>
+                        </div>
+
+                        <div class="form-field form-field-full">
+                            <label for="purpose">Mục đích vận động</label>
+                            <textarea id="purpose" th:field="*{purpose}" rows="3"
+                                      placeholder="Mô tả mục đích sử dụng quỹ (không bắt buộc)..."></textarea>
+                            <small class="field-error" th:errors="*{purpose}"
+                                   th:if="${#fields.hasErrors('purpose')}">Mục đích không hợp lệ.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="recipientOrganization">Đơn vị tiếp nhận</label>
+                            <input id="recipientOrganization" th:field="*{recipientOrganization}" type="text"
+                                   maxlength="200" placeholder="Ví dụ: Quỹ hỗ trợ Cư dân"
+                                   th:classappend="${#fields.hasErrors('recipientOrganization')} ? ' field-invalid' : ''">
+                            <small class="field-error" th:errors="*{recipientOrganization}"
+                                   th:if="${#fields.hasErrors('recipientOrganization')}">Đơn vị tiếp nhận không hợp lệ.</small>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="targetAmount">Mục tiêu vận động (VNĐ)</label>
+                            <input id="targetAmount" th:field="*{targetAmount}" type="number"
+                                   min="0" step="0.01" inputmode="decimal"
+                                   placeholder="0"
+                                   th:classappend="${#fields.hasErrors('targetAmount')} ? ' field-invalid' : ''">
+                            <small>Không bắt buộc. Số 0 được phép.</small>
+                            <small class="field-error" th:errors="*{targetAmount}"
+                                   th:if="${#fields.hasErrors('targetAmount')}">Mục tiêu không hợp lệ.</small>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                        <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                    </div>
+
+                    <div class="form-actions">
+                        <a class="button button-quiet" th:href="@{/admin/funds}">Hủy</a>
+                        <button class="button button-primary" type="submit"
+                                th:text="${fundId == null ? 'Tạo đợt vận động' : 'Lưu thay đổi'}">
+                            Lưu đợt vận động
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>

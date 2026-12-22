@@ -1202,6 +1202,44 @@ a {
     min-width: 185px;
 }
 
+/* Voluntary fund management and collection */
+
+.fund-summary-row {
+    grid-template-columns: repeat(3, minmax(190px, 260px));
+}
+
+.fund-description,
+.fund-overdue {
+    display: block;
+    margin-top: 3px;
+}
+
+.fund-description,
+.fund-overdue {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.fund-overdue {
+    color: var(--orange);
+    font-weight: 700;
+}
+
+.fund-table td:last-child {
+    min-width: 170px;
+}
+
+.fund-form-panel,
+.fund-contribution-panel {
+    max-width: 900px;
+}
+
+.fund-apartment-empty {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+}
+
 .filter-input-wrap {
     min-width: 220px;
     max-width: 350px;

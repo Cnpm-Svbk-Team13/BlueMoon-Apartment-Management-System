@@ -44,6 +44,16 @@
             <span class="nav-icon">＄</span>
             <span>Quầy thu tiền</span>
         </a>
+        <a class="nav-item" th:href="@{/admin/funds}"
+           sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_ACCOUNTANT')">
+            <span class="nav-icon">♥</span>
+            <span>Quản lý quỹ tự nguyện</span>
+        </a>
+        <a class="nav-item" th:href="@{/cashier/funds}"
+           sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_ACCOUNTANT', 'ROLE_CASHIER')">
+            <span class="nav-icon">₫</span>
+            <span>Thu quỹ tự nguyện</span>
+        </a>
         <a class="nav-item" href="#" aria-disabled="true" title="Phân hệ đang được phát triển">
             <span class="nav-icon">▤</span>
             <span>Báo cáo</span>
