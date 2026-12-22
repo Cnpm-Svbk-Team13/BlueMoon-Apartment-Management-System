@@ -1,0 +1,170 @@
+# Sổ mã định danh — Báo cáo cuối kỳ Nhóm 13 (C1)
+
+> **Người phụ trách chính:** Phạm Nam Khánh (phát hành C1 trước 10:00 ngày 23/12/2026).
+> **Quy ước:** Giữ nguyên kiểu mã có gạch nối của repository (`RAW-001`, `US-001`, `US-SEC-01`, `NFR-01`, `RSK-01`). Các mã mới tạo theo cùng kiểu: `MT-01`, `EP-01`, `FE-01`, `PBI-001`, `UC-001`, `QT-01`, `KB-01`, `TC-001-01`, `BUG-001`, `AI-001`.
+> **Công việc trong Sprint:** Giữ nguyên mã sẵn có của repository (`DB-01`, `BE-01`, `FE-01`… cho Sprint 1; `#P01`…`#P47` cho Sprint 2–4), không đánh lại theo kiểu `T0121`.
+
+## 1. Yêu cầu thô (`RAW-001` – `RAW-032`) — Đã nạp 32 mã
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+| RAW-001 | Cần quản lý danh mục căn hộ (mã căn, tầng, diện tích, loại căn hộ) làm cơ sở tính phí. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-002 | Quản lý thông tin hồ sơ chủ hộ (Họ tên, SĐT, CCCD, Email). | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-003 | Quản lý danh sách nhân khẩu thực tế sinh sống theo từng căn hộ. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-004 | Ghi nhận mối quan hệ với chủ hộ (vợ/chồng, con, người thuê...). | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-005 | Lưu trữ chi tiết CCCD/Định danh của cư dân đủ tuổi. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-006 | Quản lý trạng thái cư trú (thường trú, tạm trú, tạm vắng) và thời hạn. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-007 | Tự động phân loại độ tuổi cư dân (trẻ em, người cao tuổi) phục vụ công tác dân phố. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-008 | Đính kèm/Lưu trữ tệp tin hình ảnh giấy tờ (CCCD, hợp đồng thuê nhà). | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-009 | Xuất báo cáo danh sách cư dân (Excel/PDF) theo tầng/tòa nhà phục vụ báo cáo cơ quan chức năng. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-010 | Tìm kiếm nhanh cư dân theo tên, SĐT để tra cứu số căn hộ. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-011 | Quản lý danh mục các khoản phí dịch vụ và phí quản lý chung cư. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-012 | Tự động tính phí quản lý và dịch vụ dựa trên diện tích căn hộ và đơn giá. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-013 | Linh hoạt thiết lập đơn giá phí dịch vụ theo loại căn hộ hoặc từng đợt áp dụng. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-014 | Cho phép thay đổi, điều chỉnh đơn giá phí quản lý chung cư linh hoạt theo thời gian. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-015 | Tự động tổng hợp và lập bảng kê thông báo phí hàng tháng cho từng căn hộ. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-016 | Ghi nhận thanh toán và cập nhật trạng thái nộp tiền phí của căn hộ. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-017 | Tra cứu lịch sử đóng phí cố định chi tiết theo từng căn hộ. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-018 | Xuất báo cáo doanh thu phí dịch vụ/quản lý thực tế thu được định kỳ. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-019 | Tổng hợp và quản lý danh sách căn hộ nợ phí để phục vụ đôn đốc thu nợ. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-020 | In phiếu thu / biên lai xác nhận nộp phí cố định đưa cho cư dân. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-021 | Quản lý tạo và thiết lập các đợt vận động quyên góp/từ thiện độc lập. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-022 | Quy định khoản đóng góp quyên góp mang tính tự nguyện, không được gán định mức/công thức tự động. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-023 | Ghi nhận tiền đóng góp tự nguyện (tiền mặt/chuyển khoản) và in phiếu thu/xác nhận ủng hộ. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-024 | Phân tách rõ ràng giữa Phí bắt buộc (Mục A) và Ủng hộ tự nguyện (Mục B) trên Thông báo thu tiền. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-025 | Không tính nợ xấu hay phạt đọng đối với khoản đóng góp quỹ tự nguyện chưa nộp. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-026 | Xuất danh sách tổng kết đợt quyên góp (chi tiết theo hộ và tổng tiền) phục vụ công khai và bàn giao. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-027 | Cung cấp bộ lọc thống kê thu quỹ theo tầng, đợt vận động, khoảng thời gian để đối soát quỹ. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-028 | Hỗ trợ tính năng ẩn thông tin cá nhân nhạy cảm (CCCD) trên danh sách công khai. | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-029 | Quản lý phương tiện gửi và tự động tính phí gửi xe hàng tháng vào bảng kê. *(Roadmap v2.0)* | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-030 | Tích hợp nhập/đối soát dữ liệu điện, nước, internet từ đối tác để thu hộ. *(Roadmap v2.0)* | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-031 | Tích hợp thanh toán QR Code và tự động gạch nợ trên phần mềm. *(Roadmap v2.0)* | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+| RAW-032 | Phát triển ứng dụng Mobile / Portal cho cư dân tra cứu thông tin phí và quỹ. *(Roadmap v2.0)* | 06_client_wishlist_as_is_to_be_nfr.md | Khánh |
+
+## 2. User Story (`US-SEC-01/02`, `US-001` – `US-011`) — Đã nạp 13 mã
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+| US-SEC-01 | Quản lý Tài khoản Ban Quản trị & Phân quyền RBAC | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-SEC-02 | Xác thực Người dùng, Đăng nhập hệ thống & Đổi mật khẩu | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-001 | Quản lý Thông tin Căn hộ và Chủ hộ | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-002 | Thêm mới và Quản lý Chi tiết Nhân khẩu | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-003 | Quản lý Trạng thái và Biến động Cư trú | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-004 | Trích xuất Báo cáo Nhân khẩu học Hành chính | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-005 | Khởi tạo & Quản lý Biểu phí | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-006 | Tính phí tự động hàng tháng | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-007 | Thu tiền, Gạch nợ & In phiếu PDF | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-008 | Tạo và Quản lý Đợt Vận động Quyên góp | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-009 | Ghi nhận Đóng góp Tự nguyện & In Phiếu Xác nhận | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-010 | Báo cáo Tổng kết Đợt Vận động & Công khai Quỹ | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+| US-011 | Tra cứu Lịch sử & Báo cáo Nợ phí | 05_chi_tiet_us_va_acceptance_criteria.md | Khánh |
+
+## 3. Yêu cầu phi chức năng (`NFR-01` – `NFR-05`) — Đã nạp 5 mã
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+| NFR-01 | Hiệu năng & Chịu tải: Hệ thống phản hồi nhanh chóng, hoạt động mượt mà ngay cả trong giờ cao điểm (đầu tháng/cuố… | 06_client_wishlist_as_is_to_be_nfr.md | Hoà |
+| NFR-02 | Bảo mật, Phân quyền & Pháp lý: Bảo vệ nghiêm ngặt dữ liệu cá nhân cư dân và số liệu tài chính; tuân thủ tuyệt đối quy địn… | 06_client_wishlist_as_is_to_be_nfr.md | Hoà |
+| NFR-03 | Toàn vẹn & Chính xác dữ liệu: Số liệu tiền bạc và thông tin cư dân phải đảm bảo chính xác tuyệt đối, không được phép sai… | 06_client_wishlist_as_is_to_be_nfr.md | Hoà |
+| NFR-04 | Khả dụng & Trải nghiệm (UI/UX): Giao diện trực quan, thuần Việt, thiết kế thân thiện cho người dùng không chuyên IT hoặc n… | 06_client_wishlist_as_is_to_be_nfr.md | Hoà |
+| NFR-05 | Tin cậy, Bảo trì & Khả năng mở rộng: Hệ thống vận hành ổn định, an toàn dữ liệu và có kiến trúc sẵn sàng mở rộng các tính năng … | 06_client_wishlist_as_is_to_be_nfr.md | Hoà |
+
+## 4. Rủi ro (`RSK-01` – `RSK-13`) — Đã nạp 13 mã
+
+> *Lưu ý:* Bộ `RSK-01..RSK-13` từ `10_ke_hoach_quan_ly_rui_ro_toan_dien.md` là nguồn chuẩn duy nhất (4 rủi ro kỹ thuật trong `07_traceability_matrix_va_quan_ly_rui_ro.md` đã được gộp vào `RSK-10..RSK-13`).
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+| RSK-01 | Nhân sự phải tham gia nhiều môn học/dự án cùng lúc hoặc rời dự án | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-02 | Các bên liên quan (BQT/Kế toán) thay đổi yêu cầu hoặc bổ sung yêu cầu mới sau khi bắt đầu dự án | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-03 | Các tài liệu kỹ thuật và tài liệu thiết kế kèm theo mã nguồn chưa hoàn thiện | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-04 | Thiếu sự tương tác, trao đổi đa chiều dẫn đến hiểu lầm, bất đồng quan điểm nghiệp vụ | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-05 | Sự chậm trễ trong các giai đoạn dự án trước đó dồn áp lực sang giai đoạn sau | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-06 | Hành động pháp lý trì hoãn hoặc tạm dừng dự án (Tranh chấp BQT cũ - mới) | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-07 | Khách hàng từ chối nghiệm thu sản phẩm do giao diện khó dùng hoặc sai lệch số liệu | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-08 | Cắt giảm ngân sách dự án bất ngờ | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-09 | Ước tính thời gian và chi phí quá lạc quan (Over-optimistic estimation) | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-10 | Dữ liệu Excel lịch sử của BQT bị phân mảnh, sai lệch định dạng diện tích và số phòng khi import | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-11 | Xung đột pháp lý giữa khoản thu bắt buộc (theo $m^2$) và tự nguyện (đóng góp), kế toán gộp nhầm gây phản ứng từ cư dân | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-12 | Trùng lặp mã định danh CCCD/ĐDCN giữa các căn hộ khi một cư dân sở hữu hoặc thuê nhiều phòng | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-13 | Lỗi giao dịch đồng thời (ACID Transaction Failure) khi nhiều kế toán cùng gạch nợ cho một căn hộ tại quầy | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+
+## 5. Mục tiêu sản phẩm (`MT-01`…)
+
+*Người phụ trách:* Nguyễn Xuân Sơn
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
+
+## 6. Epic (`EP-01`…)
+
+*Người phụ trách:* Phạm Nam Khánh
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
+
+## 7. Feature (`FE-01`…)
+
+*Người phụ trách:* Phạm Nam Khánh
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
+
+## 8. Product Backlog Item (`PBI-001`…)
+
+*Người phụ trách:* Phạm Nam Khánh
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
+
+## 9. Use Case (`UC-001`…)
+
+*Người phụ trách:* Phạm Nam Khánh
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
+
+## 10. Quy tắc nghiệp vụ (`QT-01`…)
+
+*Người phụ trách:* Phạm Thái Hoà
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
+
+## 11. Kịch bản kiểm thử (`KB-01`…)
+
+*Người phụ trách:* Nguyễn Hợp Huy
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
+
+## 12. Test Case (`TC-001-01`…)
+
+*Người phụ trách:* Nguyễn Hợp Huy
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
+
+## 13. Lỗi (`BUG-001`…)
+
+*Người phụ trách:* Nguyễn Hợp Huy
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
+
+## 14. Nhật ký sử dụng AI (`AI-001`…)
+
+*Người phụ trách:* Mỗi thành viên tự đăng ký theo dải
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+|  |  |  |  |
