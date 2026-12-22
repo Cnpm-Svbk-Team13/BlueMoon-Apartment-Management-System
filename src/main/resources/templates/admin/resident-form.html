@@ -279,7 +279,7 @@
                                 <span th:case="'RENTAL_CONTRACT'">Hợp đồng thuê nhà</span>
                                 <span th:case="*">Giấy tờ khác</span>
                             </td>
-                            <td th:text="${#temporals.format(document.uploadedAt, 'dd/MM/yyyy HH:mm')}">
+                            <td th:text="${document.uploadedAt != null ? #temporals.format(document.uploadedAt.atZoneSameInstant(T(java.time.ZoneId).of('Asia/Ho_Chi_Minh')), 'dd/MM/yyyy HH:mm') : ''}">
                                 01/01/2026 10:30
                             </td>
                             <td th:if="${document.fileSizeBytes < 1024}">&lt; 1 KB</td>

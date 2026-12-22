@@ -159,7 +159,7 @@
                                 <span th:case="*" th:text="${row.paymentMethod}">Khác</span>
                             </td>
                             <td th:if="${!filter.publicMode}" th:text="${row.receiptCode ?: '—'}">REC-001</td>
-                            <td th:text="${row.contributedAt != null ? #temporals.format(row.contributedAt, 'dd/MM/yyyy HH:mm') : '—'}">21/12/2026</td>
+                            <td th:text="${row.contributedAt != null ? #temporals.format(row.contributedAt.atZoneSameInstant(T(java.time.ZoneId).of('Asia/Ho_Chi_Minh')), 'dd/MM/yyyy HH:mm') : '—'}">21/12/2026</td>
                         </tr>
                         </tbody>
                     </table>

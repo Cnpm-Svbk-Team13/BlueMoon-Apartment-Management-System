@@ -19,9 +19,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -59,6 +62,9 @@ class CashierPaymentViewTest extends BaseTest {
         payment.setPaymentMethod(PaymentMethod.CASH);
         payment.setPayerName("Người nộp kiểm thử");
         String receiptCode = payments.payInvoice(paidInvoice.getId(), payment, cashier.getId(), "127.0.0.1");
+        ReflectionTestUtils.setField(paidInvoice, "paidAt",
+                OffsetDateTime.of(2026, 12, 30, 18, 30, 0, 0, ZoneOffset.UTC));
+        invoices.saveAndFlush(paidInvoice);
 
         var cashierAuthentication = authentication(new UsernamePasswordAuthenticationToken(
                 new AuthenticatedPrincipal(cashier.getId(), cashier.getUsername()),
@@ -77,6 +83,7 @@ class CashierPaymentViewTest extends BaseTest {
                 .andExpect(content().string(containsString("Xác nhận gạch nợ")))
                 .andExpect(content().string(containsString("Hóa đơn đã thanh toán")))
                 .andExpect(content().string(containsString(paidInvoice.getInvoiceCode())))
+                .andExpect(content().string(containsString("31/12/2026 01:30")))
                 .andExpect(content().string(containsString(receiptCode + ".pdf")))
                 .andExpect(content().string(containsString("In/Tải Phiếu thu PDF")))
                 .andExpect(content().string(containsString("name=\"_csrf\"")))
