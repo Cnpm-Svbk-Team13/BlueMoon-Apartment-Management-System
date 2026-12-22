@@ -31,6 +31,9 @@ public class PortalController {
         if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ACCOUNTANT"))) {
             return "redirect:/admin/apartments";
         }
+        if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CASHIER"))) {
+            return "redirect:/cashier/payments";
+        }
         return "portal/home";
     }
 
