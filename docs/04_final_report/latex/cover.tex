@@ -1,0 +1,37 @@
+\begin{titlepage}
+\begin{center}
+{\fontsize{13}{16}\selectfont \textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[4pt]
+{\fontsize{13}{16}\selectfont \textbf{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}}\\[6pt]
+———— * ————\\[1.2cm]
+% TODO logo: chèn \includegraphics[width=2.5cm]{figures/logo_hust.png} nếu có file logo hợp lệ
+
+{\fontsize{18}{22}\selectfont \textbf{$title$}}\\[0.5cm]
+{\fontsize{14}{18}\selectfont \textbf{$subtitle$}}\\[1.0cm]
+\end{center}
+
+\noindent
+\textbf{Học phần:} $course$\\[4pt]
+\textbf{Nhóm:} $group$\\[4pt]
+\textbf{Mã lớp học:} $if(class-code)$$class-code$$else$[Mã lớp]$endif$\\[4pt]
+\textbf{Giảng viên hướng dẫn:} $advisor$\\[0.8cm]
+
+\noindent
+\textbf{Danh sách sinh viên thực hiện:}\\[6pt]
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|c|l|c|l|c|}
+\hline
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Email} & \textbf{Lớp} \\
+\hline
+$for(members)$
+$members.stt$ & $members.name$$if(members.role)$ ($members.role$)$endif$ & $members.mssv$ & $members.email$ & $members.class$ \\
+\hline
+$endfor$
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+\textbf{$date$}
+\end{center}
+\end{titlepage}
