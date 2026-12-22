@@ -232,7 +232,7 @@
 - **Acceptance Criteria (AC):**
   1. Bộ lọc báo cáo cho phép lọc theo: Đợt vận động, Khoảng thời gian thu, và Theo khoảng tầng (Tầng 1 - 30).
   2. Hệ thống tổng hợp và hiển thị chính xác 100%: Tổng số tiền đã thu, Tổng số căn hộ tham gia, và Tỷ lệ tham gia trên toàn tòa nhà.
-  3. Cung cấp checkbox "Chế độ công khai sảnh": Khi bật, danh sách xuất ra sẽ tự động che/ẩn số CCCD và Số điện thoại, chỉ hiển thị Mã căn + Tên chủ hộ + Số tiền.
+  3. Cung cấp checkbox "Chế độ công khai sảnh" (`publicMode`): Khi bật, hệ thống **ẩn hoàn toàn cột CCCD và Số điện thoại** (`null` trong DTO, bỏ cột ở HTML/Excel/PDF theo NĐ 13/2023/NĐ-CP — `R-03`) và **ẩn các dòng đóng góp `0 VNĐ`** khỏi bảng niêm yết công khai HTML/Excel/PDF (theo NĐ 93/2021/NĐ-CP — `R-04`); chế độ nội bộ (`publicMode = false`) vẫn giữ đầy đủ để đối soát.
   4. Hỗ trợ xuất dữ liệu ra file PDF (chuẩn in A4 kèm chữ ký BQT & TDP) và file Excel phục vụ lưu trữ, đối soát.
 - **Definition of Done (DoD):**
   1. Báo cáo hiển thị chính xác, tốc độ tải dữ liệu $< 1$s cho toàn bộ 30 tầng căn hộ.
