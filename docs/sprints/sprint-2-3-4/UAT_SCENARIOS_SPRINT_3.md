@@ -6,7 +6,7 @@
 - **Người biên soạn:** Phạm Nam Khánh (TV1 — Điều phối Sprint / BA & UAT)
 - **Người phê duyệt PR (Review chéo):** Nguyễn Xuân Sơn (TV2) hoặc Phạm Thái Hoà (TV3)
 - **Ngày biên soạn:** `22/12/2026`
-- **Trạng thái tài liệu:** Đã hoàn thiện bộ kịch bản (`16` ca Chặng 2 + đối soát hồi quy bản vá Sprint 1–2); sẵn sàng thực thi trực tiếp trên Chrome kết nối PostgreSQL 17 thật và tổng hợp báo cáo tại `UAT_REPORT_SPRINT_3.md` để chốt mốc **`v0.3.0`**.
+- **Trạng thái tài liệu:** **Đã hoàn tất thực thi ngày 22/12/2026** (`16/16 Pass`, `100% P0/P1/P2`, `0 Blocker/Critical/Major`, `3` ghi chú `Minor` `BUG-S3-01..03`). Chi tiết kết quả, ảnh đối chiếu Phiếu thu PDF, bằng chứng PostgreSQL 17 và khung nghiệm thu chốt mốc **`v0.3.0`** được tổng hợp tại [UAT_REPORT_SPRINT_3.md](UAT_REPORT_SPRINT_3.md).
 - **Tài liệu quy chiếu chuẩn:**
   - [Quy chuẩn hiện hành](../../PROJECT_CONVENTIONS.md)
   - [Chi tiết User Stories & Acceptance Criteria](../../01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md)
