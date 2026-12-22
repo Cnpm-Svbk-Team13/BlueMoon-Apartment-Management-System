@@ -262,8 +262,11 @@ public class FinancialReportService {
      * Tổng hợp báo cáo đóng góp quỹ tự nguyện theo đợt vận động, khoảng thời gian,
      * khoảng tầng và chế độ công khai sảnh (#P33 / US-010).
      *
-     * <p>Tuân thủ Nghị định 13/2023/NĐ-CP: khi {@code publicMode = true}, toàn bộ số CCCD
-     * và số điện thoại chủ hộ đều bị xóa ({@code null}) ngay trong DTO trả về.</p>
+     * <p>Tuân thủ Nghị định 13/2023/NĐ-CP và Nghị định 93/2021/NĐ-CP (#175): khi
+     * {@code publicMode = true}, toàn bộ số CCCD và số điện thoại chủ hộ đều bị xóa
+     * ({@code null}) ngay trong DTO trả về, đồng thời các dòng đóng góp {@code 0 VNĐ}
+     * được ẩn khỏi danh sách công khai ({@code contributions()}, Excel, PDF) để tránh
+     * gây áp lực xã hội; chế độ nội bộ vẫn giữ đầy đủ dữ liệu để đối soát.</p>
      *
      * @param rawFilter bộ lọc báo cáo (nếu {@code null} sẽ dùng bộ lọc mặc định không công khai)
      * @return dữ liệu tổng hợp và danh sách đóng góp tương ứng
@@ -321,6 +324,8 @@ public class FinancialReportService {
                 participationRate);
 
         List<FundContributionRowView> rows = matched.stream()
+                .filter(contribution -> !filter.publicMode()
+                        || contribution.getAmount().compareTo(BigDecimal.ZERO) > 0)
                 .map(contribution -> toFundContributionRow(
                         contribution,
                         headsByApartment.get(contribution.getApartment().getId()),

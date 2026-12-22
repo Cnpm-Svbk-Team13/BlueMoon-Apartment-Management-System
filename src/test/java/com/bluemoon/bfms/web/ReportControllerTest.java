@@ -179,9 +179,11 @@ class ReportControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/fund-report"))
                 .andExpect(model().attributeExists("fundSummary"))
-                .andExpect(model().attribute("contributions", hasSize(2)))
+                .andExpect(model().attribute("contributions", hasSize(1)))
                 .andExpect(content().string(containsString("Lê Bình Mẫu")))
                 .andExpect(content().string(containsString("P.602")))
+                .andExpect(content().string(not(containsString("P.603"))))
+                .andExpect(content().string(not(containsString("Nguyễn Văn Không"))))
                 .andExpect(content().string(not(containsString("001099887766"))))
                 .andExpect(content().string(not(containsString("0977665544"))));
 
