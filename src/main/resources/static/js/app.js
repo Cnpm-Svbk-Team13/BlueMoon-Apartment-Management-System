@@ -1,4 +1,12 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // Đồng bộ chế độ công khai sảnh với kết quả lọc và đường dẫn xuất báo cáo.
+    document.querySelectorAll("[data-public-mode-toggle]").forEach((toggle) => {
+        toggle.addEventListener("change", () => {
+            const form = toggle.closest("form");
+            if (form) form.requestSubmit();
+        });
+    });
+
     // 1. Flash message auto-hide
     const flashMessages = document.querySelectorAll(".flash-message");
     flashMessages.forEach((msg) => {
@@ -494,7 +502,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         validateFeePrice(false);
     }
-
+    
     // FE-S4-01: Validate campaign dates and voluntary fund collection amount.
     const fundForm = document.querySelector("[data-fund-form]");
     if (fundForm) {

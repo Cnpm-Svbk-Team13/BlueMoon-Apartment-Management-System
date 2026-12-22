@@ -1014,6 +1014,77 @@ a {
     line-height: 1.4;
 }
 
+/* Financial reports */
+.report-heading {
+    gap: 16px;
+}
+
+.report-export-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.report-filter-panel {
+    margin-bottom: 20px;
+}
+
+.report-filter-form {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    gap: 12px;
+    align-items: end;
+    padding: 0 22px 18px;
+}
+
+.debt-filter-form {
+    grid-template-columns: minmax(120px, .6fr) minmax(140px, .8fr) minmax(180px, 1.4fr) auto;
+}
+
+.public-mode-field {
+    grid-column: 1 / -1;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fbfdff;
+}
+
+.public-mode-field span {
+    font-weight: 700;
+}
+
+.report-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 9px;
+}
+
+.report-filter-form .report-filter-actions {
+    grid-column: 1 / -1;
+}
+
+.debt-filter-form .report-filter-actions {
+    grid-column: auto;
+}
+
+.report-summary-row {
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+}
+
+.report-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.report-table-section {
+    margin-bottom: 20px;
+}
+
 .panel-heading {
     padding: 20px 22px 15px;
 }
@@ -1876,6 +1947,15 @@ a {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .report-filter-form,
+    .debt-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-summary-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .resident-upload-fields {
         grid-template-columns: 1fr 1fr;
     }
@@ -2053,6 +2133,34 @@ a {
     .page-heading .resident-actions {
         width: 100%;
         justify-content: flex-start;
+    }
+
+    .report-heading,
+    .report-export-actions,
+    .report-filter-actions,
+    .report-filter-form,
+    .debt-filter-form {
+        width: 100%;
+    }
+
+    .report-export-actions,
+    .report-filter-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .report-export-actions .button,
+    .report-filter-actions .button {
+        flex: 1 1 auto;
+    }
+
+    .report-filter-form,
+    .debt-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .report-summary-row {
+        grid-template-columns: 1fr 1fr;
     }
 
     .resident-actions .button,

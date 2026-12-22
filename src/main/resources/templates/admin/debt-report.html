@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Báo cáo nợ phí | BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+    <div class="main-panel">
+        <header th:replace="~{fragments/layout :: header}"></header>
+
+        <main class="content">
+            <div class="page-heading report-heading">
+                <div>
+                    <p class="eyebrow">BÁO CÁO · NỢ PHÍ</p>
+                    <h2>Báo cáo nợ phí</h2>
+                    <p class="muted">Theo dõi công nợ bắt buộc và lịch sử nộp theo mã căn.</p>
+                </div>
+                <div class="report-export-actions">
+                    <a class="button button-success"
+                       th:href="@{/admin/reports/debt/export/excel(periodMonth=${periodMonth},periodYear=${periodYear},roomNumber=${roomNumber})}">
+                        Xuất Excel
+                    </a>
+                    <a class="button button-quiet"
+                       th:href="@{/admin/reports/debt/export/pdf(periodMonth=${periodMonth},periodYear=${periodYear},roomNumber=${roomNumber})}">
+                        Xuất PDF
+                    </a>
+                </div>
+            </div>
+
+            <section class="panel report-filter-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Tra cứu công nợ</h3>
+                        <p class="muted">Chọn kỳ thu và mã căn để xem lịch sử thanh toán.</p>
+                    </div>
+                </div>
+                <form class="report-filter-form debt-filter-form" method="get"
+                      th:action="@{/admin/reports/debt}">
+                    <div class="form-field">
+                        <label for="periodMonth">Tháng</label>
+                        <select id="periodMonth" name="periodMonth">
+                            <option th:each="month : ${#numbers.sequence(1, 12)}"
+                                    th:value="${month}"
+                                    th:text="${month}"
+                                    th:selected="${month == periodMonth}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="periodYear">Năm</label>
+                        <input id="periodYear" name="periodYear" type="number" min="2020" max="2100"
+                               th:value="${periodYear}">
+                    </div>
+                    <div class="form-field debt-room-field">
+                        <label for="roomNumber">Mã căn</label>
+                        <input id="roomNumber" name="roomNumber" type="text" maxlength="20"
+                               th:value="${roomNumber}" placeholder="Ví dụ: P.601">
+                    </div>
+                    <div class="report-filter-actions">
+                        <button class="button button-primary" type="submit">Tra cứu</button>
+                        <a class="button button-quiet" th:href="@{/admin/reports/debt}">Xóa bộ lọc</a>
+                    </div>
+                </form>
+            </section>
+
+            <div class="alert alert-error" role="alert" th:if="${errorMessage != null}"
+                 th:text="${errorMessage}">Dữ liệu kỳ thu không hợp lệ.</div>
+
+            <section class="summary-row report-summary-row" aria-label="Thông tin tổng hợp nợ phí"
+                     th:if="${debtSummary != null}">
+                <div class="summary-card">
+                    <span class="summary-icon icon-blue">#</span>
+                    <div>
+                        <span class="summary-label">Tổng hóa đơn</span>
+                        <strong th:text="${debtSummary.totalInvoices}">0</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon icon-green">✓</span>
+                    <div>
+                        <span class="summary-label">Đã nộp</span>
+                        <strong th:text="${debtSummary.paidCount}">0</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon icon-orange">₫</span>
+                    <div>
+                        <span class="summary-label">Tổng còn nợ</span>
+                        <strong th:text="|${#numbers.formatDecimal(debtSummary.totalUnpaidAmount, 1, 'COMMA', 0, 'POINT')} đ|">0 đ</strong>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon icon-purple">%</span>
+                    <div>
+                        <span class="summary-label">Tỷ lệ thu</span>
+                        <strong th:text="|${#numbers.formatDecimal(debtSummary.collectionRatePercent, 1, 'COMMA', 2, 'POINT')}%|">0%</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel report-table-section">
+                <div class="panel-heading">
+                    <div>
+                        <h3 th:text="|Danh sách nợ phí tháng ${periodMonth}/${periodYear}|">Danh sách nợ phí</h3>
+                        <p class="muted">Các hóa đơn còn chưa thanh toán trong kỳ.</p>
+                    </div>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(unpaidInvoices)}">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Mã hóa đơn</th>
+                            <th>Mã căn</th>
+                            <th>Tầng</th>
+                            <th>Chủ hộ</th>
+                            <th>Diện tích</th>
+                            <th>Số tiền nợ</th>
+                            <th>Hạn nộp</th>
+                            <th>Tình trạng</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${unpaidInvoices}">
+                            <td><strong th:text="${row.invoiceCode}">INV-001</strong></td>
+                            <td th:text="${row.roomNumber}">P.601</td>
+                            <td th:text="${row.floorNumber}">6</td>
+                            <td th:text="${row.headFullName ?: '—'}">Nguyễn Văn A</td>
+                            <td th:text="|${#numbers.formatDecimal(row.areaSqm, 1, 'COMMA', 2, 'POINT')} m²|">80 m²</td>
+                            <td th:text="|${#numbers.formatDecimal(row.totalAmount, 1, 'COMMA', 0, 'POINT')} đ|">400.000 đ</td>
+                            <td th:text="${row.dueDate != null ? #temporals.format(row.dueDate, 'dd/MM/yyyy') : '—'}">31/12/2026</td>
+                            <td>
+                                <span class="account-status" th:classappend="${row.overdue} ? ' account-inactive' : ' account-active'"
+                                      th:text="${row.overdue} ? 'Quá hạn' : 'Chưa đến hạn'">Chưa đến hạn</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(unpaidInvoices)}">
+                    <span class="empty-icon">✓</span>
+                    <h3>Không có khoản nợ trong kỳ</h3>
+                    <p>Tất cả căn hộ trong kỳ thu đã thanh toán hoặc chưa có hóa đơn.</p>
+                </div>
+            </section>
+
+            <section class="panel report-table-section" th:if="${roomNumber != null && !#strings.isEmpty(roomNumber)}">
+                <div class="panel-heading">
+                    <div>
+                        <h3 th:text="|Lịch sử nộp phí căn ${roomNumber}|">Lịch sử nộp phí</h3>
+                        <p class="muted">Thông tin phát sinh và thanh toán theo mã căn.</p>
+                    </div>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(paymentHistory)}">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Mã hóa đơn</th>
+                            <th>Kỳ thu</th>
+                            <th>Số tiền</th>
+                            <th>Hạn nộp</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày nộp</th>
+                            <th>Người thu</th>
+                            <th>Mã phiếu</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${paymentHistory}">
+                            <td><strong th:text="${row.invoiceCode}">INV-001</strong></td>
+                            <td th:text="|${row.periodMonth}/${row.periodYear}|">12/2026</td>
+                            <td th:text="|${#numbers.formatDecimal(row.totalAmount, 1, 'COMMA', 0, 'POINT')} đ|">400.000 đ</td>
+                            <td th:text="${row.dueDate != null ? #temporals.format(row.dueDate, 'dd/MM/yyyy') : '—'}">31/12/2026</td>
+                            <td>
+                                <span class="account-status"
+                                      th:classappend="${row.paymentStatus.name() == 'PAID'} ? ' account-active' : ' account-inactive'"
+                                      th:text="${row.paymentStatus.name() == 'PAID'} ? 'Đã nộp' : 'Chưa nộp'">Chưa nộp</span>
+                            </td>
+                            <td th:text="${row.paidAt != null ? #temporals.format(row.paidAt, 'dd/MM/yyyy HH:mm') : '—'}">—</td>
+                            <td th:text="${row.paidByUsername ?: '—'}">admin</td>
+                            <td th:text="${row.receiptCode ?: '—'}">REC-001</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(paymentHistory)}">
+                    <h3>Chưa có lịch sử nộp phí</h3>
+                    <p>Mã căn chưa có hóa đơn hoặc khoản thanh toán được ghi nhận.</p>
+                </div>
+            </section>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </main>
+    </div>
+</div>
+</body>
+</html>
