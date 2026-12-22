@@ -4,7 +4,7 @@
 <body>
 
 <aside class="sidebar" th:fragment="sidebar">
-    <a class="brand" th:href="@{/admin/apartments}">
+    <a class="brand" th:href="@{/}">
         <span class="brand-mark">BM</span>
         <span class="brand-copy">
             <strong>BlueMoon</strong>
@@ -13,11 +13,12 @@
     </a>
 
     <nav class="nav-menu" aria-label="Điều hướng chính">
-        <a class="nav-item" th:href="@{/admin/dashboard}">
+        <a class="nav-item" th:href="@{/admin/dashboard}" sec:authorize="hasAuthority('ROLE_ADMIN')">
             <span class="nav-icon">⌂</span>
             <span>Tổng quan</span>
         </a>
-        <a class="nav-item" th:href="@{/admin/apartments}">
+        <a class="nav-item" th:href="@{/admin/apartments}"
+           sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_ACCOUNTANT')">
             <span class="nav-icon">▦</span>
             <span>Quản lý căn hộ</span>
         </a>
@@ -25,7 +26,8 @@
             <span class="nav-icon">☺</span>
             <span>Quản lý tài khoản</span>
         </a>
-        <a class="nav-item" th:href="@{/admin/residents}">
+        <a class="nav-item" th:href="@{/admin/residents}"
+           sec:authorize="hasAnyAuthority('ROLE_ADMIN', 'ROLE_ACCOUNTANT')">
             <span class="nav-icon">♙</span>
             <span>Quản lý nhân khẩu</span>
         </a>
