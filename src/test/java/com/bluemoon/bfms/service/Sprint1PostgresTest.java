@@ -86,7 +86,7 @@ class Sprint1PostgresTest {
     private void assertStaleRequest(List<RuntimeException> failures) {
         assertEquals(1, failures.size());
         assertInstanceOf(IllegalArgumentException.class, failures.getFirst());
-        assertTrue(failures.getFirst().getMessage().contains("The household head has changed."));
+        assertTrue(failures.getFirst().getMessage().contains("Thông tin chủ hộ đã thay đổi."));
     }
 
     private List<RuntimeException> race(Runnable first, Runnable second) throws Exception {

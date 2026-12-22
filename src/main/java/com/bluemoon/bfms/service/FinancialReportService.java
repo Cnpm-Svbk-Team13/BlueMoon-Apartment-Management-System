@@ -170,11 +170,25 @@ public class FinancialReportService {
         String normalizedRoom = roomNumber == null || roomNumber.isBlank() ? null : roomNumber.strip();
         List<ApartmentPaymentHistoryRowView> historyRows = normalizedRoom == null
                 ? List.of()
-                : buildHistoryRows(
-                        invoices.findAllByApartment_RoomNumberContainingIgnoreCaseOrderByPeriodYearDescPeriodMonthDescIdAsc(
-                                normalizedRoom));
+                : buildHistoryRows(findRoomHistoryInvoices(normalizedRoom));
 
         return new DebtReportView(summary, unpaidRows, historyRows, normalizedRoom);
+    }
+
+    private List<Invoice> findRoomHistoryInvoices(String normalizedRoom) {
+        List<Invoice> candidates = invoices
+                .findAllByApartment_RoomNumberContainingIgnoreCaseOrderByPeriodYearDescPeriodMonthDescIdAsc(
+                        normalizedRoom);
+        if (candidates.isEmpty()) {
+            return candidates;
+        }
+        List<Invoice> exactMatches = candidates.stream()
+                .filter(invoice -> invoice.getApartment().getRoomNumber().equalsIgnoreCase(normalizedRoom))
+                .toList();
+        if (!exactMatches.isEmpty()) {
+            return exactMatches;
+        }
+        return apartments.existsByRoomNumber(normalizedRoom) ? List.of() : candidates;
     }
 
     /**

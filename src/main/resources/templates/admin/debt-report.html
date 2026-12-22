@@ -104,7 +104,7 @@
                 </div>
             </section>
 
-            <section class="panel report-table-section">
+            <section class="panel report-table-section" th:if="${errorMessage == null}">
                 <div class="panel-heading">
                     <div>
                         <h3 th:text="|Danh sách nợ phí tháng ${periodMonth}/${periodYear}|">Danh sách nợ phí</h3>
@@ -149,7 +149,8 @@
                 </div>
             </section>
 
-            <section class="panel report-table-section" th:if="${roomNumber != null && !#strings.isEmpty(roomNumber)}">
+            <section class="panel report-table-section"
+                     th:if="${errorMessage == null && roomNumber != null && !#strings.isEmpty(roomNumber)}">
                 <div class="panel-heading">
                     <div>
                         <h3 th:text="|Lịch sử nộp phí căn ${roomNumber}|">Lịch sử nộp phí</h3>

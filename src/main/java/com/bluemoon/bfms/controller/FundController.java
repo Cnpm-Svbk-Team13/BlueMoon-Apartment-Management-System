@@ -72,6 +72,7 @@ public class FundController {
     public String create(@Valid @ModelAttribute CampaignFundForm campaignFundForm, BindingResult errors,
             @AuthenticationPrincipal AuthenticatedPrincipal principal, HttpServletRequest request,
             RedirectAttributes redirect) {
+        access.requireEditorId(actorId(principal));
         if (errors.hasErrors()) {
             return FUND_FORM;
         }
