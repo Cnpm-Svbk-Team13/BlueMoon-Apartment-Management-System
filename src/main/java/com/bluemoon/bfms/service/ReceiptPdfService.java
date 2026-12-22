@@ -132,6 +132,7 @@ public class ReceiptPdfService {
     public byte[] exportVoluntaryReceipt(String receiptCode, Long actorId) {
         payments.requireCashier(actorId);
         Receipt receipt = receipts.findByReceiptCodeAndReceiptType(receiptCode, ReceiptType.VOLUNTARY_FUND)
+                .filter(found -> found.getFundContribution() != null)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy phiếu xác nhận ủng hộ."));
         var contribution = receipt.getFundContribution();
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
