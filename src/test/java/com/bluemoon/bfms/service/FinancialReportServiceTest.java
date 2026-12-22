@@ -1018,6 +1018,89 @@ class FinancialReportServiceTest {
         return sb.toString();
     }
 
+    @Test
+    void fractionalVndReconciliationPreservesDecimalsInDtoExcelAndPdf() throws Exception {
+        User creator = mock(User.class);
+        CampaignFund fund = spy(new CampaignFund(
+                "FUND-2026-DEC", "Quỹ Khuyến Học",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
+                null, null, null, creator));
+        lenient().when(fund.getId()).thenReturn(9L);
+
+        Apartment apt601 = apartment(1L, "P.601", 6, "75.50");
+        Apartment apt602 = apartment(2L, "P.602", 6, "85.00");
+        FundContribution c1 = contribution(401L, fund, apt601, "Nguyễn An", "100000.40",
+                PaymentMethod.CASH, OffsetDateTime.parse("2026-12-10T09:00:00+07:00"), creator);
+        FundContribution c2 = contribution(402L, fund, apt602, "Trần Bình", "100000.40",
+                PaymentMethod.CASH, OffsetDateTime.parse("2026-12-10T09:30:00+07:00"), creator);
+
+        when(fundContributionRepository.searchForReport(null, null, null, null, null))
+                .thenReturn(List.of(c1, c2));
+        when(apartmentRepository.count()).thenReturn(10L);
+        when(householdRepository.findAllByApartment_IdInAndStatus(List.of(1L, 2L), HouseholdStatus.ACTIVE))
+                .thenReturn(List.of());
+
+        FundReportFilterForm publicFilter = new FundReportFilterForm(null, null, null, null, null, true);
+        FundReportView report = service.getFundReport(publicFilter);
+        assertEquals(new BigDecimal("200000.80"), report.summary().totalCollectedAmount());
+
+        byte[] xlsx = service.exportFundReportExcel(publicFilter);
+        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(xlsx))) {
+            Cell totalCell = wb.getSheetAt(0).getRow(4).getCell(1);
+            assertEquals(200000.80, totalCell.getNumericCellValue(), 0.0001);
+            assertEquals("#,##0.00", totalCell.getCellStyle().getDataFormatString());
+
+            Sheet listSheet = wb.getSheetAt(1);
+            Cell row1Amount = listSheet.getRow(1).getCell(4);
+            Cell row2Amount = listSheet.getRow(2).getCell(4);
+            assertEquals(100000.40, row1Amount.getNumericCellValue(), 0.0001);
+            assertEquals(100000.40, row2Amount.getNumericCellValue(), 0.0001);
+            assertEquals("#,##0.00", row1Amount.getCellStyle().getDataFormatString());
+            assertEquals("#,##0.00", row2Amount.getCellStyle().getDataFormatString());
+        }
+
+        byte[] pdf = service.exportFundReportPdf(publicFilter);
+        try (PdfReader reader = new PdfReader(pdf)) {
+            String pdfText = new PdfTextExtractor(reader).getTextFromPage(1);
+            assertFalse(pdfText.contains("200.001"));
+            assertTrue(pdfText.contains("100.000,40"));
+            assertTrue(pdfText.contains("200.000,80"));
+        }
+    }
+
+    @Test
+    void debtReportPdfAndExcelPreserveFractionalAmountsAndKeepIntegerFormatClean() throws Exception {
+        Apartment apt601 = apartment(1L, "P.601", 6, "75.50");
+        Apartment apt602 = apartment(2L, "P.602", 6, "85.00");
+
+        Invoice fractionalInvoice = invoice(21L, "INV-202612-P601", apt601, 12, 2026, "1170250.50",
+                PaymentStatus.UNPAID, LocalDate.of(2026, 12, 20), null, null);
+        Invoice integerInvoice = invoice(22L, "INV-202612-P602", apt602, 12, 2026, "500000.00",
+                PaymentStatus.UNPAID, LocalDate.of(2026, 12, 20), null, null);
+
+        when(invoiceRepository.findAllByPeriodYearAndPeriodMonthOrderByApartment_RoomNumberAsc(2026, 12))
+                .thenReturn(List.of(fractionalInvoice, integerInvoice));
+        when(householdRepository.findAllByApartment_IdInAndStatus(List.of(1L, 2L), HouseholdStatus.ACTIVE))
+                .thenReturn(List.of());
+
+        byte[] xlsx = service.exportDebtReportExcel(12, 2026, null);
+        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(xlsx))) {
+            Sheet debtSheet = wb.getSheetAt(0);
+            assertEquals("#,##0.00", debtSheet.getRow(3).getCell(1).getCellStyle().getDataFormatString());
+            assertEquals(1670250.50, debtSheet.getRow(3).getCell(1).getNumericCellValue(), 0.0001);
+            assertEquals("#,##0.00", debtSheet.getRow(9).getCell(5).getCellStyle().getDataFormatString());
+            assertEquals("#,##0", debtSheet.getRow(10).getCell(5).getCellStyle().getDataFormatString());
+        }
+
+        byte[] pdf = service.exportDebtReportPdf(12, 2026, null);
+        try (PdfReader reader = new PdfReader(pdf)) {
+            String pdfText = new PdfTextExtractor(reader).getTextFromPage(1);
+            assertTrue(pdfText.contains("1.170.250,50"));
+            assertTrue(pdfText.contains("500.000"));
+            assertTrue(pdfText.contains("1.670.250,50"));
+        }
+    }
+
     private static Apartment apartment(Long id, String roomNumber, int floor, String areaSqm) {
         Apartment apt = spy(new Apartment(roomNumber, floor, new BigDecimal(areaSqm), ApartmentType.RESIDENTIAL));
         lenient().when(apt.getId()).thenReturn(id);

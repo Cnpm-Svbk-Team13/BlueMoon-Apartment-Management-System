@@ -196,10 +196,10 @@ public class FinancialReportService {
                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             CellStyle headerStyle = createHeaderStyle(workbook);
             CellStyle boldStyle = createBoldStyle(workbook);
-            CellStyle moneyStyle = createMoneyStyle(workbook);
+            MoneyStyles moneyStyles = createMoneyStyles(workbook);
 
-            writeDebtSheet(workbook.createSheet("Danh sách nợ phí"), report, headerStyle, boldStyle, moneyStyle);
-            writeHistorySheet(workbook.createSheet("Lịch sử thanh toán"), ledgerRows, headerStyle, moneyStyle);
+            writeDebtSheet(workbook.createSheet("Danh sách nợ phí"), report, headerStyle, boldStyle, moneyStyles);
+            writeHistorySheet(workbook.createSheet("Lịch sử thanh toán"), ledgerRows, headerStyle, moneyStyles);
 
             workbook.write(output);
             return output.toByteArray();
@@ -350,19 +350,19 @@ public class FinancialReportService {
                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             CellStyle headerStyle = createHeaderStyle(workbook);
             CellStyle boldStyle = createBoldStyle(workbook);
-            CellStyle moneyStyle = createMoneyStyle(workbook);
+            MoneyStyles moneyStyles = createMoneyStyles(workbook);
 
             writeFundSummarySheet(
                     workbook.createSheet("Tổng hợp Quỹ"),
                     report.summary(),
                     boldStyle,
-                    moneyStyle);
+                    moneyStyles);
             writeFundContributionsSheet(
                     workbook.createSheet("Danh sách đóng góp"),
                     report.summary().publicMode(),
                     report.contributions(),
                     headerStyle,
-                    moneyStyle);
+                    moneyStyles);
 
             workbook.write(output);
             return output.toByteArray();
@@ -526,16 +526,16 @@ public class FinancialReportService {
             DebtReportView report,
             CellStyle headerStyle,
             CellStyle boldStyle,
-            CellStyle moneyStyle) {
+            MoneyStyles moneyStyles) {
         DebtReportSummaryView summary = report.summary();
 
         writeSummaryPair(sheet, 0, "Kỳ báo cáo", formatPeriod(summary.periodMonth(), summary.periodYear()), boldStyle, null);
         writeSummaryPair(sheet, 1, "Tổng số hóa đơn", String.valueOf(summary.totalInvoices()), boldStyle, null);
         writeSummaryPair(sheet, 2, "Số căn đã nộp / còn nợ",
                 summary.paidCount() + " / " + summary.unpaidCount(), boldStyle, null);
-        writeSummaryMoneyPair(sheet, 3, "Tổng phải thu (VNĐ)", summary.totalBilledAmount(), boldStyle, moneyStyle);
-        writeSummaryMoneyPair(sheet, 4, "Tổng đã thu (VNĐ)", summary.totalCollectedAmount(), boldStyle, moneyStyle);
-        writeSummaryMoneyPair(sheet, 5, "Tổng còn nợ (VNĐ)", summary.totalUnpaidAmount(), boldStyle, moneyStyle);
+        writeSummaryMoneyPair(sheet, 3, "Tổng phải thu (VNĐ)", summary.totalBilledAmount(), boldStyle, moneyStyles);
+        writeSummaryMoneyPair(sheet, 4, "Tổng đã thu (VNĐ)", summary.totalCollectedAmount(), boldStyle, moneyStyles);
+        writeSummaryMoneyPair(sheet, 5, "Tổng còn nợ (VNĐ)", summary.totalUnpaidAmount(), boldStyle, moneyStyles);
         writeSummaryPair(sheet, 6, "Tỷ lệ thu (%)", summary.collectionRatePercent().toPlainString() + "%", boldStyle, null);
 
         String[] headers = {
@@ -557,9 +557,7 @@ public class FinancialReportService {
             row.createCell(2).setCellValue(rowData.floorNumber());
             row.createCell(3).setCellValue(rowData.headFullName());
             row.createCell(4).setCellValue(rowData.areaSqm().doubleValue());
-            Cell moneyCell = row.createCell(5);
-            moneyCell.setCellValue(rowData.totalAmount().doubleValue());
-            moneyCell.setCellStyle(moneyStyle);
+            writeMoneyCell(row.createCell(5), rowData.totalAmount(), moneyStyles);
             row.createCell(6).setCellValue(formatDate(rowData.dueDate()));
             row.createCell(7).setCellValue(rowData.overdue() ? "Quá hạn" : "Chưa nộp");
         }
@@ -575,7 +573,7 @@ public class FinancialReportService {
             Sheet sheet,
             List<ApartmentPaymentHistoryRowView> ledgerRows,
             CellStyle headerStyle,
-            CellStyle moneyStyle) {
+            MoneyStyles moneyStyles) {
         String[] headers = {
                 "Mã căn", "Kỳ thu", "Mã hóa đơn", "Số tiền (VNĐ)", "Trạng thái",
                 "Hạn nộp", "Ngày nộp", "Người thu", "Mã biên lai"
@@ -593,9 +591,7 @@ public class FinancialReportService {
             row.createCell(0).setCellValue(item.roomNumber());
             row.createCell(1).setCellValue(formatPeriod(item.periodMonth(), item.periodYear()));
             row.createCell(2).setCellValue(item.invoiceCode());
-            Cell moneyCell = row.createCell(3);
-            moneyCell.setCellValue(item.totalAmount().doubleValue());
-            moneyCell.setCellStyle(moneyStyle);
+            writeMoneyCell(row.createCell(3), item.totalAmount(), moneyStyles);
             row.createCell(4).setCellValue(item.paymentStatus() == PaymentStatus.PAID ? "Đã nộp" : "Chưa nộp");
             row.createCell(5).setCellValue(formatDate(item.dueDate()));
             row.createCell(6).setCellValue(formatDateTime(item.paidAt()));
@@ -624,14 +620,19 @@ public class FinancialReportService {
     }
 
     private static void writeSummaryMoneyPair(
-            Sheet sheet, int rowIndex, String label, BigDecimal amount, CellStyle labelStyle, CellStyle moneyStyle) {
+            Sheet sheet, int rowIndex, String label, BigDecimal amount, CellStyle labelStyle, MoneyStyles moneyStyles) {
         Row row = sheet.createRow(rowIndex);
         Cell labelCell = row.createCell(0);
         labelCell.setCellValue(label);
         labelCell.setCellStyle(labelStyle);
-        Cell valueCell = row.createCell(1);
-        valueCell.setCellValue(amount.doubleValue());
-        valueCell.setCellStyle(moneyStyle);
+        writeMoneyCell(row.createCell(1), amount, moneyStyles);
+    }
+
+    private static void writeMoneyCell(Cell cell, BigDecimal amount, MoneyStyles moneyStyles) {
+        BigDecimal normalized = amount.setScale(2, RoundingMode.HALF_UP);
+        boolean hasFraction = hasFraction(normalized);
+        cell.setCellValue(normalized.doubleValue());
+        cell.setCellStyle(hasFraction ? moneyStyles.decimalStyle() : moneyStyles.integerStyle());
     }
 
     private void addPdfHeader(
@@ -823,11 +824,16 @@ public class FinancialReportService {
         return style;
     }
 
-    private static CellStyle createMoneyStyle(XSSFWorkbook workbook) {
-        CellStyle style = workbook.createCellStyle();
+    private static MoneyStyles createMoneyStyles(XSSFWorkbook workbook) {
         DataFormat format = workbook.createDataFormat();
-        style.setDataFormat(format.getFormat("#,##0"));
-        return style;
+        CellStyle integerStyle = workbook.createCellStyle();
+        integerStyle.setDataFormat(format.getFormat("#,##0"));
+        CellStyle decimalStyle = workbook.createCellStyle();
+        decimalStyle.setDataFormat(format.getFormat("#,##0.00"));
+        return new MoneyStyles(integerStyle, decimalStyle);
+    }
+
+    private record MoneyStyles(CellStyle integerStyle, CellStyle decimalStyle) {
     }
 
     private static BaseFont loadVietnameseFont() throws IOException, DocumentException {
@@ -855,10 +861,17 @@ public class FinancialReportService {
     }
 
     private static String formatMoney(BigDecimal amount) {
+        BigDecimal normalized = amount.setScale(2, RoundingMode.HALF_UP);
         DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.ROOT);
         symbols.setGroupingSeparator('.');
-        DecimalFormat formatter = new DecimalFormat("#,##0", symbols);
-        return formatter.format(amount.setScale(0, RoundingMode.HALF_UP));
+        symbols.setDecimalSeparator(',');
+        boolean hasFraction = hasFraction(normalized);
+        DecimalFormat formatter = new DecimalFormat(hasFraction ? "#,##0.00" : "#,##0", symbols);
+        return formatter.format(hasFraction ? normalized : normalized.setScale(0, RoundingMode.UNNECESSARY));
+    }
+
+    private static boolean hasFraction(BigDecimal normalizedAmount) {
+        return normalizedAmount.stripTrailingZeros().scale() > 0;
     }
 
     private CampaignFund validateFundFilter(FundReportFilterForm filter) {
@@ -935,7 +948,7 @@ public class FinancialReportService {
             Sheet sheet,
             FundReportSummaryView summary,
             CellStyle boldStyle,
-            CellStyle moneyStyle) {
+            MoneyStyles moneyStyles) {
         writeSummaryPair(sheet, 0, "Đợt vận động", formatFundScope(summary), boldStyle, null);
         writeSummaryPair(sheet, 1, "Khoảng thời gian", formatDateRange(summary.fromDate(), summary.toDate()),
                 boldStyle, null);
@@ -945,7 +958,7 @@ public class FinancialReportService {
                 summary.publicMode() ? "Công khai sảnh (Ẩn CCCD/SĐT - NĐ 13/2023)" : "Đối soát nội bộ",
                 boldStyle, null);
         writeSummaryMoneyPair(sheet, 4, "Tổng số tiền đã thu (VNĐ)",
-                summary.totalCollectedAmount(), boldStyle, moneyStyle);
+                summary.totalCollectedAmount(), boldStyle, moneyStyles);
         writeSummaryPair(sheet, 5, "Số lượt đóng góp", String.valueOf(summary.contributionCount()),
                 boldStyle, null);
         writeSummaryPair(sheet, 6, "Số căn hộ tham gia",
@@ -965,7 +978,7 @@ public class FinancialReportService {
             boolean publicMode,
             List<FundContributionRowView> rows,
             CellStyle headerStyle,
-            CellStyle moneyStyle) {
+            MoneyStyles moneyStyles) {
         String[] headers = publicMode
                 ? new String[]{"STT", "Mã căn", "Họ và tên", "Đợt vận động", "Số tiền (VNĐ)"}
                 : new String[]{"STT", "Mã căn", "Tầng", "Đợt vận động", "Họ và tên",
@@ -987,9 +1000,7 @@ public class FinancialReportService {
                 row.createCell(1).setCellValue(item.roomNumber());
                 row.createCell(2).setCellValue(item.displayName());
                 row.createCell(3).setCellValue(item.fundName());
-                Cell moneyCell = row.createCell(4);
-                moneyCell.setCellValue(item.amount().doubleValue());
-                moneyCell.setCellStyle(moneyStyle);
+                writeMoneyCell(row.createCell(4), item.amount(), moneyStyles);
             } else {
                 row.createCell(0).setCellValue(stt++);
                 row.createCell(1).setCellValue(item.roomNumber());
@@ -998,9 +1009,7 @@ public class FinancialReportService {
                 row.createCell(4).setCellValue(item.displayName());
                 row.createCell(5).setCellValue(item.headNationalId() != null ? item.headNationalId() : "—");
                 row.createCell(6).setCellValue(item.headPhone() != null ? item.headPhone() : "—");
-                Cell moneyCell = row.createCell(7);
-                moneyCell.setCellValue(item.amount().doubleValue());
-                moneyCell.setCellStyle(moneyStyle);
+                writeMoneyCell(row.createCell(7), item.amount(), moneyStyles);
                 row.createCell(8).setCellValue(formatPaymentMethod(item.paymentMethod()));
                 row.createCell(9).setCellValue(item.receiptCode() != null ? item.receiptCode() : "—");
                 row.createCell(10).setCellValue(formatDateTime(item.contributedAt()));
