@@ -1,4 +1,12 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // Đồng bộ chế độ công khai sảnh với kết quả lọc và đường dẫn xuất báo cáo.
+    document.querySelectorAll("[data-public-mode-toggle]").forEach((toggle) => {
+        toggle.addEventListener("change", () => {
+            const form = toggle.closest("form");
+            if (form) form.requestSubmit();
+        });
+    });
+
     // 1. Flash message auto-hide
     const flashMessages = document.querySelectorAll(".flash-message");
     flashMessages.forEach((msg) => {
@@ -493,5 +501,66 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
         validateFeePrice(false);
+    }
+    
+    // FE-S4-01: Validate campaign dates and voluntary fund collection amount.
+    const fundForm = document.querySelector("[data-fund-form]");
+    if (fundForm) {
+        const startDate = fundForm.querySelector("#startDate");
+        const endDate = fundForm.querySelector("#endDate");
+        const amount = fundForm.querySelector("#targetAmount");
+
+        const clearDateErrors = () => {
+            if (startDate) startDate.setCustomValidity("");
+            if (endDate) endDate.setCustomValidity("");
+        };
+
+        [startDate, endDate].forEach((field) => {
+            if (field) field.addEventListener("change", clearDateErrors);
+        });
+
+        if (amount) {
+            amount.addEventListener("input", () => {
+                amount.setCustomValidity("");
+                amount.classList.remove("field-invalid");
+            });
+        }
+
+        fundForm.addEventListener("submit", (event) => {
+            let valid = true;
+            clearDateErrors();
+            if (startDate?.value && endDate?.value && endDate.value < startDate.value) {
+                endDate.setCustomValidity("Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.");
+                valid = false;
+            }
+            if (amount?.value !== "" && amount && Number(amount.value) < 0) {
+                amount.setCustomValidity("Mục tiêu vận động không được âm.");
+                amount.classList.add("field-invalid");
+                valid = false;
+            }
+            if (!valid) {
+                event.preventDefault();
+                fundForm.reportValidity();
+            }
+        });
+    }
+
+    const contributionForm = document.querySelector("[data-fund-contribution-form]");
+    if (contributionForm) {
+        const amount = contributionForm.querySelector("#amount");
+        if (amount) {
+            amount.addEventListener("input", () => {
+                amount.setCustomValidity("");
+                amount.classList.remove("field-invalid");
+            });
+            contributionForm.addEventListener("submit", (event) => {
+                if (amount.value !== "" && Number(amount.value) < 0) {
+                    amount.setCustomValidity("Số tiền đóng góp không được âm.");
+                    amount.classList.add("field-invalid");
+                    event.preventDefault();
+                    amount.reportValidity();
+                }
+            });
+        }
     }
 });

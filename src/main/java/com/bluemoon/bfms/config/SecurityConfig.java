@@ -98,8 +98,12 @@ public class SecurityConfig {
                     return;
                 }
                 if (authentication.getAuthorities().stream()
-                        .anyMatch(authority -> authority.getAuthority().equals("ROLE_CASHIER")
-                                || authority.getAuthority().equals("ROLE_RESIDENT"))) {
+                        .anyMatch(authority -> authority.getAuthority().equals("ROLE_CASHIER"))) {
+                    response.sendRedirect(request.getContextPath() + "/cashier/payments");
+                    return;
+                }
+                if (authentication.getAuthorities().stream()
+                        .anyMatch(authority -> authority.getAuthority().equals("ROLE_RESIDENT"))) {
                     response.sendRedirect(request.getContextPath() + "/portal");
                     return;
                 }

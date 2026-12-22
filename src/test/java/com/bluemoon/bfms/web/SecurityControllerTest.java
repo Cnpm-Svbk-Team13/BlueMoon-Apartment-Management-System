@@ -469,12 +469,20 @@ class SecurityControllerTest {
     }
 
     @Test
-    void validLoginRedirectsCashierToPortal() throws Exception {
+    void validLoginRedirectsCashierToPayments() throws Exception {
         mvc.perform(post("/login").with(csrf())
                         .param("username", "cashier_test")
                         .param("password", "Password@123"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/portal"));
+                .andExpect(redirectedUrl("/cashier/payments"));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 503, username = "cashier_test", authorities = "ROLE_CASHIER")
+    void rootRedirectsCashierToPayments() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cashier/payments"));
     }
 
     @Test

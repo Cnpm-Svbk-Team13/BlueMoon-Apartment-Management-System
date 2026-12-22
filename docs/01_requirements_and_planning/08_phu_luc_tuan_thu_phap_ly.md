@@ -51,7 +51,6 @@ Hệ thống phần mềm quản lý chung cư BlueMoon được thiết kế v�
 - **Quy định áp dụng:** Nghị định số 13/2023/NĐ-CP ngày 17/04/2023 của Chính phủ về bảo vệ dữ liệu cá nhân (Personal Data Protection Decree).
 - **Yêu cầu tích hợp vào phần mềm:**
   1. **Bảo mật thông tin nhạy cảm:** Số Căn cước công dân (CCCD), Số điện thoại cá nhân và chi tiết nhân thân của cư dân là dữ liệu cá nhân cơ bản/nhạy cảm cần được bảo vệ nghiêm ngặt, chỉ những tài khoản BQT có thẩm quyền (`ROLE_ADMIN`, `ROLE_ACCOUNTANT`) mới được xem đầy đủ trong nội bộ quản trị.
-  2. **Chế độ công khai sảnh (Public Mode):** Khi trích xuất, in ấn bảng kê tổng kết hoặc niêm yết danh sách căn hộ đóng góp quỹ từ thiện tại bảng tin công cộng sảnh tòa nhà (`RAW-028`, `US-010`), hệ thống bắt buộc phải cung cấp tùy chọn "Chế độ công khai" (Public Mode) để tự động che mặt nạ (masking) thông tin định danh:
-     - Số CCCD được che dạng: `001080****34`.
-     - Số điện thoại được che dạng: `0912****22`.
-     - Danh sách công khai chỉ hiển thị Mã căn hộ, Họ tên đại diện và Số tiền ủng hộ minh bạch, bảo đảm tối đa quyền riêng tư của cư dân theo đúng quy định pháp luật.
+  2. **Chế độ công khai sảnh (Public Mode):** Khi hiển thị, trích xuất hoặc in ấn bảng kê danh sách căn hộ đóng góp quỹ tự nguyện tại bảng tin công cộng sảnh tòa nhà (`RAW-028`, `US-010`), hệ thống bắt buộc cung cấp tùy chọn **"Chế độ công khai" (Public Mode)** để **ẩn/loại bỏ hoàn toàn** các trường định danh nhạy cảm thay vì chỉ che một phần:
+     - **Tầng xử lý (`Service`/`DTO`):** Tự động xóa (`null`) toàn bộ Số CCCD chủ hộ, Số điện thoại chủ hộ và Mã phiếu thu nội bộ trước khi trả dữ liệu ra giao diện hoặc tệp kết xuất.
+     - **Giao diện HTML và tệp xuất Excel (`.xlsx`) / PDF (`.pdf`):** Ẩn/bỏ hoàn toàn các cột CCCD, Số điện thoại (trên HTML chỉ hiển thị `Mã căn`, `Tầng`, `Người đóng góp`, `Số tiền (VNĐ)`, `Thời gian`; trên Excel/PDF công khai chỉ xuất `STT`, `Mã căn`, `Họ và tên`, `Đợt vận động`, `Số tiền`), bảo đảm tối đa nguyên tắc tối thiểu hóa dữ liệu và quyền riêng tư của cư dân theo Nghị định 13/2023/NĐ-CP.
