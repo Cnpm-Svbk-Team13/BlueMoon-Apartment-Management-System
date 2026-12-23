@@ -1,0 +1,65 @@
+@startuml act_thu_phi_bat_buoc
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+skinparam ActivityDiamondBorderColor #B45309
+skinparam ArrowColor #334155
+skinparam SwimlaneBorderColor #64748B
+skinparam SwimlaneTitleBackgroundColor #E2E8F0
+
+title Quy trình thu phí bắt buộc và gạch nợ tại quầy (To-Be)
+
+|Cư dân / Người nộp|
+start
+:Đến quầy đọc mã căn hộ\nvà nộp tiền phí tháng;
+
+|Thủ quỹ / Kế toán|
+:Tra cứu căn hộ theo mã phòng\n(ví dụ: P1204);
+
+|Hệ thống BlueMoon|
+:Truy vấn danh sách hóa đơn\ntrạng thái UNPAID của căn hộ;
+
+if (Có hóa đơn chưa thanh toán?) then (Không)
+    :Hiển thị thông báo\n"Căn hộ không còn nợ phí";
+    stop
+else (Có)
+    :Hiển thị chi tiết bảng kê\n(Phí dịch vụ + Phí quản lý);
+endif
+
+|Thủ quỹ / Kế toán|
+:Kiểm tra số tiền thực thu,\nnhập tên người nộp & phương thức\n(Tiền mặt / Chuyển khoản);
+:Nhấn "Xác nhận gạch nợ";
+
+|Hệ thống BlueMoon|
+:Mở giao dịch ACID\n(@Transactional);
+
+|Cơ sở dữ liệu|
+:Kiểm tra trạng thái UNPAID\nvà khóa lạc quan (@Version);
+
+if (Version khớp & chưa PAID?) then (Không — Xung đột đồng thời)
+    :Hủy giao dịch (ROLLBACK)\nkhông tạo biên lai trùng;
+    |Hệ thống BlueMoon|
+    :Báo lỗi xung đột thanh toán,\nyêu cầu tải lại trạng thái hóa đơn;
+    stop
+else (Có)
+    |Cơ sở dữ liệu|
+    :Cập nhật invoices:\npayment_status = PAID, version + 1;
+    :Thêm bản ghi receipts\n(MANDATORY_FEE, chỉ trỏ invoice_id);
+    :Ghi nhận audit_logs;
+    :Cam kết giao dịch (COMMIT);
+endif
+
+|Hệ thống BlueMoon|
+:Sinh tệp biên lai PDF\nđộc lập cho khoản phí bắt buộc;
+
+|Thủ quỹ / Kế toán|
+:In biên lai và ký xác nhận;
+
+|Cư dân / Người nộp|
+:Nhận biên lai thu phí\nvà kết thúc giao dịch;
+stop
+@enduml

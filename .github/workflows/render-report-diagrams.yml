@@ -1,0 +1,74 @@
+name: Render Final Report PlantUML Diagrams
+
+on:
+  push:
+    branches:
+      - docs/final-report
+      - main
+    paths:
+      - 'docs/04_final_report/diagrams/**/*.puml'
+      - '.github/workflows/render-report-diagrams.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-report-diagrams-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-diagrams:
+    name: Render docs/04_final_report/diagrams/*.puml to figures/*.png
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Graphviz and UTF-8 fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz fonts-liberation fonts-dejavu-core
+          java -version
+          dot -V
+
+      - name: Download latest PlantUML
+        run: |
+          curl -fsSL -L -o /tmp/plantuml.jar \
+            https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar
+          java -jar /tmp/plantuml.jar -version
+
+      - name: Render all PlantUML diagrams
+        run: |
+          set -euo pipefail
+          base_src="docs/04_final_report/diagrams"
+          base_out="docs/04_final_report/figures"
+          count=0
+          if [ -d "$base_src" ]; then
+            while IFS= read -r -d '' file; do
+              rel_dir="$(dirname "${file#${base_src}/}")"
+              if [ "$rel_dir" = "." ]; then
+                abs_target_dir="$PWD/$base_out"
+              else
+                abs_target_dir="$PWD/$base_out/$rel_dir"
+              fi
+              mkdir -p "$abs_target_dir"
+              echo "Rendering $file -> $abs_target_dir"
+              java -Djava.awt.headless=true -jar /tmp/plantuml.jar -charset UTF-8 -tpng -o "$abs_target_dir" "$file"
+              count=$((count + 1))
+            done < <(find "$base_src" -type f -name '*.puml' -print0 | sort -z)
+          fi
+          echo "Successfully rendered $count PlantUML diagram(s)."
+
+      - name: Commit and push rendered PNGs
+        run: |
+          if [ -n "$(git status --porcelain docs/04_final_report/figures/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add docs/04_final_report/figures/
+            git commit -m "chore(report): auto-render PlantUML diagrams [skip ci]"
+            git push
+          else
+            echo "No changes in docs/04_final_report/figures/ to commit."
+          fi
