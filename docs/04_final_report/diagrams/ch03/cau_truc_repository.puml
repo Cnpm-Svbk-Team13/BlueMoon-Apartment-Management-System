@@ -1,0 +1,55 @@
+@startsalt
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 15
+skinparam defaultFontColor #172033
+skinparam titleFontColor #1E3A8A
+skinparam titleFontSize 20
+skinparam shadowing false
+
+title Cấu trúc repository BlueMoon BFMS
+
+{
+{T
++ <b>BlueMoon-BFMS</b>
+++ <b>.github/workflows</b>
++++ verify.yml
+++ <b>database</b>
++++ schema.sql
++++ permissions.sql
++++ seed_data.sql
++++ migrations
+++++ 002_sprint2_3_4_schema.sql
+++++ 002_sprint2_3_4_permissions.sql
+++++ 002_sprint2_3_4_seed.sql
++++ tests
+++ <b>docs</b>
++++ 01_requirements_and_planning
++++ 02_design_and_architecture
++++ 03_operations_and_guides
++++ 04_final_report
++++ sprints
++++ PROJECT_CONVENTIONS.md
+++ <b>src/main/java/com/bluemoon/bfms</b>
++++ config
++++ controller
++++ dto
++++ model
++++ repository
++++ security
++++ service
+++ <b>src/main/resources</b>
++++ templates
++++ static
++++ fonts
++++ application.yml
+++ <b>src/test</b>
++++ java
++++ resources
+++ docker-compose.yml
+++ pom.xml
+++ mvnw / mvnw.cmd
+++ README.md
+}
+}
+@endsalt
