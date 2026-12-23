@@ -32,7 +32,7 @@ Bảng `invoices` lưu bảng kê công nợ hàng tháng của các khoản ph�
 | Tên trường | Kiểu dữ liệu | Bắt buộc | Khóa, ràng buộc | Mô tả | Ví dụ |
 |---|---|---|---|---|---|
 | `id` | `BIGSERIAL` | Có | `PK` | Khóa chính tự tăng | `101` |
-| `invoice_code` | `VARCHAR(50)` | Có | `UNIQUE`, `CHECK` viết hoa, không rỗng | Mã hóa đơn duy nhất | `INV-202612-P1204` |
+| `invoice_code` | `VARCHAR(50)` | Có | `UNIQUE`, `CHECK` viết hoa, không rỗng | Mã hóa đơn duy nhất (`BILL-YYYYMM-<apartmentId>`) | `BILL-202612-12` |
 | `apartment_id` | `BIGINT` | Có | `FK -> apartments(id)` `RESTRICT`, `UQ(apartment_id, period_month, period_year)` | Căn hộ phát sinh hóa đơn | `12` |
 | `period_month` | `INTEGER` | Có | `CHECK (1..12)` | Tháng của kỳ thu | `12` |
 | `period_year` | `INTEGER` | Có | `CHECK (2020..2100)` | Năm của kỳ thu | `2026` |
@@ -72,7 +72,7 @@ Bảng `receipts` là chốt chặn cuối cùng bảo đảm tính tách bạch
 | Tên trường | Kiểu dữ liệu | Bắt buộc | Khóa, ràng buộc | Mô tả | Ví dụ |
 |---|---|---|---|---|---|
 | `id` | `BIGSERIAL` | Có | `PK` | Khóa chính tự tăng | `301` |
-| `receipt_code` | `VARCHAR(50)` | Có | `UNIQUE`, `CHECK` viết hoa, không rỗng | Mã chứng từ duy nhất | `RCP-M-202612-001` |
+| `receipt_code` | `VARCHAR(50)` | Có | `UNIQUE`, `CHECK` viết hoa, không rỗng | Mã chứng từ duy nhất (`REC-INV-<id>` / `REC-FUND-<id>`) | `REC-INV-101` |
 | `receipt_type` | `VARCHAR(20)` | Có | `CHECK IN ('MANDATORY_FEE', 'VOLUNTARY_FUND')` | Phân loại biên lai bắt buộc hay phiếu xác nhận quỹ | `MANDATORY_FEE` |
 | `invoice_id` | `BIGINT` | Có điều kiện | `UNIQUE`, `FK -> invoices(id)` `RESTRICT`, `CHECK XOR` | Chỉ có giá trị khi `receipt_type = 'MANDATORY_FEE'` | `101` |
 | `fund_contribution_id` | `BIGINT` | Có điều kiện | `UNIQUE`, `FK -> fund_contributions(id)` `RESTRICT`, `CHECK XOR` | Chỉ có giá trị khi `receipt_type = 'VOLUNTARY_FUND'` | `NULL` |
@@ -91,8 +91,8 @@ Nhóm áp dụng chiến lược **phòng thủ theo chiều sâu (Defense-in-De
 | Quy tắc | Bảo đảm bởi cơ sở dữ liệu | Bảo đảm bởi mã nguồn |
 |---|---|---|
 | **Định mức phí bắt buộc (TT 02/2016/TT-BXD) & chính xác tiền tệ** | Kiểu `DECIMAL(12,2)`; `chk_fee_types_unit_price_bounds` (`SERVICE_MANDATORY`: $2.500$–$16.500$, `MANAGEMENT_MANDATORY`: $\ge 7.000$); `amount = ROUND(quantity * unit_price, 2)` trên `invoice_items`. | Toàn bộ phép tính dùng `BigDecimal` (`RoundingMode.HALF_UP`); `@Valid` kiểm tra DTO; `BillingService` bảo đảm mỗi hóa đơn phát hành có $\ge 1$ dòng `invoice_items` trong `@Transactional`. |
-| **Chống thanh toán trùng (Double-payment)** | `UNIQUE (invoice_id)` trên `receipts`; cột `version BIGINT`; `chk_invoices_payment_consistency` đồng bộ `PAID` với `paid_at`/`paid_by_user_id`. | Annotation `@Version` trên entity `Invoice` kết hợp `@Transactional(rollbackFor = Exception.class)` trong `payBill`; bắt `ObjectOptimisticLockingFailureException` để trả thông báo xung đột. |
+| **Chống thanh toán trùng (Double-payment)** | `UNIQUE (invoice_id)` trên `receipts`; cột `version BIGINT`; `chk_invoices_payment_consistency` đồng bộ `PAID` với `paid_at`/`paid_by_user_id`. | Annotation `@Version` trên entity `Invoice` kết hợp `@Transactional(rollbackFor = Exception.class)` trong `PaymentService.payInvoice` (kiểm tra `expectedVersion`, gọi `invoices.flush()`); bắt `ObjectOptimisticLockingFailureException` tại `CashierController` để trả thông báo xung đột. |
 | **Tách biệt quỹ tự nguyện (NĐ 93/2021/NĐ-CP)** | Hai bảng độc lập `campaign_funds` / `fund_contributions` (`amount >= 0`); `chk_receipts_xor_source` cấm một biên lai gắn đồng thời cả `invoice_id` và `fund_contribution_id`. | Tách riêng service thu phí bắt buộc và service ghi nhận ủng hộ; báo cáo nợ phí tuyệt đối không truy vấn `fund_contributions`; xuất hai mẫu PDF chứng từ riêng biệt. |
 | **Tuân thủ Luật Cư trú 2020 & định danh CCCD** | `UNIQUE (national_id)` kèm regex `^[0-9]{12}$`; `chk_residents_dates` bắt buộc `TAM_TRU`/`TAM_VANG` có `end_date >= start_date`; partial unique index `uq_active_household_per_apt`; deferred trigger `trg_residents_head`. | Validate định dạng CCCD/SĐT và khoảng ngày ở tầng DTO/Service; ghi vết biến động cư trú và ảnh chụp chủ hộ (`JSONB`) trong cùng giao dịch. |
 | **Tính bất biến chứng từ & nhật ký (`append-only`)** | Trigger `trg_receipts_append_only`, `trg_audit_logs_append_only`, `trg_head_history_append_only` chặn `UPDATE/DELETE/TRUNCATE`; `permissions.sql` thu hồi hoàn toàn quyền `DELETE` của `bluemoon_app`. | Repository của các bảng bất biến không cung cấp hàm xóa/sửa; tài khoản nghỉ việc chỉ đánh dấu `is_active = FALSE` thay vì xóa bản ghi. |
-| **Bảo vệ dữ liệu cá nhân công khai (NĐ 13/2023/NĐ-CP)** | Tách định danh cá nhân vào bảng `persons` và kiểm soát truy cập ở mức ứng dụng (không lưu mật khẩu dạng rõ). | Chế độ `Public Mode` trong tầng Service/Export tự động che 4 chữ số giữa của CCCD và SĐT khi xuất danh sách công khai quỹ; không trả mật khẩu băm ra view. |
+| **Bảo vệ dữ liệu cá nhân công khai (NĐ 13/2023/NĐ-CP)** | Tách định danh cá nhân vào bảng `persons` và kiểm soát truy cập ở mức ứng dụng (không lưu mật khẩu dạng rõ). | Chế độ `Public Mode` trong `FinancialReportService.getFundReport` gán `null` (ẩn hoàn toàn) CCCD, SĐT chủ hộ, phương thức nộp, mã phiếu xác nhận, lọc ẩn dòng đóng góp $0$ VNĐ và chỉ xuất 5 cột công khai trên Excel/PDF; không trả mật khẩu băm ra view. |

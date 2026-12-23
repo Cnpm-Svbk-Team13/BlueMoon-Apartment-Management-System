@@ -48,7 +48,7 @@ if (Version khớp & chưa PAID?) then (Không — Xung đột đồng thời)
 else (Có)
     |Cơ sở dữ liệu|
     :Cập nhật invoices:\npayment_status = PAID, version + 1;
-    :Thêm bản ghi receipts\n(MANDATORY_FEE, chỉ trỏ invoice_id);
+    :Thêm bản ghi receipts\n(MANDATORY_FEE, mã REC-INV-<id>);
     :Ghi nhận audit_logs;
     :Cam kết giao dịch (COMMIT);
 endif
