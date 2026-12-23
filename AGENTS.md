@@ -124,7 +124,7 @@ You are an expert pair programmer assisting Team 13 in designing and implementin
 - Canonical decisions: `docs/PROJECT_CONVENTIONS.md`. Stories/AC: `docs/01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md`; traceability: `07_traceability_matrix_va_quan_ly_rui_ro.md` in the same directory.
 - Schema: `database/schema.sql`; Sprint: `docs/KE_HOACH_CHI_TIET_SPRINT_1.md`; issue/task details: `docs/sprints/sprint-1/github_issues_backlog.md`.
 - Sơn and Hoà review each other's PRs. Other authors need approval by at least one of them. No self-approval; CI passing does not replace human review.
-- Use `$bluemoon-docs-audit` for documentation consistency, `$bluemoon-sprint-task` for task decomposition, and `$bluemoon-verification` for verification/reporting when applicable. Read their `.agents/skills/<name>/SKILL.md` entrypoints.
+- Use `$bluemoon-docs-audit` for documentation consistency, `$bluemoon-sprint-task` for task decomposition, `$bluemoon-verification` for verification/reporting, and `$bluemoon-report-writing` whenever drafting, editing, or reviewing any file under `docs/04_final_report/`. Read their `.agents/skills/<name>/SKILL.md` entrypoints.
 - Build/test changes: run `./mvnw --batch-mode --no-transfer-progress clean verify` (`.\\mvnw.cmd` on Windows). Sprint acceptance additionally requires `verify -Psprint1-quality` and the business/UAT checklist. Scope is Service + Controller line coverage >=85%.
 - PostgreSQL DDL/constraints require PostgreSQL verification; H2 smoke tests prove only isolated framework startup.
 - Report separately: designed, implemented, executed, accepted. Record commands, test counts and unverified limits. A successful scaffold build does not prove Sprint completion.
