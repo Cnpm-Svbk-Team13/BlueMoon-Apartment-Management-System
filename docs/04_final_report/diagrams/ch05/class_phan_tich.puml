@@ -1,0 +1,164 @@
+@startuml class_phan_tich
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam PackageBorderColor #64748B
+skinparam PackageBackgroundColor #FFFFFF
+skinparam ArrowColor #334155
+hide circle
+hide methods
+
+title Biểu đồ lớp phân tích (Mô hình miền thực thể — BlueMoon BFMS)
+
+package "Quản trị & Truy vết" {
+  class "Cá Nhân" as CaNhan {
+    họTên
+    sốCCCD
+    sốĐiệnThoại
+    email
+    ngàySinh
+    giớiTính
+    /nhómTuổi
+  }
+
+  class "Tài Khoản" as TaiKhoan {
+    tênĐăngNhập
+    vaiTrò
+    sốLầnSaiMậtKhẩu
+    thờiĐiểmKhóaĐến
+    đangHoạtĐộng
+  }
+
+  class "Nhật Ký Hệ Thống" as NhatKy {
+    hànhĐộng
+    đốiTượngTácĐộng
+    chiTiếtThayĐổi
+    địaChỉIP
+    thờiĐiểmGhiNhận
+  }
+}
+
+package "Căn hộ & Nhân khẩu" {
+  class "Căn Hộ" as CanHo {
+    mãPhòng
+    sốTầng
+    diệnTíchThôngThủy
+    loạiCănHộ
+    trạngTháiSửDụng
+  }
+
+  class "Hộ Gia Đình" as HoGiaDinh {
+    mãSổHộKhẩu
+    ngàyChuyểnĐến
+    ngàyChuyểnĐi
+    trạngTháiHộ
+  }
+
+  class "Nhân Khẩu" as NhanKhau {
+    quanHệVớiChủHộ
+    trạngTháiCưTrú
+    ngàyBắtĐầu
+    ngàyKếtThúc
+  }
+
+  class "Giấy Tờ Cư Trú" as GiayTo {
+    loạiGiấyTờ
+    tênTệpGốc
+    địnhDạngTệp
+    dungLượng
+    thờiĐiểmTảiLên
+  }
+
+  class "Lịch Sử Chủ Hộ" as LichSuChuHo {
+    ảnhChụpChủHộCũ
+    ảnhChụpChủHộMới
+    thờiĐiểmThayĐổi
+  }
+}
+
+package "Phí bắt buộc & Quỹ tự nguyện" {
+  class "Loại Phí Bắt Buộc" as LoaiPhi {
+    mãPhí
+    tênPhí
+    nhómPhí
+    đơnGiáTheoM2
+    đangÁpDụng
+  }
+
+  class "Hóa Đơn Tháng" as HoaDon {
+    mãHóaĐơn
+    thángKỳThu
+    nămKỳThu
+    diệnTíchTạiKỳThu
+    /tổngTiềnPhảiThu
+    trạngTháiThanhToán
+    hạnThanhToán
+    thờiĐiểmThanhToán
+  }
+
+  class "Chi Tiết Hóa Đơn" as ChiTietHD {
+    tênKhoảnThu
+    diệnTíchÁpDụng
+    đơnGiáÁpDụng
+    /thànhTiền
+  }
+
+  class "Đợt Vận Động Quỹ" as DotQuy {
+    mãQuỹ
+    tênQuỹ
+    ngàyBắtĐầu
+    ngàyKếtThúc
+    mụcĐích
+    tổChứcTiếpNhận
+    /tổngTiềnĐãQuyGóp
+    trạngTháiĐợt
+  }
+
+  class "Đóng Góp Tự Nguyện" as DongGop {
+    tênNgườiỦngHộ
+    sốTiềnỦngHộ
+    phươngThứcNộp
+    thờiĐiểmỦngHộ
+  }
+
+  class "Chứng Từ Thu Tiền" as ChungTu {
+    mãChứngTừ
+    loạiChứngTừ
+    tênNgườiNộp
+    sốTiềnThựcThu
+    phươngThứcThanhToán
+    thờiĐiểmPhátHành
+  }
+}
+
+CaNhan "1" -- "0..1" TaiKhoan : gắn định danh
+TaiKhoan "0..1" -- "0..*" NhatKy : tạo nhật ký
+
+CanHo "1" -- "0..*" HoGiaDinh : lưu lịch sử hộ\n(tối đa 1 đang ở)
+CaNhan "1" -- "0..*" HoGiaDinh : làm chủ hộ
+HoGiaDinh "1" *-- "1..*" NhanKhau : gồm thành viên
+CaNhan "1" -- "0..1" NhanKhau : cư trú hiện tại
+NhanKhau "1" -- "0..*" GiayTo : đính kèm
+HoGiaDinh "1" *-- "0..*" LichSuChuHo : lưu lịch sử đổi
+
+CanHo "1" -- "0..*" HoaDon : phát sinh theo tháng
+HoaDon "1" *-- "1..*" ChiTietHD : gồm các dòng phí
+LoaiPhi "1" -- "0..*" ChiTietHD : áp dụng biểu phí
+
+CanHo "1" -- "0..*" DongGop : tự nguyện ủng hộ
+DotQuy "1" -- "0..*" DongGop : tiếp nhận đóng góp
+
+HoaDon "0..1" -- "0..1" ChungTu : xuất biên lai bắt buộc\n{XOR}
+DongGop "0..1" -- "0..1" ChungTu : xuất phiếu xác nhận quỹ\n{XOR}
+
+note bottom of ChungTu
+  Ràng buộc {XOR}: Mỗi Chứng Từ Thu Tiền chỉ gắn với
+  DUY NHẤT một Hóa Đơn Tháng (phí bắt buộc)
+  HOẶC một Đóng Góp Tự Nguyện (quỹ tùy tâm).
+end note
+@enduml

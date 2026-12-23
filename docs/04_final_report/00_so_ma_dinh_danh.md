@@ -95,7 +95,10 @@
 
 | Mã | Tên ngắn | Nguồn | Người phụ trách |
 |---|---|---|---|
-|  |  |  |  |
+| MT-01 | Số hóa toàn diện hồ sơ căn hộ, hộ gia đình và biến động cư trú tuân thủ Luật Cư trú 2020 | Ch1 (`01_tong_quan.md`), `03_tuyen_ngon_du_an.md` | Sơn |
+| MT-02 | Tự động hóa lập bảng kê phí bắt buộc theo diện tích thông thủy và gạch nợ an toàn giao dịch | Ch1 (`01_tong_quan.md`), `03_tuyen_ngon_du_an.md` | Sơn |
+| MT-03 | Tách biệt tuyệt đối quỹ đóng góp tự nguyện (NĐ 93/2021) và bảo vệ dữ liệu cá nhân công khai (NĐ 13/2023) | Ch1 (`01_tong_quan.md`), `08_phu_luc_tuan_thu_phap_ly.md` | Sơn |
+| MT-04 | Đảm bảo chất lượng kỹ thuật, bảo mật phân quyền RBAC và khả năng truy vết 100% ở phiên bản v1.0 | Ch1 (`01_tong_quan.md`), `AGENTS.md` | Sơn |
 
 ## 6. Epic (`EP-01`…)
 
