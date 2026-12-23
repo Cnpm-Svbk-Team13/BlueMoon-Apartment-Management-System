@@ -48,6 +48,13 @@
                 </form>
             </section>
 
+            <th:block th:object="${fundContributionForm}">
+                <div class="alert alert-error" role="alert"
+                     th:if="${(q == null or #strings.isEmpty(q.strip()) or #lists.isEmpty(apartments)) and #fields.hasAnyErrors()}">
+                    <p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p>
+                </div>
+            </th:block>
+
             <section class="form-panel fund-contribution-panel"
                      th:if="${q != null and !#strings.isEmpty(q.strip())}">
                 <div class="form-section-heading">

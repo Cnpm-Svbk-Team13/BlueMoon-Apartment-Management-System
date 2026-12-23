@@ -92,7 +92,7 @@
                     <span class="summary-icon icon-green">₫</span>
                     <div>
                         <span class="summary-label">Tổng đã thu</span>
-                        <strong th:text="|${#numbers.formatDecimal(fundSummary.totalCollectedAmount, 1, 'COMMA', 0, 'POINT')} đ|">0 đ</strong>
+                        <strong th:text="|${#numbers.formatDecimal(fundSummary.totalCollectedAmount, 1, 'COMMA', fundSummary.totalCollectedAmount.stripTrailingZeros().scale() > 0 ? 2 : 0, 'POINT')} đ|">0 đ</strong>
                     </div>
                 </div>
                 <div class="summary-card">
@@ -152,7 +152,7 @@
                             <td th:text="${row.displayName}">Nguyễn Văn A</td>
                             <td th:if="${!filter.publicMode}" th:text="${row.headNationalId ?: '—'}">001099887766</td>
                             <td th:if="${!filter.publicMode}" th:text="${row.headPhone ?: '—'}">0977665544</td>
-                            <td th:text="|${#numbers.formatDecimal(row.amount, 1, 'COMMA', 0, 'POINT')} đ|">1.000.000 đ</td>
+                            <td th:text="|${#numbers.formatDecimal(row.amount, 1, 'COMMA', row.amount.stripTrailingZeros().scale() > 0 ? 2 : 0, 'POINT')} đ|">1.000.000 đ</td>
                             <td th:if="${!filter.publicMode}" th:switch="${row.paymentMethod != null ? row.paymentMethod.name() : ''}">
                                 <span th:case="'CASH'">Tiền mặt</span>
                                 <span th:case="'BANK_TRANSFER'">Chuyển khoản</span>
