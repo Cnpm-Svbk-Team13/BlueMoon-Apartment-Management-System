@@ -94,10 +94,12 @@ class ReceiptPdfServiceTest extends BaseUnitTest {
         assertTrue(text.contains("Người thu: thuquy"));
         assertTrue(text.contains(method == PaymentMethod.CASH ? "Hình thức: Tiền mặt" : "Hình thức: Chuyển khoản"));
         assertTrue(text.contains("Phí dịch vụ"));
-        assertTrue(text.contains("400000.00"));
+        assertTrue(text.contains("400.000"));
         assertTrue(text.contains("Phí quản lý"));
-        assertTrue(text.contains("560000.00"));
-        assertTrue(text.contains("Tổng tiền: 960000.00 VNĐ"));
+        assertTrue(text.contains("560.000"));
+        assertTrue(text.contains("Tổng tiền: 960.000 VNĐ"));
+        assertTrue(text.contains("NGƯỜI NỘP TIỀN"));
+        assertTrue(text.contains("THỦ QUỸ"));
     }
 
     @Test
@@ -120,7 +122,9 @@ class ReceiptPdfServiceTest extends BaseUnitTest {
         assertTrue(text.contains("Mã căn: P.701"));
         assertTrue(text.contains("Chủ hộ hiện tại: —"));
         assertTrue(text.contains("Hình thức: Tiền mặt"));
-        assertTrue(text.contains("Tổng tiền: 400000.00 VNĐ"));
+        assertTrue(text.contains("Tổng tiền: 400.000 VNĐ"));
+        assertTrue(text.contains("NGƯỜI NỘP TIỀN"));
+        assertTrue(text.contains("THỦ QUỸ"));
     }
 
     @Test
@@ -187,11 +191,54 @@ class ReceiptPdfServiceTest extends BaseUnitTest {
         assertTrue(text.contains("Đợt vận động: Quỹ Vì Người Nghèo"));
         assertTrue(text.contains("Mã căn: P.602"));
         assertTrue(text.contains("Người nộp: Lê Bình Mẫu"));
-        assertTrue(text.contains("Số tiền: 0.00 VNĐ"));
+        assertTrue(text.contains("Số tiền: 0 VNĐ"));
         assertTrue(text.contains(method == PaymentMethod.CASH ? "Hình thức: Tiền mặt" : "Hình thức: Chuyển khoản"));
         assertTrue(text.contains("Xin cảm ơn sự ủng hộ tự nguyện của quý cư dân."));
+        assertTrue(text.contains("NGƯỜI NỘP TIỀN"));
+        assertTrue(text.contains("THỦ QUỸ"));
         assertFalse(text.contains("nợ phí"));
         assertFalse(text.contains("Diện tích (m²)"));
+    }
+
+    @Test
+    void exportReceiptsPreserveFractionalVndDecimalsAndGroupingSeparators() throws Exception {
+        User cashier = cashier();
+        Apartment apartment = apartment(7L, "P.603");
+        CampaignFund fund = new CampaignFund(
+                "FUND-FRAC-01", "Quỹ Khuyến Học",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
+                "Khuyến học", "BQT", new BigDecimal("10000000.00"), cashier);
+        FundContribution contribution = new FundContribution(
+                fund, apartment, "Nguyễn An", new BigDecimal("100000.50"), PaymentMethod.CASH, null, cashier);
+        ReflectionTestUtils.setField(contribution, "id", 2L);
+        Receipt voluntary = Receipt.forVoluntaryContribution("REC-FUND-2", contribution);
+        ReflectionTestUtils.setField(voluntary, "issuedAt",
+                OffsetDateTime.of(2026, 12, 16, 8, 30, 0, 0, ZoneOffset.UTC));
+
+        when(payments.requireCashier(10L)).thenReturn(cashier);
+        when(receipts.findByReceiptCodeAndReceiptType("REC-FUND-2", ReceiptType.VOLUNTARY_FUND))
+                .thenReturn(Optional.of(voluntary));
+
+        String voluntaryText = extractValidPdfText(service().exportVoluntaryReceipt("REC-FUND-2", 10L));
+        assertTrue(voluntaryText.contains("Số tiền: 100.000,50 VNĐ"));
+        assertTrue(voluntaryText.contains("NGƯỜI NỘP TIỀN"));
+        assertTrue(voluntaryText.contains("THỦ QUỸ"));
+
+        Invoice invoice = paidInvoice(44L, apartment, cashier);
+        Receipt mandatory = Receipt.forMandatoryInvoice(
+                "REC-INV-44", invoice, "Nguyễn An", new BigDecimal("100000.50"), PaymentMethod.CASH, cashier);
+        List<InvoiceItem> feeItems = List.of(
+                feeItem(invoice, "PHI_DV", "Phí dịch vụ", "1250.00", "100000.50"));
+        when(receipts.findByReceiptCode("REC-INV-44")).thenReturn(Optional.of(mandatory));
+        when(households.findByApartmentIdAndStatus(7L, HouseholdStatus.ACTIVE)).thenReturn(Optional.empty());
+        when(items.findAllByInvoice_IdOrderByIdAsc(44L)).thenReturn(feeItems);
+
+        String mandatoryText = extractValidPdfText(service().exportMandatoryReceipt("REC-INV-44", 10L));
+        assertTrue(mandatoryText.contains("1.250"));
+        assertTrue(mandatoryText.contains("100.000,50"));
+        assertTrue(mandatoryText.contains("Tổng tiền: 100.000,50 VNĐ"));
+        assertTrue(mandatoryText.contains("NGƯỜI NỘP TIỀN"));
+        assertTrue(mandatoryText.contains("THỦ QUỸ"));
     }
 
     /** TC-STATE-04a — US-009 AC 4, XOR: Chặn thiếu quyền, mã không tồn tại và truy xuất chéo loại biên lai. */

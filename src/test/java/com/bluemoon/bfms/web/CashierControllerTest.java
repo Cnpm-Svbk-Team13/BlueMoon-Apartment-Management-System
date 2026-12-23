@@ -109,6 +109,12 @@ class CashierControllerTest {
         mvc.perform(payment(invoice).with(auth).with(csrf())).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").value(
                         "Hóa đơn đã thay đổi hoặc đã được thanh toán. Vui lòng tải lại."));
+        mvc.perform(payment(invoice).with(auth).with(csrf())
+                        .header("Accept", "text/html,application/xhtml+xml"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cashier/payments?q=P.601"))
+                .andExpect(flash().attribute("errorMessage",
+                        "Hóa đơn đã thay đổi hoặc đã được thanh toán. Vui lòng tải lại."));
         mvc.perform(payment(invoice).with(auth)).andExpect(status().isForbidden());
 
         for (int count = 0; count < 2; count++) {
@@ -120,7 +126,9 @@ class CashierControllerTest {
                 String text = new PdfTextExtractor(reader).getTextFromPage(1);
                 assertTrue(text.contains("PHIẾU THU PHÍ BẮT BUỘC"));
                 assertTrue(text.contains("Nguyễn An"));
-                assertTrue(text.contains("400000.00"));
+                assertTrue(text.contains("400.000"));
+                assertTrue(text.contains("NGƯỜI NỘP TIỀN"));
+                assertTrue(text.contains("THỦ QUỸ"));
             } finally {
                 reader.close();
             }
