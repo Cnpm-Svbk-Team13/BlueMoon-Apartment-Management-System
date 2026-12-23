@@ -212,6 +212,34 @@ class CashierControllerTest extends BaseTest {
         }
 
         @Test
+        void payRedirectsWithFlashErrorOnConflictWhenClientAcceptsHtml() throws Exception {
+                User cashier = activeAccount(UserRole.ROLE_CASHIER);
+                Invoice invoice = createUnpaidInvoice(fixtures.apartment(), 12, 2026);
+                paymentService.payInvoice(
+                                invoice.getId(), paymentForm(0L, PaymentMethod.CASH, "Nguyễn Văn An"), cashier.getId(),
+                                "127.0.0.1");
+                entityManager.flush();
+                entityManager.clear();
+
+                long receiptCountBefore = receiptRepository.count();
+
+                mockMvc.perform(post("/cashier/payments/{invoiceId}/pay", invoice.getId())
+                                .with(authOf(cashier))
+                                .with(csrf())
+                                .header(HttpHeaders.ACCEPT, MediaType.TEXT_HTML_VALUE)
+                                .param("expectedVersion", "0")
+                                .param("paymentMethod", "CASH")
+                                .param("payerName", "Nguyễn Văn An")
+                                .param("q", "P.602"))
+                                .andExpect(status().is3xxRedirection())
+                                .andExpect(redirectedUrl("/cashier/payments?q=P.602"))
+                                .andExpect(flash().attribute("errorMessage",
+                                                "Hóa đơn đã thay đổi hoặc đã được thanh toán. Vui lòng tải lại."));
+
+                assertEquals(receiptCountBefore, receiptRepository.count());
+        }
+
+        @Test
         void payReturnsNotFoundWhenInvoiceDoesNotExist() throws Exception {
                 User cashier = activeAccount(UserRole.ROLE_CASHIER);
 

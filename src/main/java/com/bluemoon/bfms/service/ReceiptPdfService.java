@@ -7,13 +7,16 @@ import com.bluemoon.bfms.model.ReceiptType;
 import com.bluemoon.bfms.repository.HouseholdRepository;
 import com.bluemoon.bfms.repository.InvoiceItemRepository;
 import com.bluemoon.bfms.repository.ReceiptRepository;
+import com.lowagie.text.Chunk;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
+import com.lowagie.text.Element;
 import com.lowagie.text.Font;
 import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
 import com.lowagie.text.pdf.BaseFont;
+import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import org.springframework.core.io.ClassPathResource;
@@ -22,6 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -71,6 +78,7 @@ public class ReceiptPdfService {
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             BaseFont baseFont = loadFont();
             Font text = new Font(baseFont, 11);
+            Font bold = new Font(baseFont, 11, Font.BOLD);
             Font title = new Font(baseFont, 16, Font.BOLD);
             Document document = new Document(PageSize.A4);
             PdfWriter.getInstance(document, output);
@@ -98,11 +106,12 @@ public class ReceiptPdfService {
                 for (var fee : fees) {
                     table.addCell(new Phrase(fee.getItemName(), text));
                     table.addCell(new Phrase(fee.getQuantity().toPlainString(), text));
-                    table.addCell(new Phrase(fee.getUnitPrice().toPlainString(), text));
-                    table.addCell(new Phrase(fee.getAmount().toPlainString(), text));
+                    table.addCell(new Phrase(formatMoney(fee.getUnitPrice()), text));
+                    table.addCell(new Phrase(formatMoney(fee.getAmount()), text));
                 }
                 document.add(table);
-                document.add(new Paragraph("Tổng tiền: " + receipt.getTotalAmount().toPlainString() + " VNĐ", text));
+                document.add(new Paragraph("Tổng tiền: " + formatMoney(receipt.getTotalAmount()) + " VNĐ", text));
+                addReceiptSignatures(document, text, bold);
             } finally {
                 document.close();
             }
@@ -138,6 +147,7 @@ public class ReceiptPdfService {
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             BaseFont baseFont = loadFont();
             Font text = new Font(baseFont, 11);
+            Font bold = new Font(baseFont, 11, Font.BOLD);
             Font title = new Font(baseFont, 16, Font.BOLD);
             Document document = new Document(PageSize.A4);
             PdfWriter.getInstance(document, output);
@@ -157,7 +167,7 @@ public class ReceiptPdfService {
                 document.add(new Paragraph("Đợt vận động: " + contribution.getFund().getFundName(), text));
                 document.add(new Paragraph("Mã căn: " + contribution.getApartment().getRoomNumber(), text));
                 document.add(new Paragraph("Người nộp: " + receipt.getPayerName(), text));
-                document.add(new Paragraph("Số tiền: " + receipt.getTotalAmount().toPlainString() + " VNĐ", text));
+                document.add(new Paragraph("Số tiền: " + formatMoney(receipt.getTotalAmount()) + " VNĐ", text));
                 document.add(new Paragraph("Hình thức: " + (receipt.getPaymentMethod() == PaymentMethod.CASH
                         ? "Tiền mặt" : "Chuyển khoản"), text));
                 document.add(new Paragraph("Người thu: " + receipt.getIssuedBy().getUsername(), text));
@@ -165,6 +175,7 @@ public class ReceiptPdfService {
                     document.add(new Paragraph("Ngày thu: " + RECEIPT_TIME.format(receipt.getIssuedAt()), text));
                 }
                 document.add(new Paragraph("Xin cảm ơn sự ủng hộ tự nguyện của quý cư dân.", text));
+                addReceiptSignatures(document, text, bold);
             } finally {
                 document.close();
             }
@@ -172,5 +183,38 @@ public class ReceiptPdfService {
         } catch (IOException | DocumentException exception) {
             throw new IllegalStateException("Không thể tạo PDF. Vui lòng thử tải lại phiếu xác nhận.", exception);
         }
+    }
+
+    private static void addReceiptSignatures(Document document, Font normal, Font bold) throws DocumentException {
+        PdfPTable sigTable = new PdfPTable(new float[]{1f, 1f});
+        sigTable.setWidthPercentage(100);
+        sigTable.setSpacingBefore(18);
+        sigTable.addCell(signatureCell("NGƯỜI NỘP TIỀN", normal, bold));
+        sigTable.addCell(signatureCell("THỦ QUỸ", normal, bold));
+        document.add(sigTable);
+    }
+
+    private static PdfPCell signatureCell(String heading, Font normal, Font bold) {
+        Phrase phrase = new Phrase();
+        phrase.add(new Chunk(heading, bold));
+        phrase.add(new Chunk("\n(Ký, ghi rõ họ tên)", normal));
+        PdfPCell cell = new PdfPCell(phrase);
+        cell.setBorder(0);
+        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        return cell;
+    }
+
+    private static String formatMoney(BigDecimal amount) {
+        BigDecimal normalized = amount.setScale(2, RoundingMode.HALF_UP);
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.ROOT);
+        symbols.setGroupingSeparator('.');
+        symbols.setDecimalSeparator(',');
+        boolean hasFraction = hasFraction(normalized);
+        DecimalFormat formatter = new DecimalFormat(hasFraction ? "#,##0.00" : "#,##0", symbols);
+        return formatter.format(hasFraction ? normalized : normalized.setScale(0, RoundingMode.UNNECESSARY));
+    }
+
+    private static boolean hasFraction(BigDecimal normalizedAmount) {
+        return normalizedAmount.stripTrailingZeros().scale() > 0;
     }
 }
