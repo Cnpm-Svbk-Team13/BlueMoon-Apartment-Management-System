@@ -383,7 +383,9 @@ class FundControllerTest extends BaseTest {
             assertTrue(text.contains("PHIẾU XÁC NHẬN ỦNG HỘ TỰ NGUYỆN"));
             assertTrue(text.contains(receiptCode));
             assertTrue(text.contains(penthouseRoom));
-            assertTrue(text.contains("0.00 VNĐ"));
+            assertTrue(text.contains("Số tiền: 0 VNĐ"));
+            assertTrue(text.contains("NGƯỜI NỘP TIỀN"));
+            assertTrue(text.contains("THỦ QUỸ"));
             assertFalse(text.contains("m²"));
             assertFalse(text.toLowerCase().contains("nợ phí"));
         } finally {

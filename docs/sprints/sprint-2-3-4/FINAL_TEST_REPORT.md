@@ -1,12 +1,12 @@
 # Báo cáo Kiểm thử Tổng hợp Phát hành v1.0 (Sprint 1 – Sprint 4) — BlueMoon BFMS (Team 13)
 
 > **Phạm vi:** Báo cáo kiểm thử tổng hợp cho toàn bộ phát hành **BlueMoon BFMS v1.0** xuyên suốt 4 Sprint (`US-001` → `US-011`, `US-SEC-01`, `US-SEC-02`, `NFR-02`, `NFR-03`).
-> **Thời điểm chạy tổng hợp cuối:** `2026-12-23 13:24:20 +07:00` (JDK `25.0.5+8-LTS`, Spring Boot `3.5.16`, Windows 11).
+> **Thời điểm chạy tổng hợp cuối:** `2026-12-23 13:52:19 +07:00` (JDK `25.0.5+8-LTS`, Spring Boot `3.5.16`, Windows 11).
 > **Kết quả Quality Gate cuối (`-Psprint1-quality` + PostgreSQL thật):**
-> - **Surefire toàn bộ mã nguồn v1.0:** **537 / 537 PASS** (`0 Failures`, `0 Errors`, `0 Skipped` trên **44** lớp kiểm thử, gồm **529/529 PASS** trên H2/Mockito/MockMvc và **8/8 PASS** trên PostgreSQL thật).
-> - **JaCoCo (`target/site/jacoco/jacoco.csv`, 44 lớp `service` + `controller`):** **`93.02%`** (`2,547 / 2,738` dòng — **ĐẠT chuẩn `>= 85%`**).
->   - `com.bluemoon.bfms.service` (32 lớp): **`95.81%`** (`1,991 / 2,078` dòng).
->   - `com.bluemoon.bfms.controller` (12 lớp): **`84.24%`** (`556 / 660` dòng).
+> - **Surefire toàn bộ mã nguồn v1.0:** **539 / 539 PASS** (`0 Failures`, `0 Errors`, `0 Skipped` trên **44** lớp kiểm thử, gồm **531/531 PASS** trên H2/Mockito/MockMvc và **8/8 PASS** trên PostgreSQL thật).
+> - **JaCoCo (`target/site/jacoco/jacoco.csv`, 44 lớp `service` + `controller`):** **`93.10%`** (`2,579 / 2,770` dòng — **ĐẠT chuẩn `>= 85%`**).
+>   - `com.bluemoon.bfms.service` (32 lớp): **`95.87%`** (`2,017 / 2,104` dòng).
+>   - `com.bluemoon.bfms.controller` (12 lớp): **`84.38%`** (`562 / 666` dòng).
 
 ---
 
@@ -40,10 +40,10 @@
 
 ### 1.1. Đối chiếu tiêu chí kiểm thử phát hành v1.0
 
-| Tiêu chí chất lượng phát hành v1.0 | Trạng thái cục bộ | Bằng chứng thực thi (`2026-12-23 13:24:20 +07:00`) |
+| Tiêu chí chất lượng phát hành v1.0 | Trạng thái cục bộ | Bằng chứng thực thi (`2026-12-23 13:52:19 +07:00`) |
 |---|:---:|---|
-| Phủ kiểm thử tự động toàn bộ 4 phân hệ nghiệp vụ (`US-001` → `US-011`, `US-SEC-01`, `US-SEC-02`) trên các tầng Unit, Service, Controller/MockMvc và DB. | **Đạt** | **44** lớp kiểm thử với **537 / 537 PASS** (`0 Failures`, `0 Errors`, `0 Skipped`), bao phủ đồng bộ từ hạ tầng, xác thực, cư dân, thu phí bắt buộc đến quỹ tự nguyện và báo cáo tài chính. |
-| Chạy `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify -Psprint1-quality` trên toàn bộ mã nguồn v1.0 đạt `BUILD SUCCESS`, JaCoCo `Service + Controller >= 85%`. | **Đạt** | **BUILD SUCCESS**; JaCoCo gộp `Service + Controller` (44 lớp) đạt **`93.02%`** (`2,547 / 2,738` dòng `>= 85%`). |
+| Phủ kiểm thử tự động toàn bộ 4 phân hệ nghiệp vụ (`US-001` → `US-011`, `US-SEC-01`, `US-SEC-02`) trên các tầng Unit, Service, Controller/MockMvc và DB. | **Đạt** | **44** lớp kiểm thử với **539 / 539 PASS** (`0 Failures`, `0 Errors`, `0 Skipped`), bao phủ đồng bộ từ hạ tầng, xác thực, cư dân, thu phí bắt buộc đến quỹ tự nguyện và báo cáo tài chính. |
+| Chạy `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify -Psprint1-quality` trên toàn bộ mã nguồn v1.0 đạt `BUILD SUCCESS`, JaCoCo `Service + Controller >= 85%`. | **Đạt** | **BUILD SUCCESS**; JaCoCo gộp `Service + Controller` (44 lớp) đạt **`93.10%`** (`2,579 / 2,770` dòng `>= 85%`). |
 | Chạy lại toàn bộ bộ kiểm thử trên PostgreSQL thật (`Sprint1PostgresTest`, `PaymentConcurrencyPostgresTest`, `VoluntaryFundPostgresTest`). | **Đạt** | **8 / 8 PASS** trên schema PostgreSQL 14 bảng với role `bluemoon_app`, xác nhận toàn vẹn đồng thời, khóa lạc quan `@Version`, quyền append-only và truy vấn lọc có tham số `null`. |
 
 ### 1.2. Tổng hợp kết quả kiểm thử xuyên suốt 4 Sprint
@@ -52,11 +52,11 @@
 |---|---|---:|---:|---:|---:|---:|
 | **Sprint 1** | Hạ tầng H2/PG, Đăng nhập CFG, Căn hộ Decision Table, Bảo mật & Chủ hộ (`US-001`, `US-SEC-01/02`, `NFR-02`) | 15 | 158 | **158** | 0 | 0 |
 | **Sprint 2** | Quản lý Cư dân, Luật Cư trú, Tài liệu đính kèm, Lọc & Xuất Excel/PDF (`US-002`, `US-003`, `US-004`, `NFR-02`) | 7 | 59 | **59** | 0 | 0 |
-| **Sprint 3** | Biểu phí TT 02/2016, Lập bảng kê `BigDecimal`, Gạch nợ `@Version` & RBAC Thủ quỹ (`US-005`, `US-006`, `US-007`) | 12 | 150 | **150** | 0 | 0 |
+| **Sprint 3** | Biểu phí TT 02/2016, Lập bảng kê `BigDecimal`, Gạch nợ `@Version` & RBAC Thủ quỹ (`US-005`, `US-006`, `US-007`) | 12 | 152 | **152** | 0 | 0 |
 | **Sprint 4** | Quỹ tự nguyện `0 VNĐ` (NĐ 93/2021), Báo cáo công nợ & Public Mode (NĐ 13/2023) (`US-008` → `US-011`) | 10 | 170 | **170** | 0 | 0 |
-| **Tổng v1.0** | **Toàn bộ hệ thống BlueMoon BFMS v1.0 (H2 + Mockito + MockMvc + PostgreSQL thật)** | **44** | **537** | **537** | **0** | **0** |
+| **Tổng v1.0** | **Toàn bộ hệ thống BlueMoon BFMS v1.0 (H2 + Mockito + MockMvc + PostgreSQL thật)** | **44** | **539** | **539** | **0** | **0** |
 
-> *Ghi chú phân bổ:* Lớp `ReceiptPdfServiceTest` (9/9 PASS) kiểm thử cả phiếu thu phí bắt buộc (5 ca) và phiếu xác nhận ủng hộ tự nguyện / kiểm tra XOR chéo loại (4 ca), được tính 1 lần ở dòng Sprint 3 để tổng số lớp và lượt chạy không bị đếm trùng.
+> *Ghi chú phân bổ:* Lớp `ReceiptPdfServiceTest` (10/10 PASS) kiểm thử cả phiếu thu phí bắt buộc, phiếu xác nhận ủng hộ tự nguyện / kiểm tra XOR chéo loại và định dạng số tiền thập phân, được tính 1 lần ở dòng Sprint 3 để tổng số lớp và lượt chạy không bị đếm trùng.
 
 ---
 
@@ -69,13 +69,13 @@
 ```
 
 - **Môi trường:** JDK `25.0.5+8-LTS`, Spring Boot `3.5.16`, Surefire `3.0.2`, kèm biến môi trường `BLUEMOON_PG_TEST_URL` trỏ tới CSDL PostgreSQL cô lập (role `bluemoon_app`) để kích hoạt toàn bộ 3 lớp kiểm thử PostgreSQL trong cùng lượt chạy.
-- **Kết quả Surefire:** `Tests run: 537, Failures: 0, Errors: 0, Skipped: 0` trên **44** lớp báo cáo (**BUILD SUCCESS**). *(Khi chạy không cấu hình `BLUEMOON_PG_TEST_URL`, 529 ca pass và đúng 8 ca PostgreSQL được bỏ qua có chủ đích.)*
+- **Kết quả Surefire:** `Tests run: 539, Failures: 0, Errors: 0, Skipped: 0` trên **44** lớp báo cáo (**BUILD SUCCESS**). *(Khi chạy không cấu hình `BLUEMOON_PG_TEST_URL`, 531 ca pass và đúng 8 ca PostgreSQL được bỏ qua có chủ đích.)*
 
 ### 2.2. Bảng độ bao phủ JaCoCo toàn bộ mã nguồn v1.0 (`target/site/jacoco/jacoco.csv`)
 
 | Gói / Lớp trọng tâm | Line Covered / Total | Line Coverage | Branch Covered / Total |
 |---|---:|---:|---:|
-| **`com.bluemoon.bfms.service` (toàn gói — 32 lớp)** | **1,991 / 2,078** | **95.81%** | **779 / 970** (`80.31%`) |
+| **`com.bluemoon.bfms.service` (toàn gói — 32 lớp)** | **2,017 / 2,104** | **95.87%** | **785 / 976** (`80.43%`) |
 | — `ApartmentService` *(Sprint 1)* | `96 / 97` | **98.97%** | `52 / 60` (`86.67%`) |
 | — `HouseholdHeadService` *(Sprint 1)* | `94 / 98` | **95.92%** | `52 / 62` (`83.87%`) |
 | — `AuthService` *(Sprint 1)* | `70 / 74` | **94.59%** | `41 / 48` (`85.42%`) |
@@ -88,11 +88,11 @@
 | — `BillingService` *(Sprint 3)* | `106 / 106` | **100.00%** | `36 / 36` (`100.00%`) |
 | — `PaymentService` *(Sprint 3)* | `57 / 57` | **100.00%** | `40 / 40` (`100.00%`) |
 | — `FeeTypeService` *(Sprint 3)* | `106 / 108` | **98.15%** | `50 / 50` (`100.00%`) |
-| — `ReceiptPdfService` *(Sprint 3 & 4)* | `83 / 91` | **91.21%** | `17 / 18` (`94.44%`) |
+| — `ReceiptPdfService` *(Sprint 3 & 4)* | `109 / 117` | **93.16%** | `23 / 24` (`95.83%`) |
 | — `CampaignFundService` *(Sprint 4)* | `57 / 57` | **100.00%** | `18 / 18` (`100.00%`) |
 | — `FundContributionService` *(Sprint 4)* | `31 / 31` | **100.00%** | `10 / 10` (`100.00%`) |
 | — `FinancialReportService` *(Sprint 4)* | `658 / 679` | **96.91%** | `227 / 248` (`91.53%`) |
-| **`com.bluemoon.bfms.controller` (toàn gói — 12 lớp)** | **556 / 660** | **84.24%** | **98 / 173** (`56.65%`) |
+| **`com.bluemoon.bfms.controller` (toàn gói — 12 lớp)** | **562 / 666** | **84.38%** | **103 / 181** (`56.91%`) |
 | — `CurrentUserModelAdvice` *(Dùng chung)* | `27 / 29` | **93.10%** | `13 / 20` (`65.00%`) |
 | — `PortalController` *(Dùng chung)* | `8 / 11` | **72.73%** | `5 / 8` (`62.50%`) |
 | — `HouseholdHeadController` *(Sprint 1)* | `46 / 50` | **92.00%** | `14 / 16` (`87.50%`) |
@@ -100,12 +100,12 @@
 | — `ApartmentController` *(Sprint 1)* | `38 / 42` | **90.48%** | `9 / 14` (`64.29%`) |
 | — `AdminController` *(Sprint 1)* | `85 / 108` | **78.70%** | `10 / 14` (`71.43%`) |
 | — `ResidentController` *(Sprint 2)* | `111 / 113` | **98.23%** | `14 / 16` (`87.50%`) |
-| — `CashierController` *(Sprint 3)* | `36 / 36` | **100.00%** | `7 / 8` (`87.50%`) |
+| — `CashierController` *(Sprint 3)* | `42 / 42` | **100.00%** | `12 / 16` (`75.00%`) |
 | — `BillingController` *(Sprint 3)* | `33 / 56` | **58.93%** | `8 / 26` (`30.77%`) |
 | — `FeeTypeController` *(Sprint 3)* | `4 / 45` | **8.89%** | `0 / 8` (`0.00%`) |
 | — `FundController` *(Sprint 4)* | `66 / 66` | **100.00%** | `9 / 10` (`90.00%`) |
 | — `ReportController` *(Sprint 4)* | `80 / 80` | **100.00%** | `6 / 8` (`75.00%`) |
-| **TỔNG GỘP `Service + Controller` (Quality Gate `>= 85%`)** | **2,547 / 2,738** | **93.02%** | **877 / 1,143** (`76.73%`) |
+| **TỔNG GỘP `Service + Controller` (Quality Gate `>= 85%`)** | **2,579 / 2,770** | **93.10%** | **888 / 1,157** (`76.75%`) |
 
 > *Ghi chú phạm vi đo:* Theo quy ước dự án (`pom.xml`, profile `-Psprint1-quality`), ngưỡng nghiệm thu là Line Coverage gộp trên hai gói `com.bluemoon.bfms.service` và `com.bluemoon.bfms.controller` `>= 85%`.
 
@@ -117,12 +117,12 @@ Toàn bộ các lớp kiểm thử yêu cầu PostgreSQL thật (kích hoạt qu
 
 | Lớp kiểm thử PostgreSQL | Sprint | Số ca | Kết quả | Thời gian | Nội dung đã xác minh trên PostgreSQL thật |
 |---|:---:|---:|:---:|---:|---|
-| `Sprint1PostgresTest` | S1 | 2 | **2/2 PASS** | `0.206 s` | (1) Đua tạo trùng số phòng bị chặn bởi `apartments_room_number_key` (`SQLState 23505`), chỉ giữ đúng 1 phòng.<br>(2) Đua gán/thay chủ hộ giữ đúng 1 hộ `ACTIVE` và lịch sử hợp lệ. |
-| `PaymentConcurrencyPostgresTest` | S3 | 4 | **4/4 PASS** | `1.987 s` | (1) `CyclicBarrier` ép 2 luồng đua gạch nợ 1 hóa đơn → đúng 1 thắng, 1 `ObjectOptimisticLockingFailureException`, đúng 1 `Receipt`.<br>(2) Lặp đua 5 hóa đơn liên tiếp giữa Thủ quỹ và Kế toán đều nhất quán.<br>(3) Chặn gạch nợ lại hóa đơn `PAID` ở cả version cũ và hiện tại.<br>(4) Xác minh `CHECK` XOR, `DECIMAL(12,2)` và quyền `bluemoon_app` chặn `UPDATE`/`DELETE` trên `receipts` (`SQLState 42501`). |
-| `VoluntaryFundPostgresTest` | S4 | 2 | **2/2 PASS** | `0.175 s` | (1) Truy vấn lọc báo cáo quỹ với các tham số `null` chạy sạch trên PostgreSQL + Hibernate 6 (không lỗi typed-null).<br>(2) Xác minh `CHECK (amount >= 0)`, ghi nhận `0.00 VNĐ` không lọt báo cáo nợ `US-011`, `CHECK` XOR `receipts`, và quyền append-only `bluemoon_app`. |
-| **Tổng PostgreSQL thật** | — | **8** | **8/8 PASS** | **2.368 s** | **0 Failures, 0 Errors, 0 Skipped** |
+| `Sprint1PostgresTest` | S1 | 2 | **2/2 PASS** | `0.229 s` | (1) Đua tạo trùng số phòng bị chặn bởi `apartments_room_number_key` (`SQLState 23505`), chỉ giữ đúng 1 phòng.<br>(2) Đua gán/thay chủ hộ giữ đúng 1 hộ `ACTIVE` và lịch sử hợp lệ. |
+| `PaymentConcurrencyPostgresTest` | S3 | 4 | **4/4 PASS** | `1.771 s` | (1) `CyclicBarrier` ép 2 luồng đua gạch nợ 1 hóa đơn → đúng 1 thắng, 1 `ObjectOptimisticLockingFailureException`, đúng 1 `Receipt`.<br>(2) Lặp đua 5 hóa đơn liên tiếp giữa Thủ quỹ và Kế toán đều nhất quán.<br>(3) Chặn gạch nợ lại hóa đơn `PAID` ở cả version cũ và hiện tại.<br>(4) Xác minh `CHECK` XOR, `DECIMAL(12,2)` và quyền `bluemoon_app` chặn `UPDATE`/`DELETE` trên `receipts` (`SQLState 42501`). |
+| `VoluntaryFundPostgresTest` | S4 | 2 | **2/2 PASS** | `0.202 s` | (1) Truy vấn lọc báo cáo quỹ với các tham số `null` chạy sạch trên PostgreSQL + Hibernate 6 (không lỗi typed-null).<br>(2) Xác minh `CHECK (amount >= 0)`, ghi nhận `0.00 VNĐ` không lọt báo cáo nợ `US-011`, `CHECK` XOR `receipts`, và quyền append-only `bluemoon_app`. |
+| **Tổng PostgreSQL thật** | — | **8** | **8/8 PASS** | **2.202 s** | **0 Failures, 0 Errors, 0 Skipped** |
 
-> **Phân biệt H2 vs PostgreSQL:** Các bộ kiểm thử H2/Mockito/MockMvc (529 ca) chứng minh logic nghiệp vụ, `SecurityFilterChain`, RBAC, CSRF, binding DTO, Thymeleaf và xuất `.xlsx`/`.pdf` cô lập; còn các ràng buộc DDL, `CHECK`, partial unique index, advisory lock, `@Version` optimistic locking thật, quyền `bluemoon_app` và truy vấn tham số `null` được xác minh riêng bằng 8 ca trên PostgreSQL thật. *(Các kiểm thử Testcontainers `-Ppostgres-it` như `FixtureSmokeIT` 10/10 và `PaymentConcurrencyPostgresIT` 1/1 đã được xác minh riêng ở các chặng trước và không nằm trong lệnh `-Psprint1-quality` mặc định lần này.)*
+> **Phân biệt H2 vs PostgreSQL:** Các bộ kiểm thử H2/Mockito/MockMvc (531 ca) chứng minh logic nghiệp vụ, `SecurityFilterChain`, RBAC, CSRF, binding DTO, Thymeleaf và xuất `.xlsx`/`.pdf` cô lập; còn các ràng buộc DDL, `CHECK`, partial unique index, advisory lock, `@Version` optimistic locking thật, quyền `bluemoon_app` và truy vấn tham số `null` được xác minh riêng bằng 8 ca trên PostgreSQL thật. *(Các kiểm thử Testcontainers `-Ppostgres-it` như `FixtureSmokeIT` 10/10 và `PaymentConcurrencyPostgresIT` 1/1 đã được xác minh riêng ở các chặng trước và không nằm trong lệnh `-Psprint1-quality` mặc định lần này.)*
 
 ---
 
@@ -150,7 +150,7 @@ Toàn bộ các lớp kiểm thử yêu cầu PostgreSQL thật (kích hoạt qu
 
 | # | Bất biến nghiệp vụ & Căn cứ pháp lý | Bằng chứng kiểm thử | Kết quả |
 |---:|---|---|:---:|
-| **1** | **Tách biệt tuyệt đối Quỹ tự nguyện** *(NĐ 93/2021/NĐ-CP)*: cho phép `0 VNĐ`, không nhân `m²`, không gộp nợ bắt buộc, không phạt, biên lai `VOLUNTARY_FUND` tách biệt (`invoice_id = NULL`). | `FundContributionServiceTest` (54/54), `VoluntaryFundInvariantTest` (3/3), `VoluntaryFundPostgresTest` (2/2), `ReceiptPdfServiceTest` (9/9), `FundControllerTest` (44/44), `ReportControllerTest` (23/23). | **Đạt** |
+| **1** | **Tách biệt tuyệt đối Quỹ tự nguyện** *(NĐ 93/2021/NĐ-CP)*: cho phép `0 VNĐ`, không nhân `m²`, không gộp nợ bắt buộc, không phạt, biên lai `VOLUNTARY_FUND` tách biệt (`invoice_id = NULL`). | `FundContributionServiceTest` (54/54), `VoluntaryFundInvariantTest` (3/3), `VoluntaryFundPostgresTest` (2/2), `ReceiptPdfServiceTest` (10/10), `FundControllerTest` (44/44), `ReportControllerTest` (23/23). | **Đạt** |
 | **2** | **Phí bắt buộc & Chính xác tài chính** *(TT 02/2016/TT-BXD)*: Phí DV `2,500–16,500`, Phí QL `>= 7,000` VNĐ/`m²`/tháng, diện tích `> 0`, `BigDecimal` `DECIMAL(12,2)`, `@Transactional` + `@Version`. | `FeeTypeServiceTest` (40/40), `BillingServiceTest` (31/31), `PaymentServiceTest` (32/32), `PaymentConcurrencyPostgresTest` (4/4). | **Đạt** |
 | **3** | **Tuân thủ Luật Cư trú 2020**: phân loại `Thường trú`/`Tạm trú`/`Tạm vắng`, bắt buộc khoảng ngày hợp lệ cho `Tạm trú`/`Tạm vắng`, CCCD 12 số duy nhất toàn cục. | `ResidentServiceTest` (13/13), `ResidentWebTest` (16/16), `ResidentControllerTest` (14/14). | **Đạt** |
 | **4** | **Bảo vệ dữ liệu cá nhân** *(NĐ 13/2023/NĐ-CP)*: Public Mode ẩn CCCD/SĐT/mã phiếu trên HTML, Excel và PDF đa trang (kể cả hộ cũ `MOVED_OUT`, căn trống, `notes` chứa PII), header `Cache-Control: no-store`. | `FinancialReportServiceTest` (24/24), `ReportControllerTest` (23/23), `VoluntaryFundInvariantTest` (3/3). | **Đạt** |
@@ -220,7 +220,7 @@ Toàn bộ các lớp kiểm thử yêu cầu PostgreSQL thật (kích hoạt qu
 
 ## 7. Chi tiết kiểm thử Sprint 3 — Biểu phí, Tính phí tự động & Gạch nợ (`US-005` → `US-007`)
 
-### 7.1. Danh mục lớp kiểm thử Sprint 3 (12 lớp — 150/150 PASS)
+### 7.1. Danh mục lớp kiểm thử Sprint 3 (12 lớp — 152/152 PASS)
 
 | Lớp kiểm thử | Loại / Môi trường | Số ca | Kết quả |
 |---|---|---:|:---:|
@@ -231,19 +231,19 @@ Toàn bộ các lớp kiểm thử yêu cầu PostgreSQL thật (kích hoạt qu
 | `service.BillingConcurrencyTest` | Concurrency (H2) | 1 | **1/1 PASS** |
 | `web.BillingControllerTest` | Integration (MockMvc + H2) | 2 | **2/2 PASS** |
 | `service.PaymentServiceTest` | Unit test (Mockito) | 32 | **32/32 PASS** |
-| `service.ReceiptPdfServiceTest` | Unit test (Mockito + OpenPDF) | 9 | **9/9 PASS** |
-| `controller.CashierControllerTest` | Integration (MockMvc + Security + H2) | 23 | **23/23 PASS** |
+| `service.ReceiptPdfServiceTest` | Unit test (Mockito + OpenPDF) | 10 | **10/10 PASS** |
+| `controller.CashierControllerTest` | Integration (MockMvc + Security + H2) | 24 | **24/24 PASS** |
 | `controller.CashierPaymentViewTest` | Integration (MockMvc + Thymeleaf + H2) | 1 | **1/1 PASS** |
 | `web.CashierControllerTest` | Integration (MockMvc + H2) | 2 | **2/2 PASS** |
 | `service.PaymentConcurrencyPostgresTest` | Concurrency / Integrity (PostgreSQL thật) | 4 | **4/4 PASS** |
-| **Tổng Sprint 3** | — | **150** | **150/150 PASS** |
+| **Tổng Sprint 3** | — | **152** | **152/152 PASS** |
 
 <details>
-<summary>Xem chi tiết phạm vi kiểm thử Sprint 3 (150/150 PASS)</summary>
+<summary>Xem chi tiết phạm vi kiểm thử Sprint 3 (152/152 PASS)</summary>
 
 - **Biểu phí bắt buộc (`FeeTypeServiceTest`, `MandatoryFeeModelValidationTest` — 44/44 PASS):** Tham số hóa kiểm tra đầy đủ 6 biên đơn giá TT 02/2016/TT-BXD (`2,499.99`, `2,500.00`, `16,500.00`, `16,500.01` cho Phí dịch vụ; `6,999.99`, `7,000.00` cho Phí quản lý), biên `DECIMAL(12,2)`, `scale > 2`, đơn giá `null`/âm, trùng `feeCode` sau chuẩn hóa, kiểm soát `revision` SHA-256 chống ghi đè cũ, bật/tắt `setActive` và fail-fast `actorId`.
 - **Lập bảng kê tự động (`BillingServiceTest`, `BillingConcurrencyTest`, `web.BillingControllerTest`, `MandatoryFeeRepositoryTest` — 35/35 PASS):** Phép nhân `BigDecimal` làm tròn `RoundingMode.HALF_UP` (scale = 2), biên diện tích `0.01 m²`, chỉ tính biểu phí đang hoạt động, chống lập trùng hóa đơn cùng kỳ (idempotent), hạn nộp cuối tháng thường & năm nhuận, cảnh báo căn hộ diện tích `<= 0` hoặc vượt `MAX_INVOICE_AMOUNT`, kiểm tra đồng thời và render màn hình bảng kê.
-- **Thu phí tại quầy, Phiếu thu PDF & Cạnh tranh `@Version` (`PaymentServiceTest`, `ReceiptPdfServiceTest`, `CashierControllerTest`, `CashierPaymentViewTest`, `web.CashierControllerTest`, `PaymentConcurrencyPostgresTest` — 71/71 PASS):** Gạch nợ `CASH`/`BANK_TRANSFER`, cập nhật `PAID` + `flush()` trước khi tạo `Receipt(MANDATORY_FEE)`, chặn hóa đơn đã `PAID` hoặc sai `expectedVersion` (`409 Conflict` / `ObjectOptimisticLockingFailureException`), render màn hình quầy thu, xuất PDF phiếu thu bắt buộc & phiếu ủng hộ tự nguyện (gồm kiểm tra XOR chéo loại), RBAC `ROLE_CASHIER` bị chặn `403` trên `/admin/users` và toàn bộ `/admin/**`, CSRF, và đua 2 luồng gạch nợ trên PostgreSQL thật.
+- **Thu phí tại quầy, Phiếu thu PDF & Cạnh tranh `@Version` (`PaymentServiceTest`, `ReceiptPdfServiceTest`, `CashierControllerTest`, `CashierPaymentViewTest`, `web.CashierControllerTest`, `PaymentConcurrencyPostgresTest` — 73/73 PASS):** Gạch nợ `CASH`/`BANK_TRANSFER`, cập nhật `PAID` + `flush()` trước khi tạo `Receipt(MANDATORY_FEE)`, chặn hóa đơn đã `PAID` hoặc sai `expectedVersion` (`409 Conflict` / `ObjectOptimisticLockingFailureException`), render màn hình quầy thu, xuất PDF phiếu thu bắt buộc & phiếu ủng hộ tự nguyện (gồm định dạng tiền thập phân, khối chữ ký và kiểm tra XOR chéo loại), RBAC `ROLE_CASHIER` bị chặn `403` trên `/admin/users` và toàn bộ `/admin/**`, CSRF, và đua 2 luồng gạch nợ trên PostgreSQL thật.
 
 </details>
 
@@ -289,7 +289,7 @@ Toàn bộ các lớp kiểm thử yêu cầu PostgreSQL thật (kích hoạt qu
 1. **Đã thiết kế (`Designed`):** Hoàn tất thiết kế kiểm thử xuyên suốt cả 4 Sprint theo đúng yêu cầu chức năng (`US-001` → `US-011`), yêu cầu bảo mật (`US-SEC-01`, `US-SEC-02`, `NFR-02`) và 4 bất biến nghiệp vụ của hệ thống.
 2. **Đã triển khai (`Implemented`):** Hoàn tất **44** lớp kiểm thử tự động trong `src/test/java/com/bluemoon/bfms/**` (Unit Mockito, MockMvc/Spring Security, H2 Transaction/Integration và PostgreSQL Concurrency/Integrity).
 3. **Đã thực thi cục bộ (`Executed`):**
-   - Lệnh `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify -Psprint1-quality` (có cấu hình `BLUEMOON_PG_TEST_URL` trỏ tới PostgreSQL cô lập): **537 / 537 PASS** (`0 Failures`, `0 Errors`, `0 Skipped` — gồm 529 ca H2/Mockito/MockMvc và 8 ca PostgreSQL thật), JaCoCo gộp `Service + Controller` đạt **`93.02%`** (`2,547 / 2,738` dòng `>= 85%`).
+   - Lệnh `.\mvnw.cmd --batch-mode --no-transfer-progress clean verify -Psprint1-quality` (có cấu hình `BLUEMOON_PG_TEST_URL` trỏ tới PostgreSQL cô lập): **539 / 539 PASS** (`0 Failures`, `0 Errors`, `0 Skipped` — gồm 531 ca H2/Mockito/MockMvc và 8 ca PostgreSQL thật), JaCoCo gộp `Service + Controller` đạt **`93.10%`** (`2,579 / 2,770` dòng `>= 85%`).
    - Toàn bộ 3 bộ kiểm thử PostgreSQL thật (`Sprint1PostgresTest` `2/2`, `PaymentConcurrencyPostgresTest` `4/4`, `VoluntaryFundPostgresTest` `2/2`) đạt **8 / 8 PASS**.
 4. **Chờ nghiệm thu (`Pending Acceptance`):**
    - Chờ **GitHub Actions CI** chạy xanh trên Pull Request — kết quả cục bộ không thay thế bằng chứng CI từ xa.
