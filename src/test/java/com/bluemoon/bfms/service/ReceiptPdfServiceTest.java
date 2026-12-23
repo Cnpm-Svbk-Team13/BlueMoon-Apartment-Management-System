@@ -3,8 +3,10 @@ package com.bluemoon.bfms.service;
 import com.bluemoon.bfms.BaseUnitTest;
 import com.bluemoon.bfms.model.Apartment;
 import com.bluemoon.bfms.model.ApartmentType;
+import com.bluemoon.bfms.model.CampaignFund;
 import com.bluemoon.bfms.model.FeeCategory;
 import com.bluemoon.bfms.model.FeeType;
+import com.bluemoon.bfms.model.FundContribution;
 import com.bluemoon.bfms.model.Household;
 import com.bluemoon.bfms.model.HouseholdStatus;
 import com.bluemoon.bfms.model.Invoice;
@@ -20,6 +22,7 @@ import com.bluemoon.bfms.repository.InvoiceItemRepository;
 import com.bluemoon.bfms.repository.ReceiptRepository;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.parser.PdfTextExtractor;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -151,6 +154,86 @@ class ReceiptPdfServiceTest extends BaseUnitTest {
                 () -> service().exportMandatoryReceipt("REC-INV-42", 99L));
 
         verifyNoInteractions(receipts, items, households);
+    }
+
+    /** TC-INV-08 — US-009 AC 4, RAW-023/024: Xuất PDF Phiếu xác nhận ủng hộ tự nguyện độc lập cho 0 VNĐ. */
+    @ParameterizedTest
+    @DisplayName("TC-INV-08: Export Independent Voluntary Confirmation PDF for 0 VND")
+    @EnumSource(PaymentMethod.class)
+    void tcInv08_exportVoluntaryReceiptProducesValidIndependentPdfForZeroVnd(PaymentMethod method) throws Exception {
+        User cashier = cashier();
+        Apartment apartment = apartment(7L, "P.602");
+        CampaignFund fund = new CampaignFund(
+                "FUND-VOL-01", "Quỹ Vì Người Nghèo",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
+                "Ủng hộ hộ nghèo", "MTTQ Phường", new BigDecimal("10000000.00"), cashier);
+        FundContribution contribution = new FundContribution(
+                fund, apartment, "Lê Bình Mẫu", new BigDecimal("0.00"), method, null, cashier);
+        ReflectionTestUtils.setField(contribution, "id", 1L);
+
+        Receipt receipt = Receipt.forVoluntaryContribution("REC-FUND-1", contribution);
+        ReflectionTestUtils.setField(receipt, "issuedAt",
+                OffsetDateTime.of(2026, 12, 16, 8, 30, 0, 0, ZoneOffset.UTC));
+
+        when(payments.requireCashier(10L)).thenReturn(cashier);
+        when(receipts.findByReceiptCodeAndReceiptType("REC-FUND-1", ReceiptType.VOLUNTARY_FUND))
+                .thenReturn(Optional.of(receipt));
+
+        byte[] pdf = service().exportVoluntaryReceipt("REC-FUND-1", 10L);
+        String text = extractValidPdfText(pdf);
+
+        assertTrue(text.contains("PHIẾU XÁC NHẬN ỦNG HỘ TỰ NGUYỆN"));
+        assertTrue(text.contains("Mã phiếu: REC-FUND-1"));
+        assertTrue(text.contains("Đợt vận động: Quỹ Vì Người Nghèo"));
+        assertTrue(text.contains("Mã căn: P.602"));
+        assertTrue(text.contains("Người nộp: Lê Bình Mẫu"));
+        assertTrue(text.contains("Số tiền: 0.00 VNĐ"));
+        assertTrue(text.contains(method == PaymentMethod.CASH ? "Hình thức: Tiền mặt" : "Hình thức: Chuyển khoản"));
+        assertTrue(text.contains("Xin cảm ơn sự ủng hộ tự nguyện của quý cư dân."));
+        assertFalse(text.contains("nợ phí"));
+        assertFalse(text.contains("Diện tích (m²)"));
+    }
+
+    /** TC-STATE-04a — US-009 AC 4, XOR: Chặn thiếu quyền, mã không tồn tại và truy xuất chéo loại biên lai. */
+    @Test
+    @DisplayName("TC-STATE-04a: Reject Missing, Cross-Type XOR Receipt, and Unauthorized Actor")
+    void tcState04a_exportVoluntaryReceiptRejectsMissingOrMandatoryReceiptAndUnauthorizedActor() {
+        when(payments.requireCashier(99L)).thenThrow(new AccessDeniedException("Cần tài khoản quầy thu."));
+        assertThrows(AccessDeniedException.class,
+                () -> service().exportVoluntaryReceipt("REC-FUND-1", 99L));
+        verifyNoInteractions(receipts);
+
+        User cashier = cashier();
+        when(payments.requireCashier(10L)).thenReturn(cashier);
+        when(receipts.findByReceiptCodeAndReceiptType("REC-INV-42", ReceiptType.VOLUNTARY_FUND))
+                .thenReturn(Optional.empty());
+        assertThrows(NoSuchElementException.class,
+                () -> service().exportVoluntaryReceipt("REC-INV-42", 10L));
+
+        when(receipts.findByReceiptCode("REC-FUND-1")).thenReturn(Optional.empty());
+        assertThrows(NoSuchElementException.class,
+                () -> service().exportMandatoryReceipt("REC-FUND-1", 10L));
+    }
+
+    /**
+     * TC-STATE-04b [NGHI VẤN BUG R-07] — US-009 AC 4, XOR.
+     * Khác với {@code exportMandatoryReceipt()}, {@code exportVoluntaryReceipt()} không kiểm tra
+     * {@code receipt.getFundContribution() != null}, dễ ném {@link NullPointerException} thay vì
+     * {@link NoSuchElementException}.
+     */
+    @Test
+    @DisplayName("TC-STATE-04b [BUG R-07]: Reject Orphan Voluntary Receipt Without FundContribution")
+    void tcState04b_exportVoluntaryReceiptRejectsOrphanReceiptWithoutContribution() {
+        User cashier = cashier();
+        Receipt orphanVoluntary = mock(Receipt.class);
+        when(orphanVoluntary.getFundContribution()).thenReturn(null);
+
+        when(payments.requireCashier(10L)).thenReturn(cashier);
+        when(receipts.findByReceiptCodeAndReceiptType("REC-FUND-ORPHAN", ReceiptType.VOLUNTARY_FUND))
+                .thenReturn(Optional.of(orphanVoluntary));
+
+        assertThrows(NoSuchElementException.class,
+                () -> service().exportVoluntaryReceipt("REC-FUND-ORPHAN", 10L));
     }
 
     private ReceiptPdfService service() {
