@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Quy trình làm việc trên GitHub (chống xung đột 100%)
+## 1. Quy trình làm việc trên GitHub
 
 1. Cả nhóm làm việc chung trên nhánh **`docs/final-report`** (đã mở 1 Draft PR vào `main` để rà soát chéo theo từng dòng).
 2. **Mỗi thành viên chỉ sửa đúng các file mang tên mình** (đã tách riêng từng mục ở các chương nhiều người viết, 5 phiếu cá nhân `11c_phieu_01..05`, 5 nhật ký AI `pl_a_01..05`) nên **không xảy ra xung đột Git**.
@@ -20,7 +20,7 @@
 
 ---
 
-## 2. Ma trận phân công (theo bản v2 đã căn chỉnh)
+## 2. Ma trận phân công
 
 | Phần | File phụ trách | Người viết | Người rà soát |
 |---|---|---|---|
@@ -119,7 +119,7 @@
 
 ---
 
-## 6. Cách build PDF (chỉ 1 người cần chạy)
+## 6. Cách build PDF
 
 **Yêu cầu:** Pandoc ≥ 3.0 + MiKTeX (`xelatex`, `latexmk`). Các thành viên chỉ viết Markdown **không cần cài đặt gì**.
 
