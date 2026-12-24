@@ -1,15 +1,6 @@
 <!--
 Người viết: Nguyễn Hợp Huy | Rà soát: Phạm Nam Khánh | Hạn: 24/12 18:00 | Đầu vào: Ch4.3a | Đầu ra: PL B (phân hệ Sơn)
 Nguồn tái sử dụng trong repo:
-<<<<<<< HEAD
-  - (không có)
-Hướng dẫn của template:
-  - Dùng cùng mẫu với bảng được dẫn. Nội dung chưa thực hiện ghi rõ "Chưa có".
-Trạng thái: Chưa bắt đầu
--->
-
-<!-- Bổ sung đặc tả UC/màn hình còn lại thuộc phân hệ Sơn (dùng cùng mẫu Bảng 4.3/4.4) -->
-=======
   - docs/04_final_report/chapters/04b_dac_ta_uc_huy.md
   - docs/01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md
   - database/schema.sql
@@ -166,4 +157,3 @@ Use case cung cấp công cụ lọc đa tiêu chí và tìm kiếm nhanh danh s
 | 3 | Mã căn hộ | Mã căn hộ cần lọc chính xác | Không | Chuỗi tối đa 20 ký tự, cắt khoảng trắng thừa, chuẩn hóa chữ hoa không phân biệt hoa thường | P1204 |
 | 4 | Trạng thái cư trú | Trạng thái cư trú theo Luật Cư trú 2020 | Không | Chọn từ: Thường trú, Tạm trú, Tạm vắng; bỏ trống để lấy tất cả | Tạm trú |
 | 5 | Từ khóa tìm kiếm | Từ khóa tra cứu nhanh nhân khẩu | Không | Chuỗi tối đa 100 ký tự, tìm khớp một phần không phân biệt hoa thường theo họ tên, CCCD hoặc mã căn | Nguyễn Văn An |
->>>>>>> e39f771defe7e8cde9aa4f4a84101c0e346824ba

@@ -3,11 +3,6 @@ Người viết: Nguyễn Hợp Huy | Rà soát: Nguyễn Xuân Sơn | Hạn: 23
 Nguồn tái sử dụng trong repo:
   - docs/02_design_and_architecture/SRS.md
   - docs/01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md
-<<<<<<< HEAD
-Hướng dẫn của template:
-  - Chọn nghiệp vụ cốt lõi, không chọn "Đăng nhập". Đánh mã nhánh theo bước phát sinh, ví dụ 6a, 6b. Mỗi nhánh sẽ ứng với ít nhất một test case. Sao chép bộ bảng cho từng use case.
-Trạng thái: Chưa bắt đầu
-=======
   - database/schema.sql
   - Mã nguồn Service, Controller, DTO phân hệ Sơn
 Ghi chú đồng bộ C3:
@@ -15,34 +10,10 @@ Ghi chú đồng bộ C3:
 Hướng dẫn của template:
   - Chọn nghiệp vụ cốt lõi, không chọn "Đăng nhập". Đánh mã nhánh theo bước phát sinh, ví dụ 6a, 6b. Mỗi nhánh sẽ ứng với ít nhất một test case. Sao chép bộ bảng cho từng use case.
 Trạng thái: Chờ rà soát
->>>>>>> e39f771defe7e8cde9aa4f4a84101c0e346824ba
 -->
 
 ## Đặc tả use case
 
-<<<<<<< HEAD
-<!-- Hướng dẫn mục: Chọn nghiệp vụ cốt lõi, không chọn "Đăng nhập". Đánh mã nhánh theo bước phát sinh, ví dụ 6a, 6b. Mỗi nhánh sẽ ứng với ít nhất một test case. Sao chép bộ bảng cho từng use case. -->
-
-: Đặc tả use case [mã] [tên use case] {#tbl:ch4-dac-ta-use-case-ma-ten-use-case}
-
-| Mục | Nội dung |
-|---|---|
-|  |  |
-
-| Bước | Thực hiện bởi | Hành động |
-|---|---|---|
-|  |  |  |
-
-| Mã nhánh | Điều kiện | Xử lý của hệ thống | Tiếp tục tại |
-|---|---|---|---|
-|  |  |  |  |
-
-: Dữ liệu đầu vào của use case [mã] {#tbl:ch4-du-lieu-dau-vao-cua-use-case-ma}
-
-| STT | Trường dữ liệu | Mô tả | Bắt buộc | Điều kiện hợp lệ | Ví dụ |
-|---|---|---|---|---|---|
-|  |  |  |  |  |  |
-=======
 Mục này trình bày đặc tả chi tiết sáu use case cốt lõi thuộc phân hệ quản lý căn hộ, hộ gia đình, cư dân, thu tiền tại quầy và báo cáo tài chính của hệ thống BlueMoon. Phạm vi bao phủ quy trình tạo và cập nhật căn hộ, gán và thay đổi chủ hộ, quản lý nhân khẩu cùng biến động cư trú, gạch nợ hóa đơn bắt buộc kèm in phiếu thu PDF, tổng hợp báo cáo quỹ tự nguyện công khai và báo cáo công nợ phí bắt buộc do Ban Quản trị (BQT) và bộ phận thu ngân vận hành. Các use case bổ trợ như cập nhật hồ sơ chủ hộ dùng chung và quản lý giấy tờ đính kèm nhân khẩu được đặt tại Phụ lục B để giữ dung lượng chương chính tập trung vào luồng nghiệp vụ trọng tâm.
 
 ### UC-01: Thêm mới và cập nhật thông tin căn hộ
@@ -344,4 +315,3 @@ Use case hỗ trợ BQT và kế toán theo dõi tỷ lệ thu phí định kỳ
 | 1 | Tháng kỳ thu | Tháng của kỳ thu phí bắt buộc cần đối soát | Không | Số nguyên từ 1 đến 12; mặc định tháng hiện tại nếu bỏ trống | 11 |
 | 2 | Năm kỳ thu | Năm của kỳ thu phí bắt buộc cần đối soát | Không | Số nguyên từ 2020 đến 2100; mặc định năm hiện tại nếu bỏ trống | 2026 |
 | 3 | Mã căn tra cứu | Mã căn hộ hoặc một phần mã căn để xem lịch sử nộp phí | Không | Chuỗi ký tự bất kỳ, tìm không phân biệt hoa thường; bỏ trống nếu chỉ xem kỳ | P1204 |
->>>>>>> e39f771defe7e8cde9aa4f4a84101c0e346824ba
