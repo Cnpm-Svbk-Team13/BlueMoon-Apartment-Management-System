@@ -33,7 +33,7 @@
 3. **Khởi chạy ứng dụng Spring Boot:**
    - Windows PowerShell: `.\mvnw.cmd spring-boot:run`
    - macOS / Linux: `sh ./mvnw spring-boot:run`
-   - Hoặc chạy từ gói `.jar` đã biên dịch: `java -jar target/bluemoon-bfms-0.0.1-SNAPSHOT.jar`
+   - Hoặc chạy từ gói `.jar` đã biên dịch: `java -jar target/bluemoon-bfms-1.0.0.jar`
 4. **Truy cập trên trình duyệt:** Mở `http://127.0.0.1:8080/login`.
 
 ---

@@ -103,7 +103,7 @@ Nếu đang chạy file JAR trên Windows, dừng ứng dụng trước khi ch�
 ```powershell
 .\mvnw.cmd --batch-mode --no-transfer-progress clean verify
 .\mvnw.cmd --batch-mode --no-transfer-progress clean verify -Psprint1-quality
-java -jar target/bluemoon-bfms-0.0.1-SNAPSHOT.jar
+java -jar target/bluemoon-bfms-1.0.0.jar
 ```
 
 Bộ test H2/MockMvc chạy độc lập với PostgreSQL. Khi nghiệm thu Sprint, cổng chất lượng yêu cầu độ bao phủ dòng Service + Controller từ 85% và bằng chứng kiểm thử nghiệp vụ, PostgreSQL, UAT. [Quy chuẩn dự án](../PROJECT_CONVENTIONS.md) · [Hướng dẫn kiểm thử PostgreSQL](../sprints/sprint-1/SON_BACKEND_HANDOFF.md#verification)
