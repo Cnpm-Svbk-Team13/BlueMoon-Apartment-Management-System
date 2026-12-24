@@ -1,0 +1,42 @@
+@startuml seq_cau_hinh_bieu_phi
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam ParticipantBorderColor #315580
+skinparam ParticipantBackgroundColor #EFF6FF
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #64748B
+skinparam SequenceGroupBackgroundColor #F8FAFC
+hide footbox
+
+actor "Quản trị viên / Kế toán" as A
+boundary "Màn hình biểu phí" as B
+control "Điều khiển biểu phí" as C
+entity "Biểu phí" as E1
+entity "Nhật ký thay đổi" as E2
+
+A -> B: Chọn thêm hoặc sửa biểu phí
+B -> C: Yêu cầu mở biểu mẫu
+alt Không có quyền cấu hình
+  C --> B: Từ chối thao tác
+  B --> A: Báo không đủ quyền
+else Có quyền cấu hình
+  C --> B: Biểu mẫu cấu hình
+  B --> A: Hiển thị biểu mẫu
+  A -> B: Chọn loại phí, nhập đơn giá
+  B -> C: Gửi thông tin biểu phí
+  C -> C: Đối chiếu ngưỡng của loại phí
+  alt Phí dịch vụ ngoài khoảng 2,500–16,500
+    C --> B: Báo dải đơn giá hợp lệ
+  else Phí quản lý dưới 7,000
+    C --> B: Báo mức đơn giá tối thiểu
+  else Đơn giá hợp lệ
+    C -> E1: Lưu đơn giá
+    C -> E2: Ghi người sửa và thời điểm
+    C --> B: Xác nhận lưu
+  end
+  B --> A: Hiển thị kết quả
+end
+@enduml

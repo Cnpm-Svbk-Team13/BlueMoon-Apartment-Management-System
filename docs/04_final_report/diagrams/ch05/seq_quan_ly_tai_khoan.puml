@@ -1,0 +1,48 @@
+@startuml seq_quan_ly_tai_khoan
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam ParticipantBorderColor #315580
+skinparam ParticipantBackgroundColor #EFF6FF
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #64748B
+skinparam SequenceGroupBackgroundColor #F8FAFC
+hide footbox
+
+actor "Quản trị viên" as A
+boundary "Màn hình tài khoản" as B
+control "Điều khiển tài khoản" as C
+entity "Tài khoản" as E1
+
+A -> B: Chọn thao tác quản lý
+B -> C: Yêu cầu mở biểu mẫu
+alt Không có quyền quản trị
+  C --> B: Từ chối truy cập
+  B --> A: Báo không đủ quyền
+else Có quyền quản trị
+  C --> B: Biểu mẫu phù hợp
+  B --> A: Hiển thị biểu mẫu
+  A -> B: Nhập thông tin và xác nhận
+  B -> C: Gửi dữ liệu tài khoản
+  C -> C: Kiểm tra trường bắt buộc và định dạng
+  alt Dữ liệu không hợp lệ
+    C --> B: Trả lỗi theo trường
+  else Dữ liệu hợp lệ
+    C -> E1: Kiểm tra tên đăng nhập
+    E1 --> C: Kết quả đối chiếu
+    alt Tên đăng nhập đã được sử dụng
+      C --> B: Báo trùng tên đăng nhập
+    else Tên đăng nhập hợp lệ
+      opt Khởi tạo hoặc cấp lại mật khẩu
+        C -> C: Băm mật khẩu
+      end
+      C -> E1: Lưu thay đổi tài khoản
+      E1 --> C: Xác nhận đã lưu
+      C --> B: Trả kết quả thành công
+    end
+  end
+  B --> A: Hiển thị kết quả
+end
+@enduml

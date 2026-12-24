@@ -1,0 +1,47 @@
+@startuml seq_ghi_nhan_dong_gop
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam ParticipantBorderColor #315580
+skinparam ParticipantBackgroundColor #EFF6FF
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #64748B
+skinparam SequenceGroupBackgroundColor #F8FAFC
+hide footbox
+
+actor "Người thu có quyền" as A
+boundary "Màn hình thu quỹ" as B
+control "Điều khiển ghi nhận" as C
+entity "Căn hộ" as E1
+entity "Đợt vận động" as E2
+entity "Khoản đóng góp" as E3
+
+A -> B: Tìm căn hộ, chọn đợt đang mở
+A -> B: Nhập người nộp, số tiền và cách trả
+B -> C: Yêu cầu lưu và in phiếu
+C -> C: Kiểm tra quyền thu
+alt Không có quyền thu
+  C --> B: Từ chối thao tác
+else Có quyền thu
+  C -> E1: Đối chiếu mã căn
+  E1 --> C: Kết quả tra cứu
+  C -> E2: Đối chiếu trạng thái đợt
+  E2 --> C: Trạng thái hiện tại
+  alt Căn không hợp lệ hoặc đợt đã đóng
+    C --> B: Yêu cầu chọn lại căn hoặc đợt
+  else Số tiền âm
+    C --> B: Báo lỗi và chặn lưu
+  else Số tiền từ 0 VNĐ
+    opt Số tiền bằng 0 VNĐ
+      C -> C: Chấp nhận mức đóng bằng 0
+    end
+    C -> E3: Lưu khoản tự nguyện riêng
+    E3 --> C: Thông tin khoản đóng
+    C -> C: Tạo phiếu xác nhận riêng
+    C --> B: Trả phiếu xác nhận PDF
+  end
+end
+B --> A: Hiển thị kết quả
+@enduml

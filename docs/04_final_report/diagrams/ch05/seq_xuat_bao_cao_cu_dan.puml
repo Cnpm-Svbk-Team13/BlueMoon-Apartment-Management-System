@@ -1,0 +1,42 @@
+@startuml seq_xuat_bao_cao_cu_dan
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam ParticipantBorderColor #315580
+skinparam ParticipantBackgroundColor #EFF6FF
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #64748B
+skinparam SequenceGroupBackgroundColor #F8FAFC
+hide footbox
+
+actor "Quản trị viên / Kế toán" as A
+boundary "Màn hình báo cáo" as B
+control "Điều khiển xuất báo cáo" as C
+entity "Hồ sơ cư dân" as E1
+
+A -> B: Mở báo cáo và chọn bộ lọc
+B -> C: Gửi bộ lọc cư trú
+C -> C: Kiểm tra phiên, quyền và bộ lọc
+alt Không đủ quyền hoặc phiên hết hiệu lực
+  C --> B: Từ chối, không trả dữ liệu cá nhân
+  B --> A: Hiển thị thông báo
+else Bộ lọc không hợp lệ
+  C --> B: Báo lỗi bộ lọc
+  B --> A: Yêu cầu chỉnh bộ lọc
+else Bộ lọc hợp lệ
+  C --> B: Cho phép chọn định dạng
+  A -> B: Chọn Excel hoặc PDF
+  B -> C: Yêu cầu xuất theo bộ lọc
+  C -> E1: Lấy hồ sơ phù hợp
+  E1 --> C: Danh sách cư dân đã lọc
+  alt Xuất Excel
+    C -> C: Sắp xếp cột theo đặc tả
+  else Xuất PDF
+    C -> C: Tạo tệp theo mẫu hành chính
+  end
+  C --> B: Trả tệp báo cáo
+  B --> A: Cung cấp tệp tải về
+end
+@enduml
