@@ -1,0 +1,117 @@
+@startuml uc_phan_ra_thu_phi_quy
+!theme plain
+left to right direction
+hide stereotype
+
+skinparam dpi 180
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam packageStyle rectangle
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam nodesep 24
+skinparam ranksep 82
+skinparam padding 6
+
+skinparam ArrowColor #475569
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #1E293B
+  FontColor #0F172A
+}
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1E293B
+  FontColor #0F172A
+}
+
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #94A3B8
+  FontColor #0F172A
+}
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontColor #0F172A
+}
+
+actor "Kế toán BQT" as Accountant
+actor "Thủ quỹ" as Cashier
+
+Accountant -|> Cashier
+
+rectangle "Phân rã Phân hệ Thu phí bắt buộc và Quỹ tự nguyện" {
+  package "Quản lý biểu phí và công nợ bắt buộc" as PkgFee {
+    usecase "UC-09: Cấu hình\nbiểu phí bắt buộc" as UC09
+    usecase "UC-10: Lập hóa đơn\nphí bắt buộc theo tháng" as UC10
+    usecase "UC-06: Báo cáo nợ phí\nbắt buộc theo kỳ" as UC06
+
+    usecase "Tra cứu lịch sử nộp phí\ntheo mã căn" as Hist
+    usecase "Xuất tệp báo cáo\nnợ phí bắt buộc" as DebtExp
+  }
+
+  package "Quản lý đợt vận động và báo cáo quỹ tự nguyện" as PkgFund {
+    usecase "UC-11: Quản lý đợt\nvận động tự nguyện" as UC11
+    usecase "UC-05: Tổng hợp báo cáo\nquỹ tự nguyện" as UC05
+
+    usecase "Bật chế độ\ncông khai sảnh" as PubMode
+    usecase "Xuất tệp báo cáo\nquỹ tự nguyện" as FundExp
+  }
+
+  package "Thu tiền và cấp chứng từ tách biệt tại quầy" as PkgCashier {
+    usecase "UC-04: Thu tiền và gạch nợ\nhóa đơn bắt buộc" as UC04
+    usecase "UC-12: Ghi nhận đóng góp\nquỹ tự nguyện" as UC12
+
+    usecase "Phát hành biên lai\nphí bắt buộc" as FeeRec
+    usecase "Kết xuất bản in\nphiếu thu" as FeePdf
+    usecase "Phát hành phiếu xác nhận\nủng hộ độc lập" as FundRec
+    usecase "Kết xuất bản in\nphiếu xác nhận" as FundPdf
+  }
+}
+
+' Khóa thứ tự 3 gói song song với 2 tác nhân để không cắt dây
+PkgFee -[hidden]> PkgFund
+PkgFund -[hidden]> PkgCashier
+
+' Giữ thứ tự từ trên xuống dưới trong từng gói
+UC09 -[hidden]> UC10
+UC10 -[hidden]> UC06
+DebtExp -[hidden]> Hist
+
+UC11 -[hidden]> UC05
+FundExp -[hidden]> PubMode
+
+UC12 -[hidden]> UC04
+FeePdf -[hidden]> FeeRec
+FeeRec -[hidden]> FundPdf
+FundPdf -[hidden]> FundRec
+
+' Quan hệ kết hợp hai chiều chuẩn UML 2.5
+Accountant -- UC09
+Accountant -- UC10
+Accountant -- UC06
+Accountant -- UC11
+Accountant -- UC05
+
+Cashier -- UC12
+Cashier -- UC04
+
+' Quan hệ mở rộng và bao hàm theo đúng bản chất nghiệp vụ
+UC06 <.. Hist : <<extend>>
+UC06 <.. DebtExp : <<extend>>
+
+UC05 <.. PubMode : <<extend>>
+UC05 <.. FundExp : <<extend>>
+
+UC04 ..> FeeRec : <<include>>
+UC04 <.. FeePdf : <<extend>>
+
+UC12 ..> FundRec : <<include>>
+UC12 <.. FundPdf : <<extend>>
+@enduml

@@ -45,10 +45,10 @@ graph TD
     E0 --> USSEC02["US-SEC-02: Xác thực Đăng nhập & Đổi mật khẩu"]
 
     E1 --> US01["US-001: Thông tin Hộ khẩu & Chủ hộ"]
-    E1 --> US04["US-004: Trích xuất Báo cáo Nhân khẩu"]
 
     E6 --> US02["US-002: Thêm mới & Quản lý Nhân khẩu"]
     E6 --> US03["US-003: Quản lý Trạng thái & Biến động Cư trú"]
+    E6 --> US04["US-004: Trích xuất Báo cáo Nhân khẩu"]
 
     E2 --> US05["US-005: Khởi tạo & Quản lý Biểu phí"]
     E2 --> US06["US-006: Tính phí tự động hàng tháng"]
@@ -87,7 +87,7 @@ graph TD
 - **User Goals:** Thiết lập dữ liệu chuẩn xác về căn hộ và chủ hộ để làm căn cứ tính phí dịch vụ, quản lý tài chính và làm cơ sở gắn kết dữ liệu nhân khẩu thực tế. Khi cập nhật Chủ hộ mới, dữ liệu Chủ hộ cũ không bị xóa vĩnh viễn mà được lưu vào bảng lịch sử để đối soát.
 - **User Stories trực thuộc:**
   - `US-001`: Quản lý Thông tin Hộ khẩu và Chủ hộ.
-  - `US-004`: Trích xuất Báo cáo Nhân khẩu học Hành chính.
+  - *(Ghi chú cập nhật `24/12/2026`: `US-004` được chuyển sang `EPIC 6` / `EP-06` để đồng bộ phân hệ Nhân khẩu & Cư trú với sổ mã định danh báo cáo cuối kỳ.)*
 - **User Tasks:**
   - Xây dựng cơ sở dữ liệu và giao diện quản lý danh mục không gian cho 30 tầng của tòa nhà.
   - Xây dựng các chức năng (Thêm/Sửa/Đọc) cho Căn hộ và Chủ hộ. Tích hợp logic kiểm tra dữ liệu đầu vào.
@@ -205,6 +205,7 @@ graph TD
 - **User Stories trực thuộc:**
   - `US-002`: Thêm mới, cập nhật danh sách thành viên thực tế sinh sống trong căn hộ.
   - `US-003`: Thay đổi trạng thái cư trú của nhân khẩu và thiết lập thời hạn hiệu lực.
+  - `US-004`: Trích xuất Báo cáo Nhân khẩu học Hành chính. *(Cập nhật `24/12/2026`: chuyển từ `EPIC 1` sang `EPIC 6` / `EP-06`.)*
 - **User Tasks:**
   - Xây dựng chức năng thêm mới và quản lý danh sách cư dân thực tế sinh sống tại từng căn hộ.
   - Xây dựng chức năng cập nhật trạng thái cư trú (Thường trú, Tạm trú, Tạm vắng) và thiết lập thời hạn lưu trú tương ứng.
