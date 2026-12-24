@@ -49,7 +49,7 @@ docker compose exec -T postgres psql -X -U bluemoon_owner -d bluemoon -v ON_ERRO
 
 ### Database đã có
 
-Dùng lại volume, tên owner và mật khẩu đã được thiết lập lúc khởi tạo. Giá trị `POSTGRES_OWNER_*` trong Compose chỉ áp dụng cho quá trình khởi tạo volume mới. Nếu app role đã có, kiểm tra bằng mật khẩu hiện tại. Bootstrap chỉ dùng cho database trống. Seed chỉ chạy khi ứng dụng đã dừng và cả bảy bảng rỗng. [Quy trình database](../../database/README.md)
+Dùng lại volume, tên owner và mật khẩu đã được thiết lập lúc khởi tạo. Giá trị `POSTGRES_OWNER_*` trong Compose chỉ áp dụng cho quá trình khởi tạo volume mới. Nếu app role đã có, kiểm tra bằng mật khẩu hiện tại. Bootstrap chỉ dùng cho database trống. Seed chỉ chạy khi ứng dụng đã dừng và cả 14 bảng rỗng (để nâng cấp DB cũ 7 bảng Sprint 1, dùng bộ migration `database/migrations/002_sprint2_3_4_*.sql`). [Quy trình database](../../database/README.md)
 
 Kiểm tra bằng kết nối TCP để PostgreSQL thực sự xác thực mật khẩu app role:
 
@@ -73,11 +73,12 @@ Linux/macOS:
 sh ./mvnw spring-boot:run
 ```
 
-Mở [danh mục căn hộ](http://127.0.0.1:8080/admin/apartments). Nếu đã đổi `PORT`, thay cổng trong URL. Spring Security sẽ chuyển tới `/login`. Đăng nhập bằng tài khoản mẫu đã nạp từ `database/seed_data.sql` (`admin`, `ketoan` hoặc `thuquy` với mật khẩu `Password@123`). Lưu ý hệ thống tự khóa tạm 15 phút sau 5 lần nhập sai liên tiếp.
+Mở [trang đăng nhập](http://127.0.0.1:8080/login). Nếu đã đổi `PORT`, thay cổng trong URL. Đăng nhập bằng tài khoản mẫu đã nạp từ `database/seed_data.sql` (`admin`, `ketoan` hoặc `thuquy` với mật khẩu `Password@123`). Lưu ý hệ thống tự khóa tạm 15 phút sau 5 lần nhập sai liên tiếp.
 
-- Kiểm tra danh sách và bộ lọc tầng.
-- Mở **Create apartment** hoặc **Edit** trên dữ liệu mẫu.
-- Mở **Household** của một căn để xem hồ sơ chủ hộ và lịch sử.
+- **Quản trị & Cư dân (`admin` / `ketoan`):** Kiểm tra `/admin/apartments` (lọc tầng, thêm/sửa căn hộ, hồ sơ & lịch sử chủ hộ) và `/admin/residents` (thêm/sửa nhân khẩu, trạng thái cư trú, tệp đính kèm `<= 5 MB`, xuất Excel/PDF).
+- **Biểu phí & Bảng kê (`admin` / `ketoan`):** Cấu hình biểu phí tại `/admin/fees` và lập bảng kê tháng tại `/admin/invoices`.
+- **Quầy thu ngân (`thuquy`):** Tự động điều hướng tới `/cashier/payments` (gạch nợ + Phiếu thu PDF) và `/cashier/funds` (thu quỹ tự nguyện từ `0 VNĐ` + Phiếu xác nhận PDF).
+- **Báo cáo (`admin` / `ketoan`):** Kiểm tra `/admin/reports/funds` (gồm chế độ công khai sảnh **Public Mode**) và `/admin/reports/debt`. Xem hướng dẫn chi tiết từng bước tại [USER_GUIDE_V1.md](USER_GUIDE_V1.md).
 
 ## 4. Xử lý lỗi thường gặp
 
