@@ -89,3 +89,13 @@ powershell -ExecutionPolicy Bypass -File .agents/skills/bluemoon-report-writing/
 
 - Khắc phục **100% lỗi `ERROR`** (placeholder, emoji, đánh số tay, rò rỉ bí mật/CCCD).
 - Rà soát từng cảnh báo **`WARN`** (mật độ ngoặc đơn, ngoặc lồng, backtick tiếng Việt, đường dẫn trong văn xuôi, em-dash, tô đậm quá mức) và chỉnh sửa nếu không có lý do chính đáng.
+
+## 10. Quy tắc khi chỉnh sửa trực tiếp file LaTeX trong `build/tex/`
+
+Dự án hỗ trợ bộ file LaTeX modular tại `docs/04_final_report/build/tex/` (đồng bộ 3-Way Merge qua `sync_tex.ps1` và hỗ trợ SyncTeX):
+
+- **Phân tách `.md` và `build/tex/`:** `build/` nằm trong `.gitignore`. Sửa nội dung cần commit/chia sẻ cho cả nhóm → sửa ở file `.md` gốc; chỉ chỉnh layout/dàn trang PDF trên local → sửa trong `build/tex/`.
+- **Không chạm vùng hệ thống Sync & SyncTeX:** Tuyệt đối **không** xóa hoặc sửa `build/.sync_base/`, `build/.sync_manifest.json`, dòng đầu `% !TEX root = ...` của từng file `.tex`, hay sửa tay `build/bao_cao.tex` (muốn đổi preamble/bìa thì sửa `latex/template.tex`, `latex/cover.tex`, `latex/metadata.yaml`).
+- **Biên dịch an toàn:** Không xóa `build/` và không chạy `sync_tex.ps1 -Force` hay `build.ps1 -ForceSync` khi đang sửa `.tex`. Kiểm chứng bằng `.\build.ps1 -OnlyTex` (hoặc `.\build.ps1 -OnlyTex -Quick`).
+- **Giữ chuẩn ảnh, nhãn & kiểu chữ LaTeX:** Giữ nguyên đường dẫn ảnh `figures/...`, không xóa `\label{tbl:...}` / `\label{fig:...}`, không dùng `\texttt{...}` cho từ/cụm tiếng Việt, giữ tiền tệ dấu phẩy (`7,000 VNĐ`).
+- **Xử lý xung đột 3-Way Merge:** Khi gặp khối `<<<<<<< Ban_Tex_Son_Sua ... >>>>>>> Ban_MD_Moi_Pull`, ưu tiên giữ layout đã căn chỉnh kết hợp lấy đủ nội dung mới từ `.md`, sau đó xóa `.tex.bak`.

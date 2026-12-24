@@ -100,6 +100,6 @@ Bảng \ref{tbl:ch1-dong-gop-va-su-dung-ai-trong-chuong-1} ghi nhận phân côn
 
 | Sản phẩm | Người thực hiện | Người rà soát | Mức AI | Mã nhật ký | Minh chứng |
 |---|---|---|---|---|---|
-| Toàn bộ Chương 1 (`01_tong_quan.md`) và đăng ký `MT-01`–`MT-04` (`00_so_ma_dinh_danh.md`) | Nguyễn Xuân Sơn | Phạm Nam Khánh | 2 | `AI-001` | Nhánh `docs/final-report`, tệp `chapters/01_tong_quan.md` và `00_so_ma_dinh_danh.md` |
+| Toàn bộ Chương 1 (`01_tong_quan.md`) và đăng ký `MT-01`–`MT-04` (`00_so_ma_dinh_danh.md`) | Nguyễn Xuân Sơn | Phạm Nam Khánh | 2 | `AI-041` | Nhánh `docs/final-report`, tệp `chapters/01_tong_quan.md` và `00_so_ma_dinh_danh.md` |
 
 *Nhận xét kiểm chứng AI:* Khi AI tạo bản nháp bảng các bên liên quan, bản nháp ban đầu ghi cách thu thập ý kiến là "phỏng vấn trực tiếp Ban Quản trị và thu ngân thực tế". Nhóm đã rà soát và **chỉnh sửa lại thành "phân tích đề bài gốc, tài liệu sổ tay Hình 1-1 và đóng vai theo kịch bản phỏng vấn"** để phản ánh trung thực bối cảnh triển khai đồ án học phần, đồng thời bổ sung ranh giới rõ ràng giữa dữ kiện đề bài, suy luận pháp lý và giả định thiết kế.

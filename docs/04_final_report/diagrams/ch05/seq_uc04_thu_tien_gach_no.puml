@@ -1,0 +1,42 @@
+@startuml seq_uc04_thu_tien_gach_no
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #0F766E
+skinparam SequenceGroupBackgroundColor #F0FDFA
+skinparam ParticipantBackgroundColor #F8FAFC
+skinparam ParticipantBorderColor #0F766E
+hide footbox
+
+actor "Thủ quỹ /\nKế toán BQT" as Actor
+boundary "Màn hình\nQuầy thu phí" as UI
+control "Điều khiển\nThanh toán" as Ctrl
+entity "Hóa đơn\ntháng" as Inv
+entity "Chứng từ\nthu tiền" as Rec
+entity "Nhật ký\nhệ thống" as Audit
+
+Actor -> UI : 1. Nhập từ khóa mã căn hộ cần thu tiền
+UI -> Ctrl : 2. Kiểm tra quyền quầy thu và tìm hóa đơn theo mã căn
+Ctrl -> Inv : Đọc hóa đơn chưa nộp, đã nộp và phiên bản hiện tại
+Ctrl --> UI : Hiển thị bảng công nợ và tổng nợ theo căn
+Actor -> UI : 3. Chọn hóa đơn, nhập người nộp, hình thức và xác nhận
+UI -> Ctrl : 4. Gửi yêu cầu gạch nợ kèm phiên bản hóa đơn
+Ctrl -> Inv : 5. Đối chiếu trạng thái Chưa nộp và phiên bản khóa lạc quan
+alt Nhánh 5b: Xung đột phiên bản hoặc hóa đơn đã nộp trước đó
+    Inv --> Ctrl : Phiên bản không khớp
+    Ctrl --> UI : Hoàn tác giao dịch, báo xung đột khóa lạc quan
+    UI --> Actor : Yêu cầu tải lại trạng thái hóa đơn
+else Khớp phiên bản (Luồng chính)
+    Ctrl -> Inv : 6. Cập nhật Đã nộp, thời điểm, người thu, tăng phiên bản
+    Ctrl -> Rec : Tạo phiếu thu phí bắt buộc độc lập (ràng buộc XOR)
+    Ctrl -> Audit : Ghi nhận nhật ký gạch nợ
+    Ctrl --> UI : 7. Trả về mã phiếu thu vừa phát hành
+    Actor -> UI : 8. Chọn tải hoặc in phiếu thu PDF
+    UI -> Ctrl : Yêu cầu dựng tệp PDF phiếu thu bắt buộc
+    Ctrl -> Rec : Xác minh đúng loại phiếu phí bắt buộc và đọc chi tiết
+    Ctrl --> UI : Trả về tệp PDF khổ A4 giao cư dân
+end
+@enduml

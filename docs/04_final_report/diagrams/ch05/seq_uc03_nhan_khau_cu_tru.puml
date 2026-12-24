@@ -1,0 +1,42 @@
+@startuml seq_uc03_nhan_khau_cu_tru
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #1E3A8A
+skinparam SequenceGroupBackgroundColor #EFF6FF
+skinparam ParticipantBackgroundColor #F8FAFC
+skinparam ParticipantBorderColor #1E3A8A
+hide footbox
+
+actor "Quản trị viên /\nKế toán BQT" as Actor
+boundary "Màn hình\nQuản lý nhân khẩu" as UI
+control "Điều khiển\nCư trú" as Ctrl
+entity "Hộ gia đình" as HH
+entity "Cá nhân &\nNhân khẩu" as Res
+entity "Nhật ký\nhệ thống" as Audit
+
+Actor -> UI : 1. Chọn thêm mới hoặc sửa nhân khẩu, biến động cư trú
+UI -> Ctrl : 2. Kiểm tra quyền và tải danh mục chuẩn hóa
+Ctrl --> UI : Hiển thị biểu mẫu nhập liệu
+Actor -> UI : 3. Nhập hồ sơ, CCCD, quan hệ, trạng thái và thời hạn cư trú
+UI -> Ctrl : 4. Gửi dữ liệu xác thực định dạng và thời hạn cư trú
+alt Nhánh 4a/4b: Sai định dạng hoặc Tạm trú/Tạm vắng thiếu ngày hợp lệ
+    Ctrl --> UI : Báo lỗi vi phạm Luật Cư trú 2020, chặn lưu
+    UI --> Actor : Giữ dữ liệu đã nhập và cảnh báo tại trường lỗi
+else Dữ liệu hợp lệ
+    Ctrl -> HH : 5. Kiểm tra căn hộ đã có hộ đang hoạt động
+    Ctrl -> Res : 6. Chuẩn hóa ngày Thường trú và quét trùng CCCD toàn cục
+    alt Nhánh 5a/6a: Chưa có hộ hoạt động hoặc trùng CCCD toàn cục
+        Ctrl --> UI : Từ chối lưu và thông báo mã căn bị trùng CCCD
+        UI --> Actor : Yêu cầu kiểm tra lại thông tin cư dân
+    else Hợp lệ (Luồng chính)
+        Ctrl -> Res : 7. Lưu cá nhân, nhân khẩu và tự tính nhóm tuổi
+        Ctrl -> Audit : 8. Ghi nhật ký thao tác và sự kiện biến động cư trú
+        Ctrl --> UI : Xác nhận lưu thành công
+        UI --> Actor : Hiển thị thông báo và cập nhật danh sách
+    end
+end
+@enduml
