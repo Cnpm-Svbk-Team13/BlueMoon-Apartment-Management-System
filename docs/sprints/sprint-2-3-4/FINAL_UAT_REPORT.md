@@ -6,7 +6,7 @@
 - **Phạm vi nghiệm thu:** Toàn bộ 4 luồng nghiệp vụ cốt lõi phiên bản `v1.0` (`US-SEC-01`, `US-SEC-02`, `US-001` → `US-011`, `RAW-001` → `RAW-028`, `NFR-01` → `NFR-05`, 4 bất biến nghiệp vụ pháp lý) và kiểm thử hồi quy toàn bộ các bản vá Sprint 1–3 (`#P42`–`#P47b`)
 - **Ngày thực thi Final UAT:** `23/12/2026` (`13:44 – 13:58 GMT+7`)
 - **Người thực thi & lập báo cáo:** Phạm Nam Khánh (TV1 — Điều phối Sprint / BA & UAT) *(thực thi trực tiếp trên Google Chrome, kiểm chứng `HTTP 302/409` `@Version`, giải nén đối soát `.xlsx`, mở kiểm tra trực quan 5 ảnh render `.pdf` và truy vấn trực tiếp PostgreSQL `17.12`)*
-- **Người kiểm tra & nghiệm thu nội bộ (`PM-03` / `#P41a`):** Nguyễn Xuân Sơn (TV2 — Trưởng nhóm) — **`[ ] Chờ kiểm tra và ký xác nhận`**
+- **Người kiểm tra & nghiệm thu nội bộ (`PM-03` / `#P41a`):** Nguyễn Xuân Sơn (TV2 — Trưởng nhóm) — **`[x] Đã kiểm tra và ký xác nhận`** (`24/12/2026` — commit `d0857c2`)
 - **Tài liệu đối chiếu:**
   - [PROJECT_CONVENTIONS.md](../../PROJECT_CONVENTIONS.md)
   - [05_chi_tiet_us_va_acceptance_criteria.md](../../01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md)
@@ -24,7 +24,7 @@
 | **Cơ sở dữ liệu thật** | PostgreSQL `17.12` (`aarch64-unknown-linux-musl`, Alpine, Docker container `bluemoon-postgres`), nạp sạch mới hoàn toàn 14 bảng từ [schema.sql](../../../database/schema.sql), [permissions.sql](../../../database/permissions.sql) và [seed_data.sql](../../../database/seed_data.sql); ứng dụng kết nối bằng tài khoản ít quyền `bluemoon_app` |
 | **Trình duyệt & Công cụ kiểm chứng** | Google Chrome (DevTools Performance Trace / Console / Network, Desktop `1440x900` & Tablet `768x1024`), `curl` kiểm chứng `Accept` header & tải nhị phân `.xlsx`/`.pdf`, Python `zipfile`/`xml.etree` đối soát nội dung Excel, QuickLook (`qlmanage`) kiểm tra trực quan 5 tệp PDF tiếng Việt |
 | **Dữ liệu thử nghiệm** | 100% dữ liệu tổng hợp từ `seed_data.sql` (`admin`, `ketoan`, `thuquy` / mật khẩu mẫu local; `7` căn hộ, `3` hộ đang ở, `6` nhân khẩu, `2` biểu phí mẫu, `3` hóa đơn `11/2026`, `2` đợt vận động mẫu); không sử dụng bất kỳ dữ liệu cư dân thật nào |
-| **Trạng thái tiên quyết QA** | `#P35`, `#P36`, `#P37` (PR `#171`) đã merge trên `main` (`5152711`); `#P38` (`FINAL_TEST_REPORT.md` trên `origin/feature/QA-S4-02` commit `f6771c3`, báo cáo `537/537 PASS`, JaCoCo `service+controller` `93.02%`) đang chờ merge song song cùng nhánh `#P39` này |
+| **Trạng thái tiên quyết QA** | `#P35`, `#P36`, `#P37` (PR `#171`) đã merge trên `main` (`5152711`); `#P38` (`FINAL_TEST_REPORT.md`, PR `#189` merge tại `70616f2`) đã vào `main` với **`539/539 PASS`**, JaCoCo `service+controller` **`93.10%`** (`2,579 / 2,770` dòng). |
 
 ---
 
@@ -112,10 +112,10 @@
 |---|---|---|
 | **Đã thiết kế (Designed)** | Hoàn tất `100%` | 13 User Story (`US-SEC-01/02`, `US-001` → `US-011`), `database/schema.sql` 14 bảng, `architecture.md` đã đồng bộ 1-1 với mã nguồn (`#180`). |
 | **Đã cài đặt (Implemented)** | Hoàn tất `100%` trên `main` (`5152711`) | Đủ toàn bộ Backend, Frontend Thymeleaf, PDF/Excel Export, RBAC, `@Version`, Public Mode và toàn bộ bản vá `#P42`–`#P47b`. |
-| **Đã kiểm chứng (Executed)** | Hoàn tất `100%` | Final UAT `#P39`: **`18/18` kịch bản Pass (`100%`)** trên Chrome + PostgreSQL `17.12`, `0` Blocker/Critical/Major/Minor, `5` tệp PDF & `3` tệp Excel đối soát trực tiếp. *(Báo cáo QA tự động `#P38` `537/537 PASS`, JaCoCo `93.02%` đang mở PR trên `feature/QA-S4-02` chờ merge vào `main`.)* |
-| **Chấp nhận phát hành (Accepted — `PM-03` / `#P41a`)** | **Chờ Sơn (TV2) ký duyệt** | Đề xuất từ BA/UAT: **CHẤP NHẬN PHÁT HÀNH (`Accepted`)** cho phiên bản **`v1.0.0`** sau khi merge PR `#P38` (`FINAL_TEST_REPORT.md`) và PR `#P39` (`FINAL_UAT_REPORT.md`). |
+| **Đã kiểm chứng (Executed)** | Hoàn tất `100%` | Final UAT `#P39`: **`18/18` kịch bản Pass (`100%`)** trên Chrome + PostgreSQL `17.12`, `0` Blocker/Critical/Major/Minor, `5` tệp PDF & `3` tệp Excel đối soát trực tiếp. *(Báo cáo QA tự động `#P38` PR `#189` đã merge trên `main`: `539/539 PASS`, JaCoCo `93.10%`; Sơn đã xác minh độc lập tại `d0857c2`: `531` H2/MockMvc PASS + `8` `*PostgresTest` skipped do không đặt `BLUEMOON_PG_TEST_URL`, `14/14` Testcontainers PostgreSQL IT PASS, JaCoCo `93.10%`.)* |
+| **Chấp nhận phát hành (Accepted — `PM-03` / `#P41a`)** | **Đã ký xác nhận bởi Sơn (TV2) ngày `24/12/2026`** | PR `#P38` (`FINAL_TEST_REPORT.md`) và PR `#P39` (`FINAL_UAT_REPORT.md`) đều đã merge vào `main`; Sơn xác nhận nghiệm thu nội bộ **`v1.0.0`** (`d0857c2`). *(`#P41b` của Hoà ký bổ sung độc lập.)* |
 
 ### Xác nhận ký duyệt nội bộ (`PM-03` / `#P41a`)
 - **Người lập báo cáo UAT (TV1 — Phạm Nam Khánh):** Đã thực thi và xác nhận `18/18` kịch bản đạt, `0` lỗi Blocker/Critical/Major/Minor ngày `23/12/2026`.
-- **Trưởng nhóm nghiệm thu (`PM-03` — TV2 — Nguyễn Xuân Sơn):** `[ ] Đồng ý chấp nhận phát hành v1.0.0` | Ngày ký: `___/12/2026`.
+- **Trưởng nhóm nghiệm thu (`PM-03` — TV2 — Nguyễn Xuân Sơn):** `[x] Đồng ý chấp nhận phát hành v1.0.0` | Ngày ký: `24/12/2026`.
 - **Kiểm soát kiến trúc & bảo mật (`#P41b` — TV3 — Phạm Thái Hoà):** `[ ] Xác nhận kiến trúc Pure Web & bảo mật đạt chuẩn v1.0.0` | Ngày ký: `___/12/2026`.
