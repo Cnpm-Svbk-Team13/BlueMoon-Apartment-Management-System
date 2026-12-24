@@ -15,7 +15,7 @@ Trạng thái: Chờ rà soát
 | Họ tên, MSSV, vai trò | Phạm Thái Hoà, MSSV 202416205. Phụ trách backend và hỗ trợ xây dựng cơ sở dữ liệu. |
 | Sản phẩm phụ trách chính | Backend cho quản lý tài khoản và đăng nhập, xuất báo cáo cư dân, cấu hình biểu phí, lập hóa đơn và thu phí tại quầy. Phần quỹ gồm quản lý đợt vận động và ghi nhận đóng góp tự nguyện. |
 | Phần tự thực hiện | Đối chiếu PR #129 và #131 khi ghép giao diện cư dân với backend, xác định các điểm cần sửa ở bộ lọc, biểu mẫu chỉnh sửa, cách trả tệp và giới hạn tải lên. Xác định phạm vi xử lý phần quỹ trên lược đồ hiện có. |
-| Phần có AI hỗ trợ | Dùng Codex để hỗ trợ viết mã và bổ sung ca kiểm thử, ghi ở các lượt AI-041 đến AI-052. Dùng GitHub Copilot để đọc mã và kiểm tra quyền truy cập theo vai trò. |
+| Phần có AI hỗ trợ | Dùng Codex để hỗ trợ viết mã và bổ sung ca kiểm thử, ghi ở các lượt AI-061 đến AI-072. Dùng GitHub Copilot để đọc mã và kiểm tra quyền truy cập theo vai trò. |
 | Cách kiểm chứng phần có AI | Đối chiếu thay đổi với tiêu chí chấp nhận, giao diện và các ca kiểm thử tương ứng. Các ca kiểm thử bao gồm biểu mẫu, tải tệp và phân quyền ở PR #131, lập hóa đơn đồng thời ở PR #136, tra cứu và tải lại phiếu thu ở PR #140. |
 | Khó khăn đã giải quyết | Phát hiện thu ngân chưa thể tìm lại hóa đơn đã thanh toán khi rà soát luồng thu tiền. Bổ sung chức năng tra cứu hóa đơn và tải lại phiếu thu đã phát hành. |
 | Đóng góp cho người khác | Phối hợp với Đức Anh để ghép giao diện cư dân với backend. Rà soát các PR #84, #135 và #159 của Sơn về lược đồ cơ sở dữ liệu, mô hình biểu phí và báo cáo quỹ. |

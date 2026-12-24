@@ -226,3 +226,15 @@
 | AI-026 | Đồng bộ tài liệu kiến trúc hệ thống và phụ lục tuân thủ pháp lý với mã nguồn thực tế | `pl_a_02_khanh.md` | Khánh |
 | AI-027 | Soạn thảo, thực thi UAT Chặng 2 (Biểu phí, Bảng kê, Quầy thu, `@Version`) và kiểm chứng PDF | `pl_a_02_khanh.md` | Khánh |
 | AI-028 | Thực thi Final UAT tổng thể `v1.0` (4 luồng cốt lõi, Public Mode, PostgreSQL 17) | `pl_a_02_khanh.md` | Khánh |
+| AI-061 | Triển khai xuất báo cáo cư dân | `pl_a_03_hoa.md` | Hoà |
+| AI-062 | Đồng bộ giao diện cư dân và xử lý tệp | `pl_a_03_hoa.md` | Hoà |
+| AI-063 | Triển khai biểu phí và lập hóa đơn | `pl_a_03_hoa.md` | Hoà |
+| AI-064 | Sửa lỗi ở tầng dịch vụ biểu phí và lập hóa đơn | `pl_a_03_hoa.md` | Hoà |
+| AI-065 | Triển khai gạch nợ và phiếu thu phí | `pl_a_03_hoa.md` | Hoà |
+| AI-066 | Bổ sung tra cứu hóa đơn đã thanh toán | `pl_a_03_hoa.md` | Hoà |
+| AI-067 | Điều chỉnh bộ kiểm thử biểu phí | `pl_a_03_hoa.md` | Hoà |
+| AI-068 | Việt hóa thông báo tài khoản và xác thực | `pl_a_03_hoa.md` | Hoà |
+| AI-069 | Triển khai đợt vận động, đóng góp và phiếu thu quỹ | `pl_a_03_hoa.md` | Hoà |
+| AI-070 | Sửa lỗi kiểm thử chấp nhận phân hệ cư dân | `pl_a_03_hoa.md` | Hoà |
+| AI-071 | Chuyển hướng thu ngân sau đăng nhập | `pl_a_03_hoa.md` | Hoà |
+| AI-072 | Kiểm tra dữ liệu đóng góp và xuất phiếu thu | `pl_a_03_hoa.md` | Hoà |
