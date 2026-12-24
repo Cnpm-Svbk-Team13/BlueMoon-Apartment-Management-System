@@ -1,0 +1,46 @@
+@startuml lop_quy_tu_nguyen
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 84
+skinparam ranksep 36
+skinparam ArrowColor #36536B
+skinparam componentBackgroundColor #EAF4FA
+skinparam componentBorderColor #426481
+skinparam packageBackgroundColor #F1F7FB
+skinparam packageBorderColor #426481
+skinparam classBackgroundColor #F1F7FB
+skinparam classBorderColor #426481
+skinparam noteBackgroundColor #FFF7DB
+
+top to bottom direction
+hide empty members
+class FundController <<web>>
+class CampaignFundService <<service>>
+class FundContributionService <<service>> {
+  + record(...)
+}
+class ReceiptPdfService <<service>>
+class CampaignFund <<entity>>
+class FundContribution <<entity>> {
+  - amount: BigDecimal
+}
+class Receipt <<entity>> {
+  - receiptType: ReceiptType
+}
+FundController -down..> CampaignFundService
+FundController -down..> FundContributionService
+FundController -down..> ReceiptPdfService
+CampaignFundService -down..> CampaignFund
+FundContributionService -down..> FundContribution
+FundContributionService -down..> Receipt : tạo phiếu
+FundContribution "0..*" -left---> "1" CampaignFund
+Receipt "0..1" -left---> "0..1" FundContribution
+note bottom of Receipt
+  Phiếu tự nguyện gắn với khoản đóng góp.
+  Phiếu bắt buộc gắn với hóa đơn.
+  Mỗi phiếu chỉ có một nguồn.
+end note
+@enduml

@@ -1,0 +1,46 @@
+@startuml lop_tai_khoan
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 86
+skinparam ranksep 36
+skinparam ArrowColor #36536B
+skinparam componentBackgroundColor #EAF4FA
+skinparam componentBorderColor #426481
+skinparam packageBackgroundColor #F1F7FB
+skinparam packageBorderColor #426481
+skinparam classBackgroundColor #F1F7FB
+skinparam classBorderColor #426481
+skinparam noteBackgroundColor #FFF7DB
+
+top to bottom direction
+hide empty members
+class AdminController <<web>>
+class AuthController <<web>>
+interface AuthenticationProvider <<Spring Security>>
+class UserService <<service>> {
+  + createUser(...)
+  + toggleUserStatus(...)
+  + resetPassword(...)
+}
+class AuthService <<service>> {
+  + authenticate(...)
+  + changePassword(...)
+}
+interface UserRepository <<repository>>
+class User <<entity>> {
+  - username: String
+  - role: UserRole
+  - active: boolean
+}
+class Person <<entity>>
+AdminController -down..> UserService
+AuthController -down..> AuthService : đổi mật khẩu
+AuthenticationProvider -down..> AuthService : đăng nhập
+UserService -down..> UserRepository
+AuthService -down..> UserRepository
+UserRepository -down..> User
+User "0..1" -right---> "1" Person
+@enduml

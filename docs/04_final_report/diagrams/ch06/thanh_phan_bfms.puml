@@ -1,0 +1,32 @@
+@startuml thanh_phan_bfms
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam linetype ortho
+skinparam ArrowColor #36536B
+skinparam componentBackgroundColor #EAF4FA
+skinparam componentBorderColor #426481
+skinparam packageBackgroundColor #F1F7FB
+skinparam packageBorderColor #426481
+skinparam classBackgroundColor #F1F7FB
+skinparam classBorderColor #426481
+skinparam noteBackgroundColor #FFF7DB
+
+top to bottom direction
+actor "Người vận hành" as Operator
+component "Trình duyệt" as Browser
+rectangle "Ứng dụng Spring Boot" {
+  component "Spring Security" as Security
+  component "Spring MVC và Thymeleaf" as MVC
+  component "Dịch vụ nghiệp vụ" as Services
+  component "Spring Data JPA và Hibernate" as JPA
+}
+database "PostgreSQL" as DB
+Operator -down-> Browser
+Browser -right-> Security
+Security -down-> MVC
+MVC -down-> Services
+Services -down-> JPA
+JPA -down-> DB
+@enduml
