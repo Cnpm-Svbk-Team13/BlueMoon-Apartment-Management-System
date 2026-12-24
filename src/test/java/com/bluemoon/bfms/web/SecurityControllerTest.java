@@ -353,6 +353,57 @@ class SecurityControllerTest {
 
     @Test
     @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void usersListShowsResetPasswordLinkForAdmin() throws Exception {
+        mvc.perform(get("/admin/users"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/admin/users/502/reset-password\"")))
+                .andExpect(content().string(containsString("Cấp lại mật khẩu")));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void adminCanOpenResetPasswordPageWithOneCsrfTokenPerForm() throws Exception {
+        String page = mvc.perform(get("/admin/users/502/reset-password"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/reset-password"))
+                .andExpect(content().string(containsString("accountant_test")))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        // 2 form POST trên trang (đăng xuất ở Topbar và cấp lại mật khẩu) -> đúng 1 _csrf cho mỗi form.
+        assertEquals(2, page.split("name=\"_csrf\"", -1).length - 1);
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void resetPasswordPageRedirectsWhenAccountDoesNotExist() throws Exception {
+        mvc.perform(get("/admin/users/99999/reset-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attribute("errorMessage", "Không tìm thấy tài khoản."));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void shortResetPasswordRendersVietnameseValidationError() throws Exception {
+        mvc.perform(post("/admin/users/502/reset-password").with(csrf())
+                        .param("newPassword", "short"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/reset-password"))
+                .andExpect(content().string(containsString("Mật khẩu mới phải có từ 8 đến 72 ký tự.")))
+                .andExpect(content().string(containsString("accountant_test")));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 502, username = "accountant_test", authorities = "ROLE_ACCOUNTANT")
+    void accountantCannotOpenResetPasswordPage() throws Exception {
+        mvc.perform(get("/admin/users/502/reset-password"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
     void authenticatedUserCanChangeOwnPassword() throws Exception {
         mvc.perform(post("/admin/users/change-password").with(csrf())
                         .param("currentPassword", "Password@123")

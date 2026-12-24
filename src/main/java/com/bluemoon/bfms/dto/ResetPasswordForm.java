@@ -5,8 +5,8 @@ import jakarta.validation.constraints.Size;
 
 /** DTO quản trị viên cấp lại mật khẩu cho tài khoản BQT. */
 public class ResetPasswordForm {
-    @NotBlank
-    @Size(min = 8, max = 72)
+    @NotBlank(message = "Mật khẩu mới không được để trống.")
+    @Size(min = 8, max = 72, message = "Mật khẩu mới phải có từ 8 đến 72 ký tự.")
     private String newPassword;
 
     public String getNewPassword() { return newPassword; }

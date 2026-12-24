@@ -112,6 +112,11 @@
                                        th:href="@{/admin/users/{id}/edit(id=${user.id})}">
                                         Chỉnh sửa
                                     </a>
+
+                                    <a class="text-link"
+                                       th:href="@{/admin/users/{id}/reset-password(id=${user.id})}">
+                                        Cấp lại mật khẩu
+                                    </a>
                                 </div>
                             </td>
                         </tr>

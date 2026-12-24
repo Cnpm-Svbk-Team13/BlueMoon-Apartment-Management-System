@@ -1,6 +1,7 @@
 package com.bluemoon.bfms.controller;
 
 import com.bluemoon.bfms.dto.ResetPasswordForm;
+import com.bluemoon.bfms.model.UserRole;
 import com.bluemoon.bfms.security.AuthenticatedPrincipal;
 import com.bluemoon.bfms.service.ApartmentAccessService;
 import com.bluemoon.bfms.service.ApartmentService;
@@ -114,5 +115,33 @@ class AdminControllerTest {
 
         assertEquals("redirect:/admin/users", view);
         assertEquals("Không tìm thấy tài khoản.", redirect.getFlashAttributes().get("errorMessage"));
+    }
+
+    @Test
+    void resetPasswordPageRedirectsWithErrorFlashWhenAccountDoesNotExist() {
+        when(userService.getUserById(999L, 501L))
+                .thenThrow(new IllegalArgumentException("Không tìm thấy tài khoản."));
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+
+        String view = controller.resetPasswordPage(999L, principal, redirect, new ExtendedModelMap());
+
+        assertEquals("redirect:/admin/users", view);
+        assertEquals("Không tìm thấy tài khoản.", redirect.getFlashAttributes().get("errorMessage"));
+    }
+
+    @Test
+    void resetPasswordPageLoadsTargetUserWhenAccountExists() {
+        UserService.UserSummary summary = new UserService.UserSummary(
+                502L, "accountant_test", "Kế Toán Mẫu", "kt@example.test", "0901234567",
+                UserRole.ROLE_ACCOUNTANT, true);
+        when(userService.getUserById(502L, 501L)).thenReturn(summary);
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        String view = controller.resetPasswordPage(502L, principal, new RedirectAttributesModelMap(), model);
+
+        assertEquals("admin/reset-password", view);
+        assertEquals(502L, model.getAttribute("accountId"));
+        assertEquals(summary, model.getAttribute("targetUser"));
+        assertTrue(model.getAttribute("resetPasswordForm") instanceof ResetPasswordForm);
     }
 }
