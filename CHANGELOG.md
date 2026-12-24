@@ -4,7 +4,7 @@ Tài liệu ghi nhận lịch sử các bản phát hành của **BlueMoon BFMS*
 
 ---
 
-## [Unreleased] — Chuẩn bị phát hành `v1.0.0`
+## [1.0.0] — 2026-12-24 *(Phát hành chính thức — Tag `v1.0.0`)*
 
 ### Added
 - **Quỹ đóng góp tự nguyện (`US-008`, `US-009` — Nghị định `93/2021/NĐ-CP`):** Quản lý đợt vận động quyên góp (tạo, sửa, đóng/mở), quầy thu quỹ chấp nhận số tiền tùy tâm `>= 0 VNĐ` (ẩn quỹ đã đóng) và xuất Phiếu xác nhận ủng hộ PDF độc lập có ràng buộc `XOR` với phiếu thu bắt buộc (`#P30`–`#P32`, `#P35`).
