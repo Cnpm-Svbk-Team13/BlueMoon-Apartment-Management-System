@@ -50,6 +50,6 @@ Tình trạng sử dụng AI trong dự án: $\square$ Có sử dụng \quad $\s
 |---|---|---|---|---|---|
 | 1 | Nguyễn Xuân Sơn |  |  |  |  |
 | 2 | Phạm Nam Khánh |  |  |  |  |
-| 3 | Phạm Thái Hoà |  |  |  |  |
+| 3 | Phạm Thái Hoà | 202416205 |  |  |  |
 | 4 | Nghiêm Đức Anh |  |  |  |  |
 | 5 | Nguyễn Hợp Huy |  |  |  |  |

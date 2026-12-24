@@ -1,10 +1,11 @@
 <!--
 Người viết: Phạm Thái Hoà | Rà soát: Nguyễn Hợp Huy | Hạn: 24/12 18:00 | Đầu vào: Ch9.1–9.5 | Đầu ra: Ch9.6
 Nguồn tái sử dụng trong repo:
-  - (không có)
+  - 09a_cai_dat_hoa.md: gói bàn giao, hướng dẫn cài đặt và kết quả cài thử
+  - 09b_hdsd_demo_ducanh.md: hướng dẫn sử dụng và kịch bản demo
 Hướng dẫn của template:
   - Người cài đặt thử phải khác người viết hướng dẫn.
-Trạng thái: Chưa bắt đầu
+Trạng thái: Chờ rà soát
 -->
 
 ## Đóng góp và sử dụng AI trong chương
@@ -15,4 +16,6 @@ Trạng thái: Chưa bắt đầu
 
 | Sản phẩm | Người thực hiện | Người rà soát | Mức AI | Mã nhật ký | Minh chứng |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| Gói bàn giao, yêu cầu môi trường và hướng dẫn cài đặt | Hoà | Huy | 0  | Không có  | Bảng thành phần bàn giao, yêu cầu môi trường và các bước cài đặt |
+| Hướng dẫn sử dụng và kịch bản demo | Đức Anh | Khánh | 0 | Không có  | Hướng dẫn sử dụng và kịch bản demo theo P40 |
+| Cài đặt thử trên máy khác | Huy | Hoà ghi nhận kết quả | 0 | Không có  | Bảng kết quả cài đặt thử trên máy khác |
