@@ -35,6 +35,9 @@ import java.util.NoSuchElementException;
 @Controller
 @RequestMapping("/cashier/payments")
 public class CashierController {
+    private static final String CONFLICT_MESSAGE =
+            "Hóa đơn đã thay đổi hoặc đã được thanh toán. Vui lòng tải lại.";
+
     private final PaymentService payments;
     private final ReceiptPdfService receiptPdf;
 
@@ -76,8 +79,15 @@ public class CashierController {
         } catch (NoSuchElementException exception) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, exception.getMessage(), exception);
         } catch (ObjectOptimisticLockingFailureException exception) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Hóa đơn đã thay đổi hoặc đã được thanh toán. Vui lòng tải lại.", exception);
+            String accept = request.getHeader(HttpHeaders.ACCEPT);
+            if (accept != null && accept.contains(MediaType.TEXT_HTML_VALUE)) {
+                redirect.addFlashAttribute("errorMessage", CONFLICT_MESSAGE);
+                if (q != null && !q.isBlank()) {
+                    redirect.addAttribute("q", q);
+                }
+                return "redirect:/cashier/payments";
+            }
+            throw new ResponseStatusException(HttpStatus.CONFLICT, CONFLICT_MESSAGE, exception);
         }
     }
 

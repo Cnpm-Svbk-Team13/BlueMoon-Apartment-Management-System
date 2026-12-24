@@ -18,4 +18,22 @@ public record CampaignFundForm(
         @DecimalMin(value = "0", message = "Mục tiêu vận động không được âm.")
         @Digits(integer = 10, fraction = 2, message = "Mục tiêu tối đa 10 chữ số nguyên và 2 chữ số thập phân.")
         BigDecimal targetAmount) {
+
+    public CampaignFundForm {
+        if (fundName != null) {
+            int start = 0;
+            int end = fundName.length();
+            while (start < end && isNameWhitespace(fundName.charAt(start))) {
+                start++;
+            }
+            while (end > start && isNameWhitespace(fundName.charAt(end - 1))) {
+                end--;
+            }
+            fundName = fundName.substring(start, end);
+        }
+    }
+
+    private static boolean isNameWhitespace(char character) {
+        return Character.isWhitespace(character) || Character.isSpaceChar(character) || character == '\u0085';
+    }
 }
