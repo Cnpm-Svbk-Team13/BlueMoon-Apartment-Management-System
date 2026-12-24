@@ -22,8 +22,10 @@ Phụ lục này tổng hợp danh sách các buổi họp mốc chính xuyên s
 | 2 | 25/10/2026, 50 phút | Chốt WBS bốn Sprint và ma trận quản lý rủi ro | Sơn, Hoà, Khánh, Đức Anh, Huy | Phạm Nam Khánh | `docs/01_requirements_and_planning/09_ke_hoach_du_an_chi_tiet.md` |
 | 3 | 04/11/2026, 45 phút | Đồng bộ dữ liệu bảy bảng Sprint 1 và quy ước kỹ thuật | Sơn, Hoà, Khánh, Đức Anh, Huy | Phạm Nam Khánh | Trình bày chi tiết tại Bảng \ref{tbl:pl-e-bien-ban-04-11} và `docs/PROJECT_CONVENTIONS.md` |
 | 4 | 08/12/2026, 60 phút | Lập kế hoạch tổng Sprint 2 đến 4 và mở rộng CSDL 14 bảng | Sơn, Hoà, Khánh, Đức Anh, Huy | Phạm Nam Khánh | Trình bày chi tiết tại Bảng \ref{tbl:pl-e-bien-ban-08-12} và `docs/KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md` |
-| 5 | 17/12/2026, 40 phút | Chốt chiến lược phát hành SemVer và tách gói vá lỗi UAT | Sơn, Hoà, Khánh, Đức Anh, Huy | Phạm Nam Khánh | `docs/sprints/sprint-2-3-4/github_issues_backlog.md` (PR `#152`) |
-| 6 | 24/12/2026, 35 phút | Tổng kết Retrospective cuối kỳ và nghiệm thu phát hành `v1.0.0` | Sơn, Hoà, Khánh, Đức Anh, Huy | Phạm Nam Khánh | `docs/sprints/sprint-2-3-4/RETROSPECTIVE_FINAL.md` (PR `#204`) |
+| 5 | 16/12/2026, 25 phút | Phân loại lỗi UAT Sprint 1 và tách gói vá `#P42` đến `#P44` | Sơn, Hoà, Khánh, Đức Anh | Phạm Nam Khánh | `docs/sprints/sprint-2-3-4/github_issues_backlog.md` (PR `#152`, commit `6cf6cfa`) |
+| 6 | 17/12/2026, 30 phút | Chốt phát hành `v0.1.0`, `v0.2.0` và gom gói vá Chặng 1 `#P45a`, `#P45b` | Sơn, Hoà, Khánh, Đức Anh, Huy | Phạm Nam Khánh | `docs/sprints/sprint-2-3-4/UAT_REPORT_SPRINT_2.md` (PR `#153`, PR `#163`) |
+| 7 | 22/12/2026, 30 phút | Xử lý điều hướng Thủ quỹ `#P46a`, `#P46b`, đồng bộ tài liệu và chốt vá `#P47a`, `#P47b` | Sơn, Hoà, Khánh, Đức Anh, Huy | Phạm Nam Khánh | `docs/sprints/sprint-2-3-4/UAT_REPORT_SPRINT_3.md` (PR `#180`, `#181`, `#182`, `#184`, `#187`, `#191`) |
+| 8 | 24/12/2026, 35 phút | Tổng kết Retrospective cuối kỳ và nghiệm thu phát hành `v1.0.0` | Sơn, Hoà, Khánh, Đức Anh, Huy | Phạm Nam Khánh | `docs/sprints/sprint-2-3-4/RETROSPECTIVE_FINAL.md` (PR `#203`, `#204`, `#205`) |
 
 ## Biên bản tiêu biểu 1: Đồng bộ dữ liệu và quy ước Sprint 1
 
