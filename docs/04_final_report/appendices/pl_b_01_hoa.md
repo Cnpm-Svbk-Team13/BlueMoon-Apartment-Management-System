@@ -20,9 +20,7 @@ Trạng thái: Chờ rà soát
 
 ## Đặc tả use case hỗ trợ xác thực
 
-Mã UC-13 là mã tạm, dùng đồng nhất với phần quy tắc nghiệp vụ của Chương 4.
-
-Đăng nhập là tiền điều kiện của các nghiệp vụ cần phân quyền. Đặc tả hỗ trợ dưới đây ghi riêng các nhánh bảo mật để phục vụ thiết kế kiểm thử.
+UC-13 dùng mã và tên đã thống nhất trong danh mục use case của Chương 4. Đăng nhập là tiền điều kiện của các nghiệp vụ cần phân quyền. Các nhánh xác thực dưới đây là căn cứ thiết kế ca kiểm thử.
 
 ### UC-13 Đăng nhập và đổi mật khẩu
 

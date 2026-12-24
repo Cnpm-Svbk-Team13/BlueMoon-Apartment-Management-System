@@ -9,20 +9,19 @@ Hướng dẫn của template:
   - Chọn nghiệp vụ cốt lõi, không chọn "Đăng nhập". Đánh mã nhánh theo bước phát sinh, ví dụ 6a, 6b. Mỗi nhánh sẽ ứng với ít nhất một test case. Sao chép bộ bảng cho từng use case.
   - Mỗi quy tắc có nguồn và một ví dụ bằng số. Bảng phân quyền chú ý dữ liệu cá nhân và thao tác liên quan đến tiền.
   - Bốn đến sáu yêu cầu, mỗi yêu cầu có chỉ số đo được và cách kiểm tra. Kết quả đo báo cáo ở mục 8.4.
-Ghi chú đồng bộ: Mã UC-07 đến UC-13 và QT-01 đến QT-10 là mã tạm để rà soát. Đồng bộ với sổ mã khi C1 và C3 được chốt.
 Trạng thái: Chờ rà soát
 -->
 
-Các đặc tả dưới đây mô tả hành vi dự kiến theo tài liệu yêu cầu và kế hoạch triển khai. Mã use case tiếp nối dãy tạm của phần đặc tả liền trước và sẽ được đối chiếu với danh sách chung khi bàn giao C3. Mỗi mã nhánh trong bảng xác định một tình huống để Huy đối chiếu với bộ ca kiểm thử.
+Mục này đặc tả các use case từ UC-07 đến UC-12 theo danh mục của Chương 4. Mỗi mã nhánh xác định một tình huống để đối chiếu với ca kiểm thử tương ứng.
 
-### UC-07 Quản lý tài khoản
+### UC-07 Quản lý tài khoản Ban Quản trị
 
 : Đặc tả use case quản lý tài khoản {#tbl:ch4-uc-quan-ly-tai-khoan}
 
 | Mục | Nội dung |
 |---|---|
 | Truy vết | US-SEC-01 / NFR-02 |
-| Tác nhân chính | Quản trị viên |
+| Tác nhân chính | Quản trị viên BQT |
 | Tiền điều kiện | Đã đăng nhập với quyền quản trị tài khoản. |
 | Hậu điều kiện | Thông tin, vai trò hoặc trạng thái tài khoản được lưu. Mật khẩu khởi tạo và cấp lại được băm bằng BCrypt với hệ số 10. |
 
@@ -53,7 +52,7 @@ Các đặc tả dưới đây mô tả hành vi dự kiến theo tài liệu y�
 | Mục | Nội dung |
 |---|---|
 | Truy vết | US-004 / RAW-009, RAW-010 / NFR-01, NFR-02 |
-| Tác nhân chính | Quản trị viên, Kế toán |
+| Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Đã đăng nhập với quyền xuất báo cáo cư dân. |
 | Hậu điều kiện | Tải báo cáo đúng bộ lọc và định dạng. Hồ sơ cư dân giữ nguyên. |
 
@@ -84,7 +83,7 @@ Các đặc tả dưới đây mô tả hành vi dự kiến theo tài liệu y�
 | Mục | Nội dung |
 |---|---|
 | Truy vết | US-005 / RAW-011, RAW-013, RAW-014 / NFR-03 |
-| Tác nhân chính | Quản trị viên, Kế toán |
+| Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Đã đăng nhập với quyền cấu hình biểu phí. |
 | Hậu điều kiện | Lưu đơn giá hợp lệ, thời điểm thay đổi và tài khoản thực hiện. |
 
@@ -115,7 +114,7 @@ Các đặc tả dưới đây mô tả hành vi dự kiến theo tài liệu y�
 | Mục | Nội dung |
 |---|---|
 | Truy vết | US-006 / RAW-012, RAW-015 / NFR-01, NFR-03 |
-| Tác nhân chính | Quản trị viên, Kế toán |
+| Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Đã có biểu phí bắt buộc và danh mục căn hộ. Tác nhân có quyền lập kỳ thu. |
 | Hậu điều kiện | Hóa đơn hợp lệ ở trạng thái Chưa thanh toán. Hệ thống thông báo kết quả lập kỳ và các căn cần kiểm tra. |
 
@@ -147,7 +146,7 @@ Các đặc tả dưới đây mô tả hành vi dự kiến theo tài liệu y�
 | Mục | Nội dung |
 |---|---|
 | Truy vết | US-008 / RAW-021 / NFR-03 |
-| Tác nhân chính | Quản trị viên, Kế toán |
+| Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Đã đăng nhập với quyền quản lý đợt vận động. |
 | Hậu điều kiện | Đợt được lưu độc lập với biểu phí. Đợt đang phát động có trong danh sách lựa chọn tại quầy. |
 
@@ -171,14 +170,14 @@ Các đặc tả dưới đây mô tả hành vi dự kiến theo tài liệu y�
 |---|---|
 | Dữ liệu tác nghiệp | Tên đợt, ngày bắt đầu, ngày kết thúc, mục đích, đơn vị tiếp nhận và trạng thái. Hệ thống sinh mã đợt. |
 
-### UC-12 Ghi nhận đóng góp và xuất phiếu xác nhận
+### UC-12 Ghi nhận đóng góp tự nguyện và xuất phiếu xác nhận
 
 : Đặc tả use case ghi nhận đóng góp và xuất phiếu xác nhận {#tbl:ch4-uc-ghi-nhan-dong-gop}
 
 | Mục | Nội dung |
 |---|---|
 | Truy vết | US-009 / RAW-022 đến RAW-025 / NFR-03 |
-| Tác nhân chính | Thủ quỹ, Kế toán hoặc Quản trị viên có quyền thu |
+| Tác nhân chính | Thủ quỹ, Kế toán BQT, Quản trị viên BQT |
 | Tiền điều kiện | Đã có căn hộ và đợt vận động đang mở. Tác nhân đã đăng nhập. |
 | Hậu điều kiện | Lưu khoản đóng góp và xuất phiếu xác nhận tự nguyện riêng. Số tiền nợ bắt buộc của căn hộ giữ nguyên. |
 
@@ -208,7 +207,7 @@ Các đặc tả dưới đây mô tả hành vi dự kiến theo tài liệu y�
 
 : Quy tắc nghiệp vụ {#tbl:ch4-quy-tac-nghiep-vu}
 
-| Mã tạm | Quy tắc | Ví dụ áp dụng | Nguồn | Use case liên quan |
+| Mã | Quy tắc | Ví dụ áp dụng | Nguồn | Use case liên quan |
 |---|---|---|---|---|
 | QT-01 | Phí dịch vụ từ 2,500 đến 16,500 VNĐ/m²/tháng. Phí quản lý tối thiểu 7,000 VNĐ/m²/tháng. | 2,500 và 16,500 hợp lệ với phí dịch vụ. Phí quản lý 6,999 bị từ chối. | US-005 | UC-09 |
 | QT-02 | Tính phí theo diện tích thông thủy dương. Hóa đơn mới mang trạng thái Chưa thanh toán. | Căn 80 m² với hai đơn giá 2,500 và 7,000 phải nộp 760,000 VNĐ. Diện tích 0 m² phải được cảnh báo. | US-001, US-006 | UC-01, UC-10 |
@@ -217,13 +216,13 @@ Các đặc tả dưới đây mô tả hành vi dự kiến theo tài liệu y�
 | QT-05 | Khoản tự nguyện từ 0 VNĐ, không tính theo diện tích. Phiếu xác nhận tách riêng khỏi phiếu thu bắt buộc. Không tính nợ, phạt hay cưỡng thu khoản tự nguyện. | Hộ đóng 0 VNĐ không phát sinh nợ. Hộ nộp 200,000 VNĐ được cấp phiếu xác nhận riêng. | US-009, US-011, phụ lục tuân thủ pháp lý | UC-05, UC-06, UC-12 |
 | QT-06 | Cư trú gồm Thường trú, Tạm trú và Tạm vắng. Hai trạng thái tạm phải có khoảng ngày hợp lệ. | Tạm vắng từ 10/12/2026 đến 12/12/2026 hợp lệ. Thiếu một đầu mút thì không lưu. | US-003, quy chuẩn dự án | UC-03 |
 | QT-07 | CCCD có đúng 12 chữ số và duy nhất toàn hệ thống. | Chuỗi 11 chữ số hoặc mã 12 chữ số đã gắn với người khác bị từ chối. | US-001, US-002, quy chuẩn dự án | UC-02, UC-03 |
-| QT-08 | Chế độ công khai của báo cáo quỹ phải che hoặc ẩn CCCD và số điện thoại trên giao diện, Excel và PDF. | Công khai một dòng đóng góp 200,000 VNĐ không hiển thị CCCD hay số điện thoại của người nộp. | US-010, NFR-02, kế hoạch Sprint 2–4 | UC-05 |
+| QT-08 | Trên giao diện, Excel và PDF ở chế độ công khai sảnh, báo cáo quỹ ẩn hoàn toàn CCCD, số điện thoại, hình thức nộp và mã phiếu, đồng thời loại bỏ các dòng đóng góp 0 VNĐ khỏi danh sách công khai. | Khoản đóng góp 200,000 VNĐ xuất hiện trong danh sách công khai với các trường được phép hiển thị. Khoản đóng góp 0 VNĐ chỉ xuất hiện trong danh sách đối soát nội bộ. | US-010, NFR-02, mục 2.5 của phụ lục tuân thủ pháp lý | UC-05 |
 | QT-09 | Chỉ Quản trị viên quản lý tài khoản. Tài khoản vô hiệu hóa luôn bị chặn đăng nhập. Mật khẩu khởi tạo và cấp lại dùng BCrypt với hệ số 10. | Sau khi vô hiệu hóa một tài khoản, một lần nhập đúng mật khẩu vẫn bị từ chối. | US-SEC-01, quy chuẩn dự án | UC-07, UC-13 |
 | QT-10 | Sai mật khẩu lần thứ năm liên tiếp khóa 15 phút. Hết hạn thì xóa khóa và đặt bộ đếm về 0. Đổi mật khẩu yêu cầu mật khẩu mới ít nhất 8 ký tự. | Khóa lúc 09:00 thì lần thử lúc 09:14 còn bị chặn. Từ 09:15, hệ thống xét lần thử mới. | US-SEC-02, quy chuẩn dự án | UC-13 |
 
 : Ma trận quyền theo đặc tả và kế hoạch triển khai {#tbl:ch4-ma-tran-phan-quyen}
 
-| Chức năng | Quản trị viên | Kế toán | Thủ quỹ |
+| Chức năng | Quản trị viên BQT | Kế toán BQT | Thủ quỹ |
 |---|---|---|---|
 | Quản lý tài khoản, phân vai và đổi trạng thái | Có | Không | Không |
 | Đăng nhập và đổi mật khẩu của chính mình | Có | Có | Có |
@@ -245,7 +244,7 @@ Các ngưỡng trong bảng lấy từ đặc tả yêu cầu và bảng yêu c�
 | Mã | Nhóm | Yêu cầu | Chỉ số và mức cần đạt | Cách kiểm tra |
 |---|---|---|---|---|
 | NFR-01 | Hiệu năng | Đáp ứng thao tác tra cứu, lập kỳ và xuất báo cáo giờ cao điểm. | Ít nhất 200 người dùng đồng thời với dữ liệu 5 năm và ít nhất 500 hộ. Tra cứu hoặc chuyển trang tối đa 3 giây, lập kỳ tối đa 30 giây, xuất báo cáo 5 năm tối đa 10 giây. | Chạy kiểm thử tải với dữ liệu giả lập, ghi quy mô và thời gian từng thao tác. Đo riêng PDF hành chính theo ngưỡng dưới 3 giây của US-004. |
-| NFR-02 | Bảo mật và riêng tư | Bảo vệ tài khoản, dữ liệu cá nhân và kết nối cơ sở dữ liệu. | Khóa 15 phút sau 5 lần sai liên tiếp. Mật khẩu băm bằng BCrypt. Truy cập sai quyền bị chặn. Báo cáo quỹ ở chế độ công khai che CCCD và số điện thoại. Kết nối cơ sở dữ liệu dùng TLS. | Dùng mốc thời gian kiểm soát được, thử quyền với từng vai trò, đối chiếu bản ghi mật khẩu, kiểm tra HTML, Excel, PDF và xác nhận TLS trên môi trường nghiệm thu. |
+| NFR-02 | Bảo mật và riêng tư | Bảo vệ tài khoản, dữ liệu cá nhân và kết nối cơ sở dữ liệu. | Khóa 15 phút sau 5 lần sai liên tiếp. Mật khẩu băm bằng BCrypt. Truy cập sai quyền bị chặn. Chế độ công khai sảnh ẩn hoàn toàn CCCD, số điện thoại, hình thức nộp và mã phiếu, đồng thời loại bỏ các dòng đóng góp 0 VNĐ trên giao diện, Excel và PDF. Kết nối cơ sở dữ liệu dùng TLS. | Dùng mốc thời gian kiểm soát được, thử quyền theo vai trò và đối chiếu bản ghi mật khẩu. Kiểm tra bốn trường bị ẩn và các dòng 0 VNĐ bị loại khỏi danh sách công khai trên HTML, Excel và PDF. Xác nhận TLS trên môi trường nghiệm thu. |
 | NFR-03 | Toàn vẹn | Tính tiền chính xác, lưu vết và bảo toàn dữ liệu khi giao dịch lỗi. | 100% ca tính phí trên bộ dữ liệu mẫu khớp số đối soát. Tiền dùng số thập phân chính xác. Có hoàn tác khi giao dịch lỗi và có nhật ký thao tác sửa, xóa. | Đối chiếu phép tính bằng dữ liệu mẫu. Kiểm tra kiểu dữ liệu, hoàn tác, thu đồng thời và nhật ký trên PostgreSQL. |
 | NFR-04 | Khả dụng | Giao diện tiếng Việt rõ ràng và phù hợp thao tác tại quầy. | Cỡ chữ tối thiểu 12 pt. Người mới tự thao tác luồng chính sau tối đa 30 phút hướng dẫn. Ghi nhận nộp phí tối đa 3 lần bấm. Điểm SUS từ 70. | Kiểm tra hiển thị và thông báo lỗi. Trong UAT, thống nhất điểm bắt đầu của luồng thu, đếm thao tác, ghi thời gian hướng dẫn và thu phiếu SUS. |
 | NFR-05 | Tin cậy | Duy trì vận hành và khả năng khôi phục dữ liệu. | Tính sẵn sàng ít nhất 99% trong giờ hành chính. Sao lưu PostgreSQL hằng ngày. Phục hồi thử tối đa 1 giờ và mất tối đa 24 giờ dữ liệu. | Theo dõi thời gian gián đoạn trong kỳ đo. Kiểm tra lịch sao lưu và phục hồi thử trên môi trường cô lập, ghi thời gian và mốc dữ liệu phục hồi. |
