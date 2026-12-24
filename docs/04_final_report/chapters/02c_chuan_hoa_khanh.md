@@ -119,16 +119,16 @@ Kết quả đối chiếu hai chiều từ yêu cầu gốc sang backlog và ng
 
 ## Đóng góp và sử dụng AI trong chương
 
-Bảng \ref{tbl:ch2-dong-gop-va-su-dung-ai-trong-chuong-2} tổng hợp phân công thực hiện và rà soát các sản phẩm phân tích yêu cầu thuộc Chương 2 theo từng phân hệ nghiệp vụ.
+Bảng \ref{tbl:ch2-dong-gop-va-su-dung-ai-trong-chuong-2} tổng hợp phân công thực hiện, rà soát và mức độ sử dụng AI của các thành viên trong giai đoạn khai phá và chuẩn hóa yêu cầu thuộc Chương 2.
 
 : Đóng góp và sử dụng AI trong Chương 2 {#tbl:ch2-dong-gop-va-su-dung-ai-trong-chuong-2}
 
 | Sản phẩm | Người thực hiện | Người rà soát | Mức AI | Mã nhật ký | Minh chứng |
 |---|---|---|---|---|---|
-| Tổng hợp kế hoạch khai phá, phân loại Product Backlog MoSCoW, `EP-00` (`US-SEC-01`, `US-SEC-02`) và đối soát truy vết hai chiều | Phạm Nam Khánh | Nguyễn Xuân Sơn | 0 | Không sử dụng | Tài liệu kế hoạch khai phá, mục 2.1, 2.2 và 2.4 đến 2.7 |
-| Khai phá yêu cầu thô `RAW-001` đến `RAW-010` và đặc tả `EP-01`, `EP-06` (`US-001` đến `US-004`) | Phạm Thái Hoà | Phạm Nam Khánh | 0 | Không sử dụng | Danh sách mong muốn khách hàng và đặc tả User Story |
-| Khai phá yêu cầu thô `RAW-011` đến `RAW-020` và đặc tả `EP-02`, `EP-03` (`US-005` đến `US-007`, `US-011`) | Nghiêm Đức Anh | Phạm Nam Khánh | 0 | Không sử dụng | Danh sách mong muốn khách hàng và đặc tả User Story |
-| Khai phá yêu cầu thô `RAW-021` đến `RAW-032`, `EP-04`, `EP-05` (`US-008` đến `US-010`), biên bản xử lý xung đột và mục 2.3 (hai sơ đồ hoạt động, bảng IPO) | Nguyễn Xuân Sơn | Phạm Nam Khánh | 0 | Không sử dụng | Biên bản giải quyết xung đột, mục 2.3 và hai sơ đồ hoạt động |
-| Chuẩn hóa tiêu chí chấp nhận Given, When, Then, yêu cầu phi chức năng thô `NFR-01` đến `NFR-05` và ma trận truy vết 5 tầng | Nguyễn Hợp Huy | Phạm Nam Khánh | 0 | Không sử dụng | Bộ tiêu chí chấp nhận và ma trận truy vết yêu cầu |
+| Tổng hợp kế hoạch khai phá, phân loại Product Backlog MoSCoW, `EP-00` (`US-SEC-01`, `US-SEC-02`) và đối soát truy vết hai chiều | Phạm Nam Khánh | Nguyễn Xuân Sơn | 1 | Ghi nhận mức hỗ trợ nhỏ (Bảng A.2) | Tài liệu kế hoạch khai phá, mục 2.1, 2.2 và 2.4 đến 2.7 |
+| Khai phá yêu cầu thô `RAW-001` đến `RAW-010` và đặc tả `EP-01`, `EP-06` (`US-001` đến `US-004`) | Phạm Thái Hoà | Phạm Nam Khánh | 1 | Ghi nhận mức hỗ trợ nhỏ (Bảng A.2) | Danh sách mong muốn khách hàng và đặc tả User Story |
+| Khai phá yêu cầu thô `RAW-011` đến `RAW-020` và đặc tả `EP-02`, `EP-03` (`US-005` đến `US-007`, `US-011`) | Nghiêm Đức Anh | Phạm Nam Khánh | 1 | Ghi nhận mức hỗ trợ nhỏ (Bảng A.2) | Danh sách mong muốn khách hàng và đặc tả User Story |
+| Khai phá yêu cầu thô `RAW-021` đến `RAW-032`, `EP-04`, `EP-05` (`US-008` đến `US-010`), biên bản xử lý xung đột và mục 2.3 (hai sơ đồ hoạt động, bảng IPO) | Nguyễn Xuân Sơn | Phạm Nam Khánh | 1 | Ghi nhận mức hỗ trợ nhỏ (Bảng A.2) | Biên bản giải quyết xung đột, mục 2.3 và hai sơ đồ hoạt động |
+| Chuẩn hóa tiêu chí chấp nhận Given, When, Then, yêu cầu phi chức năng thô `NFR-01` đến `NFR-05` và ma trận truy vết 5 tầng | Nguyễn Hợp Huy | Phạm Nam Khánh | 1 | Ghi nhận mức hỗ trợ nhỏ (Bảng A.2) | Bộ tiêu chí chấp nhận và ma trận truy vết yêu cầu |
 
-Toàn bộ danh sách 32 yêu cầu thô, phân rã Epic, Feature, User Story và biên bản giải quyết xung đột quỹ tự nguyện được nhóm trực tiếp xây dựng trong giai đoạn đầu của học phần từ đề bài gốc và văn bản pháp quy, sau đó đối chiếu chặt chẽ với kết quả triển khai thực tế của phiên bản `v1.0` để bảo đảm không phát sinh chức năng thừa ngoài phạm vi.
+Trong giai đoạn khai phá yêu cầu, cả năm thành viên chỉ sử dụng AI ở mức 1 để tra cứu giải thích quy định pháp lý, gợi ý góc nhìn kịch bản đóng vai và soát lỗi câu chữ, còn toàn bộ danh sách 32 yêu cầu thô, phân rã Epic, Feature, User Story và biên bản giải quyết xung đột quỹ tự nguyện do nhóm trực tiếp xây dựng, thảo luận và chốt phạm vi. Các đề xuất mở rộng như phí gửi xe, thu hộ tiện ích hay cổng cư dân đều được nhóm chủ động loại khỏi phạm vi phiên bản `v1.0` và chuyển sang lộ trình `v2.0`.

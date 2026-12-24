@@ -153,7 +153,7 @@ Kết quả nằm tại `docs\04_final_report\build\bao_cao.pdf` (thư mục `bu
 
 ---
 
-## 8. Bảng tiến độ (Khánh cập nhật tập trung — cập nhật `24/12/2026 21:30`)
+## 8. Bảng tiến độ (Khánh cập nhật tập trung — cập nhật `24/12/2026 21:50`)
 
 *Trạng thái:* ⬜ Chưa bắt đầu | 🟨 Đang viết | 🟦 Chờ rà soát | ✅ Đã rà soát
 
@@ -164,7 +164,7 @@ Kết quả nằm tại `docs\04_final_report\build\bao_cao.pdf` (thư mục `bu
 | Ch1 Tổng quan (`01`) | Sơn | Khánh | 🟦 Chờ rà soát | |
 | Ch2.1–2.2, 2.4–2.7 (`02a`, `02c`) | Khánh | Sơn | 🟦 Chờ rà soát | Đã xong đủ 32 `RAW`, 13 `US`/`PBI`, `EP-00..06`, truy vết 2 chiều |
 | Ch2.3 Quy trình & IPO (`02b`) | Sơn | Khánh | 🟦 Chờ rà soát | Đã có 2 sơ đồ Activity |
-| Ch3.1–3.3, 3.5, 3.7 (`03a`, `03c`, `03e`) | Khánh | Hoà | ⬜ Chưa bắt đầu | Tiếp theo trong Đợt P2 tối `24/12` |
+| Ch3.1–3.3, 3.5, 3.7 (`03a`, `03c`, `03e`) | Khánh | Hoà | 🟦 Chờ rà soát | Đã xong tổ chức nhóm, DoD, 4 Sprint, 6 rủi ro (gồm `RSK-14` AI), Đóng góp Ch3 |
 | Ch3.4 Repo & 3.6 Quy ước AI (`03b`, `03d`) | Hoà | Khánh | 🟦 Chờ rà soát | |
 | Ch4.1–4.2 Tác nhân & UC (`04a`) | Khánh | Huy | 🟦 Chờ rà soát | C1 + C3 đã merge PR `#201` (2 sơ đồ UML 2.5 sạch) |
 | Ch4.3a Đặc tả UC phân hệ Sơn (`04b`) | Huy | Sơn | 🟦 Chờ rà soát | |
@@ -182,9 +182,9 @@ Kết quả nằm tại `docs\04_final_report\build\bao_cao.pdf` (thư mục `bu
 | Ch10 Sử dụng AI (`10`) | Huy | Khánh | ⬜ Chưa bắt đầu | |
 | Ch11.1, 11.4–11.6 (`11a`, `11d`) | Khánh | Sơn | ⬜ Chưa bắt đầu | Chờ C2 và đủ 5 phiếu `11c` |
 | Ch11.2 Hoàn thành & Truy vết (`11b`) | Sơn | Khánh | ⬜ Chưa bắt đầu | Đã mở khóa bởi `02c` |
-| Ch11.3 Phiếu cá nhân (`11c_phieu_01..05`) | 5 thành viên | Khánh | 🟨 Đang viết | Đức Anh (`11c_phieu_04`) đã xong; còn 4 phiếu |
+| Ch11.3 Phiếu cá nhân (`11c_phieu_01..05`) | 5 thành viên | Khánh | 🟨 Đang viết | Khánh (`02`) và Đức Anh (`04`) đã xong; còn Sơn (`01`), Hoà (`03`), Huy (`05`) |
 | PL A Nhật ký AI (`pl_a_00..05`) | 5 người → Huy | Khánh | 🟨 Đang viết | Khánh (`02`), Hoà (`03`), Đức Anh (`04`) xong; còn Sơn (`01`), Huy (`05`, `00`) |
 | PL B Đặc tả bổ sung (`pl_b_01..02`) | Hoà, Huy | Khánh | 🟦 Chờ rà soát | |
 | PL C Bộ test case (`pl_c`) | Huy | Sơn | ⬜ Chưa bắt đầu | |
 | PL D Commit/PR & PL F Checklist (`pl_d`, `pl_f`) | Hoà | Khánh | 🟨 Đang viết | `pl_d` xong (`Chờ rà soát`); còn `pl_f` + `.xlsx` |
-| PL E Biên bản họp (`pl_e`) | Khánh | Sơn | ⬜ Chưa bắt đầu | Tiếp theo trong Đợt P2 tối `24/12` |
+| PL E Biên bản họp (`pl_e`) | Khánh | Sơn | 🟦 Chờ rà soát | Đã xong 6 buổi họp mốc + 2 biên bản tiêu biểu (`04/11`, `08/12`) |
