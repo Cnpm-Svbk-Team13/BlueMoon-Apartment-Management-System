@@ -153,38 +153,38 @@ Kết quả nằm tại `docs\04_final_report\build\bao_cao.pdf` (thư mục `bu
 
 ---
 
-## 8. Bảng tiến độ (Khánh cập nhật tập trung)
+## 8. Bảng tiến độ (Khánh cập nhật tập trung — cập nhật `24/12/2026 21:30`)
 
 *Trạng thái:* ⬜ Chưa bắt đầu | 🟨 Đang viết | 🟦 Chờ rà soát | ✅ Đã rà soát
 
 | Phần | Người viết | Rà soát | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| Phần đầu (`00a`, `00c`, `metadata.yaml`) | Khánh | Sơn | ⬜ Chưa bắt đầu | |
-| Lời nói đầu (`00b`), Kết luận (`12`), TLTK | Khánh | Sơn | ⬜ Chưa bắt đầu | Viết sau cùng |
-| Ch1 Tổng quan (`01`) | Sơn | Khánh | ⬜ Chưa bắt đầu | |
-| Ch2.1–2.2, 2.4–2.7 (`02a`, `02c`) | Khánh | Sơn | ⬜ Chưa bắt đầu | |
-| Ch2.3 Quy trình & IPO (`02b`) | Sơn | Khánh | ⬜ Chưa bắt đầu | |
-| Ch3.1–3.3, 3.5, 3.7 (`03a`, `03c`, `03e`) | Khánh | Hoà | ⬜ Chưa bắt đầu | |
-| Ch3.4 Repo & 3.6 Quy ước AI (`03b`, `03d`) | Hoà | Khánh | ⬜ Chưa bắt đầu | |
-| Ch4.1–4.2 Tác nhân & UC (`04a`) | Khánh | Huy | ⬜ Chưa bắt đầu | C3 trước 10:00 23/12 |
-| Ch4.3a Đặc tả UC phân hệ Sơn (`04b`) | Huy | Sơn | ⬜ Chưa bắt đầu | |
-| Ch4.3b, 4.4–4.6 (`04c`) | Hoà | Huy | ⬜ Chưa bắt đầu | C4 trước 17:00 23/12 |
-| Ch5.1, 5.2a, 5.3–5.5 (`05a`, `05c`) | Sơn | Hoà | ⬜ Chưa bắt đầu | C5 trước 17:00 23/12 |
-| Ch5.2b Sequence phân hệ Hoà (`05b`) | Hoà | Sơn | ⬜ Chưa bắt đầu | |
-| Ch6.1–6.3, 6.5, 6.7–6.8 (`06a`, `06c`, `06e`) | Hoà | Sơn | ⬜ Chưa bắt đầu | |
-| Ch6.4 Thiết kế CSDL (`06b`) | Sơn | Hoà | ⬜ Chưa bắt đầu | |
-| Ch6.6 Thiết kế giao diện (`06d`) | Đức Anh | Huy | ⬜ Chưa bắt đầu | |
-| Ch7 Xây dựng (`07a`, `07d`) | Đức Anh | Hoà | ⬜ Chưa bắt đầu | |
+| Phần đầu (`00a`, `00c`, `metadata.yaml`) | Khánh | Sơn | 🟨 Đang viết | `00c` đã xong (`Chờ rà soát`); `00a` & `metadata.yaml` chốt sáng `25/12` |
+| Lời nói đầu (`00b`), Kết luận (`12`), TLTK | Khánh | Sơn | ⬜ Chưa bắt đầu | Viết sau cùng sáng `25/12` |
+| Ch1 Tổng quan (`01`) | Sơn | Khánh | 🟦 Chờ rà soát | |
+| Ch2.1–2.2, 2.4–2.7 (`02a`, `02c`) | Khánh | Sơn | 🟦 Chờ rà soát | Đã xong đủ 32 `RAW`, 13 `US`/`PBI`, `EP-00..06`, truy vết 2 chiều |
+| Ch2.3 Quy trình & IPO (`02b`) | Sơn | Khánh | 🟦 Chờ rà soát | Đã có 2 sơ đồ Activity |
+| Ch3.1–3.3, 3.5, 3.7 (`03a`, `03c`, `03e`) | Khánh | Hoà | ⬜ Chưa bắt đầu | Tiếp theo trong Đợt P2 tối `24/12` |
+| Ch3.4 Repo & 3.6 Quy ước AI (`03b`, `03d`) | Hoà | Khánh | 🟦 Chờ rà soát | |
+| Ch4.1–4.2 Tác nhân & UC (`04a`) | Khánh | Huy | 🟦 Chờ rà soát | C1 + C3 đã merge PR `#201` (2 sơ đồ UML 2.5 sạch) |
+| Ch4.3a Đặc tả UC phân hệ Sơn (`04b`) | Huy | Sơn | 🟦 Chờ rà soát | |
+| Ch4.3b, 4.4–4.6 (`04c`) | Hoà | Huy | 🟦 Chờ rà soát | C4 đã viết |
+| Ch5.1, 5.2a, 5.3–5.5 (`05a`, `05c`) | Sơn | Hoà | 🟨 Đang viết | `05c` xong (`Chờ rà soát`, C5); còn `05a` |
+| Ch5.2b Sequence phân hệ Hoà (`05b`) | Hoà | Sơn | 🟦 Chờ rà soát | |
+| Ch6.1–6.3, 6.5, 6.7–6.8 (`06a`, `06c`, `06e`) | Hoà | Sơn | 🟦 Chờ rà soát | |
+| Ch6.4 Thiết kế CSDL (`06b`) | Sơn | Hoà | 🟦 Chờ rà soát | C5 hoàn tất |
+| Ch6.6 Thiết kế giao diện (`06d`) | Đức Anh | Huy | 🟦 Chờ rà soát | Đã đồng bộ Public Mode ở PR `#202` |
+| Ch7 Xây dựng (`07a`, `07d`) | Đức Anh | Hoà | 🟦 Chờ rà soát | Đã sửa ánh xạ US/BE/BUG-S3 ở PR `#202` |
 | Ch7.2 Ánh xạ BE (`07b`, `07c`) | Sơn, Hoà | Hoà / Sơn | ⬜ Chưa bắt đầu | |
 | Ch8 Kiểm thử (`08`) | Huy | Khánh | ⬜ Chưa bắt đầu | |
 | Ch9.1–9.3, 9.6 (`09a`, `09c`) | Hoà | Huy | ⬜ Chưa bắt đầu | Huy cài thử |
-| Ch9.4–9.5 HDSD & Demo (`09b`, `#P40`) | Đức Anh | Khánh | ⬜ Chưa bắt đầu | |
+| Ch9.4–9.5 HDSD & Demo (`09b`, `#P40`) | Đức Anh | Khánh | 🟦 Chờ rà soát | Đã cập nhật ở PR `#202`; `#P40` đã merge `main` |
 | Ch10 Sử dụng AI (`10`) | Huy | Khánh | ⬜ Chưa bắt đầu | |
-| Ch11.1, 11.4–11.6 (`11a`, `11d`) | Khánh | Sơn | ⬜ Chưa bắt đầu | |
-| Ch11.2 Hoàn thành & Truy vết (`11b`) | Sơn | Khánh | ⬜ Chưa bắt đầu | |
-| Ch11.3 Phiếu cá nhân (`11c_phieu_01..05`) | 5 thành viên | Khánh | ⬜ Chưa bắt đầu | |
-| PL A Nhật ký AI (`pl_a_00..05`) | 5 người → Huy | Khánh | ⬜ Chưa bắt đầu | C8 trước 12:00 24/12 |
-| PL B Đặc tả bổ sung (`pl_b_01..02`) | Hoà, Huy | Khánh | ⬜ Chưa bắt đầu | |
+| Ch11.1, 11.4–11.6 (`11a`, `11d`) | Khánh | Sơn | ⬜ Chưa bắt đầu | Chờ C2 và đủ 5 phiếu `11c` |
+| Ch11.2 Hoàn thành & Truy vết (`11b`) | Sơn | Khánh | ⬜ Chưa bắt đầu | Đã mở khóa bởi `02c` |
+| Ch11.3 Phiếu cá nhân (`11c_phieu_01..05`) | 5 thành viên | Khánh | 🟨 Đang viết | Đức Anh (`11c_phieu_04`) đã xong; còn 4 phiếu |
+| PL A Nhật ký AI (`pl_a_00..05`) | 5 người → Huy | Khánh | 🟨 Đang viết | Khánh (`02`), Hoà (`03`), Đức Anh (`04`) xong; còn Sơn (`01`), Huy (`05`, `00`) |
+| PL B Đặc tả bổ sung (`pl_b_01..02`) | Hoà, Huy | Khánh | 🟦 Chờ rà soát | |
 | PL C Bộ test case (`pl_c`) | Huy | Sơn | ⬜ Chưa bắt đầu | |
-| PL D Commit/PR & PL F Checklist (`pl_d`, `pl_f`) | Hoà | Khánh | ⬜ Chưa bắt đầu | Kèm file `.xlsx` |
-| PL E Biên bản họp (`pl_e`) | Khánh | Sơn | ⬜ Chưa bắt đầu | |
+| PL D Commit/PR & PL F Checklist (`pl_d`, `pl_f`) | Hoà | Khánh | 🟨 Đang viết | `pl_d` xong (`Chờ rà soát`); còn `pl_f` + `.xlsx` |
+| PL E Biên bản họp (`pl_e`) | Khánh | Sơn | ⬜ Chưa bắt đầu | Tiếp theo trong Đợt P2 tối `24/12` |

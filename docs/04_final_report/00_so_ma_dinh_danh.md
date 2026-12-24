@@ -225,4 +225,3 @@
 | AI-026 | Đồng bộ tài liệu kiến trúc hệ thống và phụ lục tuân thủ pháp lý với mã nguồn thực tế | `pl_a_02_khanh.md` | Khánh |
 | AI-027 | Soạn thảo, thực thi UAT Chặng 2 (Biểu phí, Bảng kê, Quầy thu, `@Version`) và kiểm chứng PDF | `pl_a_02_khanh.md` | Khánh |
 | AI-028 | Thực thi Final UAT tổng thể `v1.0` (4 luồng cốt lõi, Public Mode, PostgreSQL 17) | `pl_a_02_khanh.md` | Khánh |
-| AI-029 | Tổng hợp sổ mã định danh C1, mục tác nhân cùng biểu đồ use case C3 | `pl_a_02_khanh.md` | Khánh |
