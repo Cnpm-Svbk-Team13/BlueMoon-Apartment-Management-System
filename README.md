@@ -2,7 +2,7 @@
 
 **BlueMoon BFMS** (BlueMoon Facility Management System) là phần mềm web hỗ trợ quản lý thu phí và vận hành chung cư, phục vụ Ban quản trị, bộ phận Kế toán và cư dân.
 
-> **Trạng thái dự án:** Đã hoàn thành phần lớn mã nguồn lõi Sprint 1 (`US-SEC-01`, `US-SEC-02`, `US-001` — DB, Backend, Thymeleaf UI & kiểm thử H2/MockMvc) trên nền tảng **Java 25 LTS**, **Spring Boot 3.5.16** và **PostgreSQL 17**; đang khóa sổ QA/UAT Sprint 1 và triển khai tiếp `US-002` → `US-011` theo [kế hoạch 3 chặng](docs/KE_HOACH_TRIEN_KHAI_SPRINT_2_3_4.md).
+> **Trạng thái dự án (`v1.0` — `24/12/2026`):** Đã hoàn thiện trọn vẹn **13/13 User Stories v1.0** (`US-SEC-01`, `US-SEC-02`, `US-001` → `US-011`) trên nền tảng **Java 25 LTS**, **Spring Boot 3.5.16**, **Thymeleaf** và **PostgreSQL 17 (14 bảng)** — QA tự động đạt **`539/539` PASS** (JaCoCo `service+controller` **`93.10%`**, [FINAL_TEST_REPORT.md](docs/sprints/sprint-2-3-4/FINAL_TEST_REPORT.md)), Final UAT đạt **`18/18` PASS** (`0` lỗi, [FINAL_UAT_REPORT.md](docs/sprints/sprint-2-3-4/FINAL_UAT_REPORT.md)); sẵn sàng nghiệm thu chốt phát hành **`v1.0.0`**.
 
 ## Mục tiêu
 
@@ -47,9 +47,12 @@ Cổng Cư dân ───────┘                            │
 - [x] Tạo cấu trúc Maven chuẩn, Maven Wrapper và Spring Boot application scaffold.
 - [x] Cấu hình DataSource linh hoạt hỗ trợ biến môi trường Google Cloud và Docker Compose.
 - [x] Tích hợp cấu hình kiểm thử độc lập với H2 In-Memory Database.
-- [x] Soạn schema/seed 7 bảng phục vụ Sprint 1; cách khởi tạo, kiểm tra và bàn giao xem [database/README.md](database/README.md). Việc nạp dữ liệu không chứng minh hoàn thành chức năng xác thực hoặc nghiệm thu US.
-- [x] Hoàn thiện xác thực BCrypt/Spring Security, khóa đăng nhập 15 phút sau 5 lần sai, quản lý tài khoản BQT (`US-SEC-01`, `US-SEC-02`) và CRUD căn hộ/chủ hộ (`US-001`).
-- [ ] Khóa sổ hồ sơ QA/UAT Sprint 1 và triển khai tiếp các phân hệ cư dân, thu phí, quỹ tự nguyện, báo cáo (`US-002` → `US-011`); Portal cư dân nâng cao để v2.0.
+- [x] Mở rộng CSDL lên **14 bảng chuẩn hóa** (`database/schema.sql`, `permissions.sql`, `seed_data.sql` và migration `002`) kèm role ít quyền `bluemoon_app`, ràng buộc `XOR` trên `receipts` và trigger `append-only`.
+- [x] Hoàn thiện xác thực BCrypt/Spring Security, khóa đăng nhập 15 phút sau 5 lần sai, quản lý tài khoản BQT (`US-SEC-01`, `US-SEC-02`) và CRUD căn hộ/chủ hộ kèm lịch sử bất biến (`US-001`).
+- [x] Hoàn thiện quản lý nhân khẩu, biến động cư trú, đính kèm giấy tờ `<= 5 MB` và xuất báo cáo nhân khẩu học Excel/PDF (`US-002` → `US-004`, `v0.2.0`).
+- [x] Hoàn thiện cấu hình biểu phí Thông tư `02/2016/TT-BXD`, lập bảng kê tháng `BigDecimal`, quầy thu ngân `@Version` và Phiếu thu PDF (`US-005` → `US-007`, `v0.3.0`).
+- [x] Hoàn thiện Quỹ đóng góp tự nguyện Nghị định `93/2021` (`>= 0 VNĐ`), Báo cáo Quỹ kèm **Public Mode** Nghị định `13/2023` ẩn hoàn toàn CCCD/SĐT và Báo cáo Nợ phí bắt buộc (`US-008` → `US-011`).
+- [x] Hoàn thiện kiểm thử tự động (`539/539` PASS, JaCoCo `93.10%`), Final UAT `v1.0` (`18/18` PASS, `0` lỗi), [Hướng dẫn sử dụng v1.0](docs/03_operations_and_guides/USER_GUIDE_V1.md), [Kịch bản Demo](docs/sprints/sprint-2-3-4/DEMO_SCRIPT_V1.md), [Biên bản Retrospective](docs/sprints/sprint-2-3-4/RETROSPECTIVE_FINAL.md) và [CHANGELOG.md](CHANGELOG.md). *(Phí gửi xe, thu hộ điện/nước/internet, VietQR và Portal cư dân thuộc lộ trình `v2.0`.)*
 
 ## Bắt đầu phát triển
 
@@ -67,7 +70,10 @@ Hệ thống tài liệu được tổ chức chuẩn mực theo 3 giai đoạn 
 - **[docs/README.md](./docs/README.md)** — **Cổng Điều Hướng Trung Tâm** (Master Navigation Hub tra cứu toàn bộ hồ sơ đồ án).
 - **[docs/01_requirements_and_planning/](./docs/01_requirements_and_planning/README.md)** — Hồ sơ đề xuất, khai phá yêu cầu, 32 RAWs, 11 User Stories (AC Given-When-Then), WBS & Kế hoạch quản lý rủi ro chuẩn SoICT.
 - **[docs/02_design_and_architecture/](./docs/02_design_and_architecture/README.md)** — Đề bài gốc, Đặc tả SRS, Kiến trúc phân tầng, ERD Sprint 1 (`erd_sprint_1_proposal.md`), ERD khái niệm (`erd.md`) và 4 luồng nghiệp vụ Sequence.
-- **[docs/03_operations_and_guides/](./docs/03_operations_and_guides/README.md)** — Hướng dẫn cài đặt local, kết nối PostgreSQL trên Google Cloud Console, Docker và chạy test độc lập.
+- **[docs/03_operations_and_guides/USER_GUIDE_V1.md](./docs/03_operations_and_guides/USER_GUIDE_V1.md)** — **Hướng dẫn cài đặt & sử dụng hoàn chỉnh `v1.0`** (4 luồng nghiệp vụ, ma trận RBAC, Public Mode, xuất Excel/PDF).
+- **[docs/03_operations_and_guides/](./docs/03_operations_and_guides/README.md)** — Hướng dẫn cài đặt local (`local-development.md`), kết nối PostgreSQL trên Google Cloud Console, Docker và chạy test độc lập.
+- **[docs/sprints/sprint-2-3-4/DEMO_SCRIPT_V1.md](./docs/sprints/sprint-2-3-4/DEMO_SCRIPT_V1.md)** & **[RETROSPECTIVE_FINAL.md](./docs/sprints/sprint-2-3-4/RETROSPECTIVE_FINAL.md)** — Kịch bản Demo bảo vệ 4 luồng và Biên bản tổng kết cuối kỳ (`#P40`).
+- **[CHANGELOG.md](./CHANGELOG.md)** — Lịch sử thay đổi chuẩn SemVer (`v0.1.0` → `v0.2.0` → `v0.3.0` → `v1.0.0`).
 - **[docs/03_operations_and_guides/google-cloud-database-guide.md](./docs/03_operations_and_guides/google-cloud-database-guide.md)** — Cẩm nang chi tiết triển khai và vận hành PostgreSQL trên Google Cloud.
 - **[BLUEMOON.md](./BLUEMOON.md)** — Tổng quan kỹ thuật, phân tầng trách nhiệm và coding guidelines cho dev & AI agents.
 - **[database/README.md](./database/README.md)** — Quy trình quản lý CSDL (Database as Code), scripts DDL schema và dữ liệu mẫu.
