@@ -187,29 +187,61 @@
 |---|---|---|---|
 |  |  |  |  |
 
-## 11. Kịch bản kiểm thử (`KB-01`…)
+## 11. Kịch bản kiểm thử (`KB-01` – `KB-06`) — Đã chốt 6 mã
 
 *Người phụ trách:* Nguyễn Hợp Huy
 
 | Mã | Tên ngắn | Nguồn | Người phụ trách |
 |---|---|---|---|
-|  |  |  |  |
+| KB-01 | Xác minh vòng đời tài khoản, khóa tạm 15 phút và ma trận RBAC 4 vai trò (`UC-07`, `UC-13`) | Ch8 (`08_kiem_thu.md`) | Huy |
+| KB-02 | Xác minh chuỗi hồ sơ căn hộ 30 tầng, chủ hộ, nhân khẩu, cư trú và báo cáo hành chính (`UC-01`–`UC-03`, `UC-08`, `UC-B01`–`UC-B03`) | Ch8 (`08_kiem_thu.md`) | Huy |
+| KB-03 | Xác minh trọn chu trình phí bắt buộc từ cấu hình biểu phí đến in phiếu thu PDF (`UC-09`, `UC-10`, `UC-04`) | Ch8 (`08_kiem_thu.md`) | Huy |
+| KB-04 | Xác minh chống gạch nợ trùng đồng thời bằng `@Version` và tính nguyên tử giao dịch (`UC-04`) | Ch8 (`08_kiem_thu.md`) | Huy |
+| KB-05 | Xác minh bất biến tách biệt quỹ tự nguyện theo Nghị định 93/2021/NĐ-CP (`UC-11`, `UC-12`, `UC-06`) | Ch8 (`08_kiem_thu.md`) | Huy |
+| KB-06 | Xác minh Chế độ công khai sảnh (Nghị định 13/2023) và đối soát toàn vẹn PostgreSQL 17 (`UC-05`, `UC-06`) | Ch8 (`08_kiem_thu.md`) | Huy |
 
-## 12. Test Case (`TC-001-01`…)
-
-*Người phụ trách:* Nguyễn Hợp Huy
-
-| Mã | Tên ngắn | Nguồn | Người phụ trách |
-|---|---|---|---|
-|  |  |  |  |
-
-## 13. Lỗi (`BUG-001`…)
+## 12. Test Case (`TC-01-01` – `TC-13-10`, `TC-B01-01` – `TC-B03-07`) — Đã chốt 16 dải (124 mã)
 
 *Người phụ trách:* Nguyễn Hợp Huy
 
 | Mã | Tên ngắn | Nguồn | Người phụ trách |
 |---|---|---|---|
-|  |  |  |  |
+| TC-01-01 – TC-01-10 | Bộ 10 test case của `UC-01` Thêm mới và cập nhật thông tin căn hộ | Ch8 (`08_kiem_thu.md`) | Huy |
+| TC-02-01 – TC-02-11 | Bộ 11 test case của `UC-02` Gán và thay đổi chủ hộ của căn hộ | PL C (`pl_c_test_case_huy.md`) | Huy |
+| TC-03-01 – TC-03-10 | Bộ 10 test case của `UC-03` Thêm mới nhân khẩu và quản lý biến động cư trú | Ch8 (`08_kiem_thu.md`) | Huy |
+| TC-04-01 – TC-04-09 | Bộ 9 test case của `UC-04` Thu tiền, gạch nợ hóa đơn bắt buộc và in phiếu thu PDF | Ch8 (`08_kiem_thu.md`) | Huy |
+| TC-05-01 – TC-05-08 | Bộ 8 test case của `UC-05` Tổng hợp và xuất báo cáo quỹ tự nguyện công khai | Ch8 (`08_kiem_thu.md`) | Huy |
+| TC-06-01 – TC-06-08 | Bộ 8 test case của `UC-06` Tra cứu lịch sử thanh toán và xuất báo cáo nợ phí bắt buộc | PL C (`pl_c_test_case_huy.md`) | Huy |
+| TC-07-01 – TC-07-06 | Bộ 6 test case của `UC-07` Quản lý tài khoản Ban Quản trị | PL C (`pl_c_test_case_huy.md`) | Huy |
+| TC-08-01 – TC-08-05 | Bộ 5 test case của `UC-08` Xuất báo cáo cư dân | PL C (`pl_c_test_case_huy.md`) | Huy |
+| TC-09-01 – TC-09-05 | Bộ 5 test case của `UC-09` Cấu hình biểu phí bắt buộc | Ch8 (`08_kiem_thu.md`) | Huy |
+| TC-10-01 – TC-10-07 | Bộ 7 test case của `UC-10` Lập hóa đơn phí bắt buộc theo tháng | PL C (`pl_c_test_case_huy.md`) | Huy |
+| TC-11-01 – TC-11-06 | Bộ 6 test case của `UC-11` Quản lý đợt vận động tự nguyện | PL C (`pl_c_test_case_huy.md`) | Huy |
+| TC-12-01 – TC-12-05 | Bộ 5 test case của `UC-12` Ghi nhận đóng góp tự nguyện và xuất phiếu xác nhận | Ch8 (`08_kiem_thu.md`) | Huy |
+| TC-13-01 – TC-13-10 | Bộ 10 test case của `UC-13` Đăng nhập và đổi mật khẩu | PL C (`pl_c_test_case_huy.md`) | Huy |
+| TC-B01-01 – TC-B01-08 | Bộ 8 test case của `UC-B01` Cập nhật hồ sơ chủ hộ dùng chung | PL C (`pl_c_test_case_huy.md`) | Huy |
+| TC-B02-01 – TC-B02-09 | Bộ 9 test case của `UC-B02` Quản lý giấy tờ đính kèm hồ sơ nhân khẩu | PL C (`pl_c_test_case_huy.md`) | Huy |
+| TC-B03-01 – TC-B03-07 | Bộ 7 test case của `UC-B03` Tra cứu nhanh và lọc danh sách nhân khẩu | PL C (`pl_c_test_case_huy.md`) | Huy |
+
+## 13. Lỗi (`BUG-001` – `BUG-013`) — Đã chốt 13 mã
+
+*Người phụ trách:* Nguyễn Hợp Huy
+
+| Mã | Tên ngắn | Nguồn | Người phụ trách |
+|---|---|---|---|
+| BUG-001 | Trang lỗi HTTP 403 mặc định tiếng Anh khi `thuquy` truy cập `/admin/users` (`BUG-01`, PR `#151`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-002 | Thanh bên không thu gọn ở độ phân giải 768x1024 làm bảng tràn ngang và ẩn nút menu (`BUG-02`, PR `#156`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-003 | Thông báo lỗi dịch vụ tiếng Anh thô và bảng căn hộ hiển thị mã enum `KIOT`, `RESIDENTIAL` (`BUG-03`, PR `#158`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-004 | Trang `/portal` của Thủ quỹ thiếu thanh đầu trang chứa nút Đổi mật khẩu và Đăng xuất (`BUG-04`, PR `#181`, `#182`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-005 | Lặp 2 thẻ ẩn `_csrf` trong biểu mẫu đăng xuất/sửa nhân khẩu và ô tìm tài khoản thiếu `id`, `name` (`BUG-05`, PR `#156`, `#162`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-006 | Thanh bên của Kế toán vẫn hiển thị mục Quản lý tài khoản dù bị máy chủ chặn HTTP 403 (`BUG-06`, PR `#182`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-007 | Danh sách nhân khẩu không hiển thị cảnh báo lỗi toàn cục khi lọc ngược khoảng tầng (`BUG-S2-01`, PR `#162`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-008 | Đổi trạng thái cư trú chỉ ghi `UPDATE_RESIDENT` do thiếu biểu mẫu gọi `CHANGE_RESIDENCE_STATUS` (`BUG-S2-02`, PR `#163`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-009 | Danh sách nhân khẩu thiếu cột hiển thị Độ tuổi và phân nhóm tuổi (`BUG-S2-03`, PR `#162`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-010 | PDF cư dân thiếu tóm tắt từ khóa lọc, tệp 79 byte hiện `0 KB` và tệp 5.3 MB trả HTTP 413 thô (`BUG-S2-04`, PR `#162`, `#163`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-011 | Bảng Đã thanh toán tại quầy thu hiển thị thời gian theo UTC thay vì GMT+7 (`BUG-S3-01`, PR `#187`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-012 | Xung đột khóa lạc quan `@Version` khi gạch nợ trả JSON 409 thô lên trình duyệt HTML (`BUG-S3-02`, PR `#191`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
+| BUG-013 | Phiếu thu PDF in thô số tiền chưa phân cách hàng nghìn và thiếu 2 ô ký tên (`BUG-S3-03`, PR `#191`, Đã đóng) | Ch8 (`08_kiem_thu.md`) | Huy |
 
 ## 14. Nhật ký sử dụng AI (`AI-001`…)
 
@@ -238,3 +270,11 @@
 | AI-070 | Sửa lỗi kiểm thử chấp nhận phân hệ cư dân | `pl_a_03_hoa.md` | Hoà |
 | AI-071 | Chuyển hướng thu ngân sau đăng nhập | `pl_a_03_hoa.md` | Hoà |
 | AI-072 | Kiểm tra dữ liệu đóng góp và xuất phiếu thu | `pl_a_03_hoa.md` | Hoà |
+| AI-081 | Thiết lập mã nguồn hạ tầng kiểm thử H2, fixture dùng chung và Testcontainers (`QA-01`) | `pl_a_05_huy.md` | Huy |
+| AI-082 | Cài đặt mã kiểm thử CFG Basis Path đăng nhập và Bảng quyết định căn hộ (`QA-02`, `QA-03`, `#P06`) | `pl_a_05_huy.md` | Huy |
+| AI-083 | Cài đặt mã kiểm thử MockMvc, chủ hộ, hoàn tác giao dịch và đua đồng thời PostgreSQL (`QA-04`, `QA-05`, `#P07`) | `pl_a_05_huy.md` | Huy |
+| AI-084 | Cài đặt bộ mã kiểm thử Unit và MockMvc cho phân hệ Cư dân Sprint 2 (`#P17`) | `pl_a_05_huy.md` | Huy |
+| AI-085 | Cài đặt mã kiểm thử biên đơn giá Thông tư 02/2016 và độ chính xác `BigDecimal` lập bảng kê (`#P27`) | `pl_a_05_huy.md` | Huy |
+| AI-086 | Cài đặt mã kiểm thử gạch nợ, RBAC Thủ quỹ, cạnh tranh `@Version` PostgreSQL và sửa fixture (`#P28`, `#P30`) | `pl_a_05_huy.md` | Huy |
+| AI-087 | Cài đặt mã kiểm thử bất biến Quỹ tự nguyện 0 VNĐ và Chế độ công khai sảnh (`#P37`) | `pl_a_05_huy.md` | Huy |
+| AI-088 | Cài đặt mã Controller Test Chặng 3 và đồng bộ mã kiểm thử sau hợp nhất `main` (`#P38`) | `pl_a_05_huy.md` | Huy |

@@ -5,8 +5,8 @@ Nguồn tái sử dụng trong repo:
   - docs/01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md
   - database/schema.sql
   - Mã nguồn Service, Controller, DTO phân hệ Sơn
-Ghi chú đồng bộ C3:
-  - Tại thời điểm soạn thảo, tệp 04a_tac_nhan_uc_khanh.md và mục 9 của 00_so_ma_dinh_danh.md (C3) chưa chốt danh sách mã UC chính thức; tài liệu tạm dùng mã UC-01 đến UC-06 và cần đồng bộ mã cùng tên tác nhân sau khi C3 hoàn tất.
+Ghi chú đồng bộ C1, C3, C4:
+  - Đã đồng bộ mã UC-01 đến UC-06, tên tác nhân theo 00_so_ma_dinh_danh.md (C1) và 04a_tac_nhan_uc_khanh.md (C3), cùng truy vết quy tắc nghiệp vụ QT-02, QT-03, QT-05, QT-06, QT-07, QT-08 theo 04c_dac_ta_uc_qt_nfr_hoa.md (C4).
 Hướng dẫn của template:
   - Chọn nghiệp vụ cốt lõi, không chọn "Đăng nhập". Đánh mã nhánh theo bước phát sinh, ví dụ 6a, 6b. Mỗi nhánh sẽ ứng với ít nhất một test case. Sao chép bộ bảng cho từng use case.
 Trạng thái: Chờ rà soát
@@ -14,11 +14,11 @@ Trạng thái: Chờ rà soát
 
 ## Đặc tả use case
 
-Mục này trình bày đặc tả chi tiết sáu use case cốt lõi thuộc phân hệ quản lý căn hộ, hộ gia đình, cư dân, thu tiền tại quầy và báo cáo tài chính của hệ thống BlueMoon. Phạm vi bao phủ quy trình tạo và cập nhật căn hộ, gán và thay đổi chủ hộ, quản lý nhân khẩu cùng biến động cư trú, gạch nợ hóa đơn bắt buộc kèm in phiếu thu PDF, tổng hợp báo cáo quỹ tự nguyện công khai và báo cáo công nợ phí bắt buộc do Ban Quản trị (BQT) và bộ phận thu ngân vận hành. Các use case bổ trợ như cập nhật hồ sơ chủ hộ dùng chung và quản lý giấy tờ đính kèm nhân khẩu được đặt tại Phụ lục B để giữ dung lượng chương chính tập trung vào luồng nghiệp vụ trọng tâm.
+Mục này trình bày đặc tả chi tiết sáu use case cốt lõi thuộc phân hệ quản lý căn hộ, hộ gia đình, cư dân, thu tiền tại quầy và báo cáo tài chính của hệ thống BlueMoon. Phạm vi bao phủ quy trình tạo và cập nhật căn hộ, gán và thay đổi chủ hộ, quản lý nhân khẩu cùng biến động cư trú, gạch nợ hóa đơn bắt buộc kèm in phiếu thu PDF, tổng hợp báo cáo quỹ tự nguyện công khai và báo cáo công nợ phí bắt buộc do BQT và bộ phận thu ngân vận hành. Các use case bổ trợ như cập nhật hồ sơ chủ hộ dùng chung và quản lý giấy tờ đính kèm nhân khẩu được đặt tại Phụ lục \ref{sec:pl-b} để giữ dung lượng chương chính tập trung vào luồng nghiệp vụ trọng tâm.
 
 ### UC-01: Thêm mới và cập nhật thông tin căn hộ
 
-Use case quản lý danh mục căn hộ làm nền tảng diện tích thông thủy cho toàn bộ quy trình tính phí và quản lý cư trú. Luồng xử lý và dữ liệu đầu vào được đặc tả tại Bảng \ref{tbl:ch4-uc-them-sua-can-ho} và Bảng \ref{tbl:ch4-dau-vao-them-sua-can-ho}.
+Bảng \ref{tbl:ch4-uc-them-sua-can-ho} và Bảng \ref{tbl:ch4-dau-vao-them-sua-can-ho} đặc tả nghiệp vụ quản lý danh mục căn hộ làm cơ sở diện tích thông thủy cho tính phí và quản lý cư trú.
 
 : Đặc tả use case UC-01 Thêm mới và cập nhật thông tin căn hộ {#tbl:ch4-uc-them-sua-can-ho}
 
@@ -30,7 +30,7 @@ Use case quản lý danh mục căn hộ làm nền tảng diện tích thông t
 | Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Tác nhân đã đăng nhập bằng tài khoản đang hoạt động thuộc vai trò Quản trị viên BQT hoặc Kế toán BQT. Với thao tác cập nhật, bản ghi căn hộ đã tồn tại trong cơ sở dữ liệu. |
 | Hậu điều kiện | Thành công: Căn hộ mới được lưu với trạng thái mặc định Còn trống, hoặc căn hộ hiện có được cập nhật đầy đủ; một bản ghi nhật ký kiểm toán được ghi trong cùng giao dịch nguyên tử. Thất bại: Giao dịch bị hoàn tác, dữ liệu căn hộ và nhật ký không thay đổi. |
-| Quy tắc nghiệp vụ liên quan | Mã căn hộ chuẩn hóa chữ hoa, cắt khoảng trắng hai đầu, tối đa 20 ký tự và duy nhất toàn tòa nhà. Số tầng từ 1 đến 30. Diện tích thông thủy dương lớn hơn 0, tối đa 10 chữ số phần nguyên và 2 chữ số thập phân. Loại mặt bằng độc lập số tầng. Trạng thái chỉ nhận Còn trống hoặc Đang sử dụng. |
+| Quy tắc nghiệp vụ liên quan | Áp dụng `QT-02` về diện tích thông thủy dương. Mã căn hộ chuẩn hóa chữ hoa, cắt khoảng trắng hai đầu, tối đa 20 ký tự và duy nhất toàn tòa nhà. Số tầng từ 1 đến 30. Diện tích thông thủy dương lớn hơn 0, tối đa 10 chữ số phần nguyên và 2 chữ số thập phân. Loại mặt bằng độc lập số tầng. Trạng thái chỉ nhận Còn trống hoặc Đang sử dụng. |
 
 | Bước | Thực hiện bởi | Hành động |
 |---|---|---|
@@ -66,7 +66,7 @@ Use case quản lý danh mục căn hộ làm nền tảng diện tích thông t
 
 ### UC-02: Gán và thay đổi chủ hộ của căn hộ
 
-Use case gắn kết mỗi căn hộ với tối đa một hộ gia đình đang hoạt động và bảo toàn lịch sử chủ hộ dạng bản chụp bất biến để phục vụ đối soát. Chi tiết đặc tả và dữ liệu đầu vào được trình bày tại Bảng \ref{tbl:ch4-uc-gan-thay-chu-ho} và Bảng \ref{tbl:ch4-dau-vao-gan-thay-chu-ho}.
+Nghiệp vụ gắn mỗi căn hộ với tối đa một hộ gia đình đang hoạt động và lưu bản chụp lịch sử chủ hộ bất biến được đặc tả tại Bảng \ref{tbl:ch4-uc-gan-thay-chu-ho} và Bảng \ref{tbl:ch4-dau-vao-gan-thay-chu-ho}.
 
 : Đặc tả use case UC-02 Gán và thay đổi chủ hộ của căn hộ {#tbl:ch4-uc-gan-thay-chu-ho}
 
@@ -78,7 +78,7 @@ Use case gắn kết mỗi căn hộ với tối đa một hộ gia đình đang
 | Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Tác nhân đã đăng nhập bằng tài khoản đang hoạt động thuộc vai trò Quản trị viên BQT hoặc Kế toán BQT; căn hộ mục tiêu đã tồn tại trong hệ thống. |
 | Hậu điều kiện | Thành công: Căn hộ có đúng một hộ gia đình đang hoạt động gắn với chủ hộ mới; quan hệ cư trú của chủ hộ cũ và mới được đồng bộ; lịch sử chủ hộ dạng bản chụp bất biến và nhật ký kiểm toán được lưu trong cùng giao dịch. Thất bại: Giao dịch bị hoàn tác, dữ liệu hộ và lịch sử không thay đổi. |
-| Quy tắc nghiệp vụ liên quan | Mỗi căn hộ có tối đa một hộ đang hoạt động và hộ gắn cố định với căn hộ. Chủ hộ bắt buộc có họ tên, Căn cước công dân (CCCD) đúng 12 chữ số và số điện thoại 10 chữ số. Hồ sơ trùng CCCD có sẵn bắt buộc phải tra cứu và xác nhận trước khi lưu. Một cá nhân không cư trú đồng thời ở hai hộ. Lịch sử chủ hộ chỉ cho phép thêm mới. |
+| Quy tắc nghiệp vụ liên quan | Áp dụng `QT-07` về số CCCD 12 chữ số duy nhất. Mỗi căn hộ có tối đa một hộ đang hoạt động và hộ gắn cố định với căn hộ. Chủ hộ bắt buộc có họ tên, Căn cước công dân (CCCD) đúng 12 chữ số và số điện thoại 10 chữ số. Hồ sơ trùng CCCD có sẵn bắt buộc phải tra cứu và xác nhận trước khi lưu. Một cá nhân không cư trú đồng thời ở hai hộ. Lịch sử chủ hộ chỉ cho phép thêm mới. |
 
 | Bước | Thực hiện bởi | Hành động |
 |---|---|---|
@@ -119,7 +119,7 @@ Use case gắn kết mỗi căn hộ với tối đa một hộ gia đình đang
 
 ### UC-03: Thêm mới nhân khẩu và quản lý biến động cư trú
 
-Use case quản lý đầy đủ danh sách nhân khẩu sinh sống thực tế trong từng căn hộ và theo dõi biến động cư trú tuân thủ Luật Cư trú 2020. Đặc tả quy trình và dữ liệu đầu vào được trình bày tại Bảng \ref{tbl:ch4-uc-nhan-khau-bien-dong-cu-tru} và Bảng \ref{tbl:ch4-dau-vao-nhan-khau-bien-dong-cu-tru}.
+Quản lý nhân khẩu thực tế tại từng căn hộ và theo dõi biến động cư trú theo Luật Cư trú 2020 được đặc tả chi tiết ở Bảng \ref{tbl:ch4-uc-nhan-khau-bien-dong-cu-tru} cùng dữ liệu đầu vào ở Bảng \ref{tbl:ch4-dau-vao-nhan-khau-bien-dong-cu-tru}.
 
 : Đặc tả use case UC-03 Thêm mới nhân khẩu và quản lý biến động cư trú {#tbl:ch4-uc-nhan-khau-bien-dong-cu-tru}
 
@@ -131,7 +131,7 @@ Use case quản lý đầy đủ danh sách nhân khẩu sinh sống thực tế
 | Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Tác nhân đã đăng nhập bằng tài khoản đang hoạt động thuộc vai trò Quản trị viên BQT hoặc Kế toán BQT. Với thao tác thêm mới, căn hộ đã có hộ đang hoạt động; với thao tác sửa hoặc đổi trạng thái, hồ sơ nhân khẩu đã tồn tại. |
 | Hậu điều kiện | Thành công: Hồ sơ nhân khẩu và thông tin cá nhân được lưu đồng bộ; trạng thái cư trú cùng khoảng ngày hiệu lực tuân thủ Luật Cư trú 2020; nhóm tuổi được tự động tính từ ngày sinh; nhật ký kiểm toán được ghi đầy đủ trong cùng giao dịch. Thất bại: Giao dịch bị hoàn tác, dữ liệu không thay đổi. |
-| Quy tắc nghiệp vụ liên quan | Căn hộ phải có hộ đang hoạt động trước khi thêm nhân khẩu. Quét trùng lặp CCCD toàn cục; trẻ em được phép để trống CCCD. Mối quan hệ chọn từ danh mục chuẩn hóa và nhất quán với chủ hộ. Thường trú tự động xóa ngày hiệu lực; Tạm trú và Tạm vắng bắt buộc có ngày bắt đầu và kết thúc hợp lệ. Phân nhóm tuổi tự động dưới 15 tuổi, 15 đến 59 tuổi và từ 60 tuổi trở lên. |
+| Quy tắc nghiệp vụ liên quan | Áp dụng `QT-06` về trạng thái cư trú và `QT-07` về CCCD duy nhất. Căn hộ phải có hộ đang hoạt động trước khi thêm nhân khẩu. Quét trùng lặp CCCD toàn cục; trẻ em được phép để trống CCCD. Mối quan hệ chọn từ danh mục chuẩn hóa và nhất quán với chủ hộ. Thường trú tự động xóa ngày hiệu lực; Tạm trú và Tạm vắng bắt buộc có ngày bắt đầu và kết thúc hợp lệ. Phân nhóm tuổi tự động dưới 15 tuổi, 15 đến 59 tuổi và từ 60 tuổi trở lên. |
 
 | Bước | Thực hiện bởi | Hành động |
 |---|---|---|
@@ -178,7 +178,7 @@ Use case quản lý đầy đủ danh sách nhân khẩu sinh sống thực tế
 
 ### UC-04: Thu tiền, gạch nợ hóa đơn bắt buộc và in phiếu thu PDF
 
-Use case thực hiện tác nghiệp thu ngân tại quầy cho các khoản phí dịch vụ và phí quản lý bắt buộc, bảo đảm an toàn giao dịch đồng thời và cấp chứng từ PDF cho cư dân. Nội dung đặc tả và dữ liệu đầu vào được trình bày tại Bảng \ref{tbl:ch4-uc-thu-tien-gach-no-pdf} và Bảng \ref{tbl:ch4-dau-vao-thu-tien-gach-no-pdf}.
+Bảng \ref{tbl:ch4-uc-thu-tien-gach-no-pdf} và Bảng \ref{tbl:ch4-dau-vao-thu-tien-gach-no-pdf} mô tả tác nghiệp thu ngân tại quầy cho phí dịch vụ và phí quản lý bắt buộc, gồm cơ chế chống gạch nợ trùng và cấp phiếu thu PDF.
 
 : Đặc tả use case UC-04 Thu tiền, gạch nợ hóa đơn bắt buộc và in phiếu thu PDF {#tbl:ch4-uc-thu-tien-gach-no-pdf}
 
@@ -187,10 +187,10 @@ Use case thực hiện tác nghiệp thu ngân tại quầy cho các khoản ph�
 | Mã use case | `UC-04` |
 | Tên use case | Thu tiền, gạch nợ hóa đơn bắt buộc và in phiếu thu PDF |
 | Truy vết | `US-007`, `RAW-016`, `RAW-017`, `RAW-020`, `NFR-02`, `NFR-03` |
-| Tác nhân chính | Thủ quỹ (cùng Kế toán BQT và Quản trị viên BQT khi thao tác tại quầy) |
+| Tác nhân chính | Thủ quỹ, Kế toán BQT, Quản trị viên BQT |
 | Tiền điều kiện | Tác nhân đã đăng nhập bằng tài khoản đang hoạt động thuộc vai trò Thủ quỹ, Kế toán BQT hoặc Quản trị viên BQT; căn hộ đã có hóa đơn phí bắt buộc ở trạng thái Chưa nộp. |
 | Hậu điều kiện | Thành công: Hóa đơn chuyển sang trạng thái Đã nộp kèm thời điểm thu, người thu và phiên bản mới; một phiếu thu loại phí bắt buộc duy nhất được tạo với mã tự sinh; nhật ký kiểm toán được lưu trong cùng giao dịch nguyên tử; tệp PDF phiếu thu tiếng Việt được kết xuất để in giao cư dân. Thất bại: Toàn bộ giao dịch hoàn tác, trạng thái hóa đơn và sổ quỹ không thay đổi. |
-| Quy tắc nghiệp vụ liên quan | Phiếu thu bắt buộc tách biệt tuyệt đối với quỹ tự nguyện bằng ràng buộc loại trừ lẫn nhau theo Nghị định 93/2021/NĐ-CP. Kiểm soát đồng thời bằng khóa lạc quan trên phiên bản hóa đơn để chặn gạch nợ trùng. Gạch nợ, sinh phiếu thu và ghi kiểm toán chạy trong một giao dịch nguyên tử. Sau khi gạch nợ thành công, hệ thống chuyển hướng về màn hình quầy thu kèm nút tải hoặc in phiếu thu PDF tách riêng nhằm chống gửi trùng giao dịch và cho phép tải lại khi dựng PDF gặp sự cố. Bảng phiếu thu chỉ cho phép thêm mới, cấm sửa hoặc xóa. |
+| Quy tắc nghiệp vụ liên quan | Áp dụng `QT-03` về giao dịch nguyên tử chống thu đồng thời và `QT-05` về tách biệt phiếu thu bắt buộc khỏi quỹ tự nguyện theo Nghị định 93/2021/NĐ-CP. Kiểm soát đồng thời bằng khóa lạc quan trên phiên bản hóa đơn để chặn gạch nợ trùng. Gạch nợ, sinh phiếu thu và ghi kiểm toán chạy trong một giao dịch nguyên tử. Sau khi gạch nợ thành công, hệ thống chuyển hướng về màn hình quầy thu kèm nút tải hoặc in phiếu thu PDF tách riêng nhằm chống gửi trùng giao dịch và cho phép tải lại khi dựng PDF gặp sự cố. Bảng phiếu thu chỉ cho phép thêm mới, cấm sửa hoặc xóa. |
 
 | Bước | Thực hiện bởi | Hành động |
 |---|---|---|
@@ -226,7 +226,7 @@ Use case thực hiện tác nghiệp thu ngân tại quầy cho các khoản ph�
 
 ### UC-05: Tổng hợp và xuất báo cáo quỹ tự nguyện công khai
 
-Use case phục vụ đối soát nội bộ và niêm yết công khai kết quả vận động các quỹ xã hội, đáp ứng yêu cầu bảo vệ dữ liệu cá nhân theo Nghị định 13/2023/NĐ-CP và nguyên tắc tự nguyện theo Nghị định 93/2021/NĐ-CP. Chi tiết đặc tả và dữ liệu đầu vào được trình bày tại Bảng \ref{tbl:ch4-uc-bao-cao-quy-tu-nguyen} và Bảng \ref{tbl:ch4-dau-vao-bao-cao-quy-tu-nguyen}.
+Quy trình đối soát nội bộ và niêm yết công khai kết quả vận động quỹ xã hội tuân thủ Nghị định 13/2023/NĐ-CP và Nghị định 93/2021/NĐ-CP được trình bày tại Bảng \ref{tbl:ch4-uc-bao-cao-quy-tu-nguyen} và Bảng \ref{tbl:ch4-dau-vao-bao-cao-quy-tu-nguyen}.
 
 : Đặc tả use case UC-05 Tổng hợp và xuất báo cáo quỹ tự nguyện công khai {#tbl:ch4-uc-bao-cao-quy-tu-nguyen}
 
@@ -238,7 +238,7 @@ Use case phục vụ đối soát nội bộ và niêm yết công khai kết qu
 | Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Tác nhân đã đăng nhập bằng tài khoản đang hoạt động thuộc vai trò Quản trị viên BQT hoặc Kế toán BQT; hệ thống đã có danh mục căn hộ và dữ liệu đợt vận động quỹ tự nguyện. |
 | Hậu điều kiện | Thành công: Hiển thị đầy đủ chỉ số tổng hợp và danh sách đóng góp theo bộ lọc; xuất thành công tệp Excel hoặc PDF. Khi bật Chế độ công khai sảnh, CCCD và số điện thoại bị ẩn hoàn toàn ngay từ tầng dịch vụ và các dòng đóng góp 0 VNĐ bị loại khỏi danh sách công khai. Thất bại: Báo lỗi bộ lọc không hợp lệ và không thay đổi dữ liệu. |
-| Quy tắc nghiệp vụ liên quan | Bật Chế độ công khai sảnh ẩn hoàn toàn CCCD, số điện thoại, hình thức nộp và mã biên lai theo Nghị định 13/2023/NĐ-CP, đồng thời ẩn dòng đóng góp 0 VNĐ theo Nghị định 93/2021/NĐ-CP. Chỉ căn hộ đóng lớn hơn 0 VNĐ mới tính vào số căn hộ tham gia; tỷ lệ tham gia làm tròn 2 chữ số thập phân trên tổng số căn toàn tòa nhà. Tệp PDF có khu vực chữ ký Đại diện Tổ dân phố và BQT; Tổ dân phố là bên tiếp nhận báo cáo công khai và đồng ký biên bản bàn giao, không thao tác trực tiếp trên hệ thống ở phiên bản v1.0. |
+| Quy tắc nghiệp vụ liên quan | Áp dụng `QT-05` về tự nguyện đóng góp và `QT-08` về ẩn dữ liệu cá nhân ở chế độ công khai. Bật Chế độ công khai sảnh ẩn hoàn toàn CCCD, số điện thoại, hình thức nộp và mã biên lai theo Nghị định 13/2023/NĐ-CP, đồng thời ẩn dòng đóng góp 0 VNĐ theo Nghị định 93/2021/NĐ-CP. Chỉ căn hộ đóng lớn hơn 0 VNĐ mới tính vào số căn hộ tham gia; tỷ lệ tham gia làm tròn 2 chữ số thập phân trên tổng số căn toàn tòa nhà. Tệp PDF có khu vực chữ ký Đại diện Tổ dân phố và BQT; Tổ dân phố là bên tiếp nhận báo cáo công khai và đồng ký biên bản bàn giao, không thao tác trực tiếp trên hệ thống ở phiên bản v1.0. |
 
 | Bước | Thực hiện bởi | Hành động |
 |---|---|---|
@@ -274,7 +274,7 @@ Use case phục vụ đối soát nội bộ và niêm yết công khai kết qu
 
 ### UC-06: Tra cứu lịch sử thanh toán và xuất báo cáo nợ phí bắt buộc
 
-Use case hỗ trợ BQT và kế toán theo dõi tỷ lệ thu phí định kỳ, tổng hợp danh sách căn hộ còn nợ hoặc quá hạn phí bắt buộc và tra cứu lịch sử đóng phí chi tiết theo mã căn. Đặc tả chi tiết và dữ liệu đầu vào được trình bày tại Bảng \ref{tbl:ch4-uc-lich-su-bao-cao-no-phi} và Bảng \ref{tbl:ch4-dau-vao-lich-su-bao-cao-no-phi}.
+Bảng \ref{tbl:ch4-uc-lich-su-bao-cao-no-phi} và Bảng \ref{tbl:ch4-dau-vao-lich-su-bao-cao-no-phi} đặc tả quy trình theo dõi tỷ lệ thu phí định kỳ, tổng hợp danh sách căn hộ còn nợ hoặc quá hạn và tra cứu lịch sử đóng phí theo mã căn.
 
 : Đặc tả use case UC-06 Tra cứu lịch sử thanh toán và xuất báo cáo nợ phí bắt buộc {#tbl:ch4-uc-lich-su-bao-cao-no-phi}
 
@@ -286,7 +286,7 @@ Use case hỗ trợ BQT và kế toán theo dõi tỷ lệ thu phí định kỳ
 | Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Tác nhân đã đăng nhập bằng tài khoản đang hoạt động thuộc vai trò Quản trị viên BQT hoặc Kế toán BQT; hệ thống đã có dữ liệu hóa đơn phí bắt buộc của các kỳ thu tương ứng. |
 | Hậu điều kiện | Thành công: Hiển thị đầy đủ chỉ số tổng hợp kỳ thu, danh sách căn hộ còn nợ hoặc quá hạn và lịch sử đóng phí theo mã căn nếu có tra cứu; tải thành công tệp Excel hai trang tính hoặc tệp PDF khổ A4 ngang tiếng Việt. Thất bại: Hiển thị thông báo lỗi kỳ báo cáo và không làm thay đổi dữ liệu. |
-| Quy tắc nghiệp vụ liên quan | Chỉ tổng hợp hóa đơn phí dịch vụ và phí quản lý bắt buộc cùng phiếu thu loại phí bắt buộc; tuyệt đối không gộp quỹ tự nguyện theo Nghị định 93/2021/NĐ-CP. Phạm vi phiên bản v1.0 chỉ tổng hợp số tiền phải thu, đã thu và còn nợ của phí bắt buộc, chưa quản lý khoản chi vận hành. Kỳ báo cáo hợp lệ gồm tháng 1 đến 12 và năm 2020 đến 2100; nếu bỏ trống tự lấy kỳ hiện tại. Hóa đơn chưa nộp có hạn nộp nhỏ hơn ngày hiện tại được đánh dấu Quá hạn. Tỷ lệ thu tính bằng tổng đã thu chia tổng phải thu nhân 100, làm tròn 2 chữ số thập phân và bằng 0.00% khi tổng phải thu bằng 0. |
+| Quy tắc nghiệp vụ liên quan | Áp dụng `QT-05` về tách biệt tuyệt đối quỹ tự nguyện khỏi nghĩa vụ phí bắt buộc. Chỉ tổng hợp hóa đơn phí dịch vụ và phí quản lý bắt buộc cùng phiếu thu loại phí bắt buộc; tuyệt đối không gộp quỹ tự nguyện theo Nghị định 93/2021/NĐ-CP. Phạm vi phiên bản v1.0 chỉ tổng hợp số tiền phải thu, đã thu và còn nợ của phí bắt buộc, chưa quản lý khoản chi vận hành. Kỳ báo cáo hợp lệ gồm tháng 1 đến 12 và năm 2020 đến 2100; nếu bỏ trống tự lấy kỳ hiện tại. Hóa đơn chưa nộp có hạn nộp nhỏ hơn ngày hiện tại được đánh dấu Quá hạn. Tỷ lệ thu tính bằng tổng đã thu chia tổng phải thu nhân 100, làm tròn 2 chữ số thập phân và bằng 0.00% khi tổng phải thu bằng 0. |
 
 | Bước | Thực hiện bởi | Hành động |
 |---|---|---|

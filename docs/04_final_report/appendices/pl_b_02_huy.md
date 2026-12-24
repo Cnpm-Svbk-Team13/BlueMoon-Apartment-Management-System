@@ -5,8 +5,8 @@ Nguồn tái sử dụng trong repo:
   - docs/01_requirements_and_planning/05_chi_tiet_us_va_acceptance_criteria.md
   - database/schema.sql
   - Mã nguồn Service, Controller, Filter, Repository và DTO phân hệ Sơn
-Ghi chú đồng bộ C3:
-  - Tại thời điểm soạn thảo, tệp 04a_tac_nhan_uc_khanh.md và mục 9 của 00_so_ma_dinh_danh.md (C3) chưa chốt danh sách mã UC chính thức; tài liệu tạm dùng mã UC-B01, UC-B02 và UC-B03 (nối tiếp nhóm UC-01 đến UC-06 tại 04b_dac_ta_uc_huy.md) và cần đồng bộ mã cùng tên tác nhân sau khi C3 hoàn tất.
+Ghi chú đồng bộ C1, C3, C4:
+  - Đã đồng bộ mã UC-B01, UC-B02, UC-B03 và tên tác nhân theo 00_so_ma_dinh_danh.md (C1) và 04a_tac_nhan_uc_khanh.md (C3), cùng truy vết quy tắc QT-06, QT-07 và liên kết UC-08 theo 04c_dac_ta_uc_qt_nfr_hoa.md (C4).
 Hướng dẫn của template:
   - Dùng cùng mẫu với bảng được dẫn. Nội dung chưa thực hiện ghi rõ "Chưa có".
 Trạng thái: Chờ rà soát
@@ -18,7 +18,7 @@ Mục này bổ sung đặc tả chi tiết cho ba use case bổ trợ còn lạ
 
 ### UC-B01: Cập nhật hồ sơ chủ hộ dùng chung
 
-Use case cho phép chỉnh sửa thông tin cá nhân dùng chung của chủ hộ hiện tại thuộc một căn hộ đã có hộ gia đình đang hoạt động, đồng thời bảo toàn lịch sử chủ hộ dạng bản chụp bất biến cho mọi hộ gia đình tham chiếu cùng cá nhân đó. Luồng xử lý và dữ liệu đầu vào được đặc tả tại Bảng \ref{tbl:pl-b-uc-cap-nhat-ho-so-chu-ho} và Bảng \ref{tbl:pl-b-dau-vao-cap-nhat-ho-so-chu-ho}.
+Bảng \ref{tbl:pl-b-uc-cap-nhat-ho-so-chu-ho} và Bảng \ref{tbl:pl-b-dau-vao-cap-nhat-ho-so-chu-ho} đặc tả thao tác chỉnh sửa hồ sơ cá nhân dùng chung của chủ hộ kèm lưu đồng loạt bản chụp lịch sử bất biến cho các hộ liên quan.
 
 : Đặc tả use case UC-B01 Cập nhật hồ sơ chủ hộ dùng chung {#tbl:pl-b-uc-cap-nhat-ho-so-chu-ho}
 
@@ -30,7 +30,7 @@ Use case cho phép chỉnh sửa thông tin cá nhân dùng chung của chủ h�
 | Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Tác nhân đã đăng nhập bằng tài khoản đang hoạt động thuộc vai trò Quản trị viên BQT hoặc Kế toán BQT; căn hộ mục tiêu đã tồn tại và có một hộ gia đình đang hoạt động gắn với chủ hộ. |
 | Hậu điều kiện | Thành công: Hồ sơ cá nhân dùng chung của chủ hộ được cập nhật sau chuẩn hóa; nếu dữ liệu có thay đổi thực tế, bản chụp bất biến trước và sau thay đổi cùng nhật ký kiểm toán được ghi đồng loạt cho mọi hộ gia đình có cùng chủ hộ trong cùng giao dịch nguyên tử; nếu dữ liệu không đổi, hệ thống bỏ qua ghi lịch sử và nhật ký. Thất bại: Toàn bộ giao dịch bị hoàn tác, hồ sơ cá nhân, lịch sử chủ hộ và nhật ký kiểm toán không thay đổi. |
-| Quy tắc nghiệp vụ liên quan | Chủ hộ tham chiếu hồ sơ cá nhân dùng chung nên mỗi lần thay đổi thông tin phải lưu bản chụp bất biến cho tất cả các hộ có cùng chủ hộ. Họ tên bắt buộc, cắt khoảng trắng thừa, tối đa 100 ký tự; CCCD đúng 12 chữ số và duy nhất toàn hệ thống; số điện thoại đúng 10 chữ số; email tùy chọn, tối đa 255 ký tự, lưu chữ thường và phải đầy đủ, duy nhất nếu chủ hộ đang gắn tài khoản hệ thống. Thao tác ghi dùng giao dịch mức cô lập đọc đã cam kết kèm khóa ghi hộ gia đình và đối chiếu mã chủ hộ dự kiến. Lịch sử chủ hộ và nhật ký kiểm toán chỉ cho phép thêm mới. |
+| Quy tắc nghiệp vụ liên quan | Áp dụng `QT-07` về số CCCD 12 chữ số duy nhất toàn hệ thống. Chủ hộ tham chiếu hồ sơ cá nhân dùng chung nên mỗi lần thay đổi thông tin phải lưu bản chụp bất biến cho tất cả các hộ có cùng chủ hộ. Họ tên bắt buộc, cắt khoảng trắng thừa, tối đa 100 ký tự; CCCD đúng 12 chữ số và duy nhất toàn hệ thống; số điện thoại đúng 10 chữ số; email tùy chọn, tối đa 255 ký tự, lưu chữ thường và phải đầy đủ, duy nhất nếu chủ hộ đang gắn tài khoản hệ thống. Thao tác ghi dùng giao dịch mức cô lập đọc đã cam kết kèm khóa ghi hộ gia đình và đối chiếu mã chủ hộ dự kiến. Lịch sử chủ hộ và nhật ký kiểm toán chỉ cho phép thêm mới. |
 
 | Bước | Thực hiện bởi | Hành động |
 |---|---|---|
@@ -66,7 +66,7 @@ Use case cho phép chỉnh sửa thông tin cá nhân dùng chung của chủ h�
 
 ### UC-B02: Quản lý giấy tờ đính kèm hồ sơ nhân khẩu
 
-Use case hỗ trợ đính kèm, xem trước trực tiếp trên trình duyệt và tải xuống các tệp ảnh hoặc tài liệu PDF minh chứng cư trú của từng nhân khẩu, bảo đảm kiểm soát chặt chẽ dung lượng, định dạng thật của tệp và phân quyền sở hữu theo hồ sơ. Chi tiết đặc tả và dữ liệu đầu vào được trình bày tại Bảng \ref{tbl:pl-b-uc-giay-to-dinh-kem-nhan-khau} và Bảng \ref{tbl:pl-b-dau-vao-giay-to-dinh-kem-nhan-khau}.
+Luồng tải lên, xem trước trực tiếp và tải xuống tệp ảnh hoặc PDF minh chứng cư trú có kiểm soát dung lượng, chữ ký nhị phân và quyền sở hữu hồ sơ được trình bày tại Bảng \ref{tbl:pl-b-uc-giay-to-dinh-kem-nhan-khau} và Bảng \ref{tbl:pl-b-dau-vao-giay-to-dinh-kem-nhan-khau}.
 
 : Đặc tả use case UC-B02 Quản lý giấy tờ đính kèm hồ sơ nhân khẩu {#tbl:pl-b-uc-giay-to-dinh-kem-nhan-khau}
 
@@ -115,7 +115,7 @@ Use case hỗ trợ đính kèm, xem trước trực tiếp trên trình duyệt
 
 ### UC-B03: Tra cứu nhanh và lọc danh sách nhân khẩu
 
-Use case cung cấp công cụ lọc đa tiêu chí và tìm kiếm nhanh danh sách nhân khẩu toàn tòa nhà, tự động tính tuổi, phân nhóm độ tuổi và đếm số giấy tờ đính kèm theo lô để phục vụ quản trị cư dân hằng ngày. Chức năng kết xuất danh sách nhân khẩu ra tệp Excel và PDF thuộc phạm vi phân hệ quản trị báo cáo nhân khẩu học được đặc tả riêng tại Chương \ref{sec:ch4}. Đặc tả chi tiết và dữ liệu đầu vào của use case được trình bày tại Bảng \ref{tbl:pl-b-uc-tra-cuu-loc-nhan-khau} và Bảng \ref{tbl:pl-b-dau-vao-tra-cuu-loc-nhan-khau}.
+Nghiệp vụ lọc đa tiêu chí, tìm kiếm nhanh, tự động tính tuổi cùng phân nhóm độ tuổi và đếm giấy tờ theo lô được đặc tả ở Bảng \ref{tbl:pl-b-uc-tra-cuu-loc-nhan-khau} và Bảng \ref{tbl:pl-b-dau-vao-tra-cuu-loc-nhan-khau}; chức năng xuất Excel và PDF nằm riêng tại `UC-08` (Bảng \ref{tbl:ch4-uc-xuat-bao-cao-cu-dan}, Chương \ref{sec:ch4}).
 
 : Đặc tả use case UC-B03 Tra cứu nhanh và lọc danh sách nhân khẩu {#tbl:pl-b-uc-tra-cuu-loc-nhan-khau}
 
@@ -127,7 +127,7 @@ Use case cung cấp công cụ lọc đa tiêu chí và tìm kiếm nhanh danh s
 | Tác nhân chính | Quản trị viên BQT, Kế toán BQT |
 | Tiền điều kiện | Tác nhân đã đăng nhập bằng tài khoản đang hoạt động thuộc vai trò Quản trị viên BQT hoặc Kế toán BQT; hệ thống đã có dữ liệu căn hộ, hộ gia đình và nhân khẩu cư trú. |
 | Hậu điều kiện | Thành công: Hiển thị tổng số nhân khẩu khớp bộ lọc, tóm tắt điều kiện đang áp dụng và danh sách nhân khẩu sắp xếp theo tầng, mã căn và mã nhân khẩu kèm số tuổi, phân nhóm tuổi tự động và số lượng giấy tờ đính kèm theo lô; dữ liệu gốc không thay đổi. Thất bại: Hiển thị thông báo điều kiện lọc không hợp lệ và trả danh sách kết quả rỗng. |
-| Quy tắc nghiệp vụ liên quan | Khoảng tầng hợp lệ từ 1 đến 30 và tầng bắt đầu không được lớn hơn tầng kết thúc. Mã căn hộ lọc tối đa 20 ký tự, cắt khoảng trắng thừa và chuẩn hóa chữ hoa để khớp chính xác không phân biệt hoa thường. Trạng thái cư trú chỉ nhận Thường trú, Tạm trú, Tạm vắng hoặc để trống để lấy tất cả. Từ khóa tìm kiếm tối đa 100 ký tự, tìm khớp một phần không phân biệt hoa thường trên họ tên, số CCCD hoặc mã căn hộ. Độ tuổi và phân nhóm tuổi gồm Trẻ em dưới 15 tuổi, Độ tuổi lao động từ 15 đến 59 tuổi, Người cao tuổi từ 60 tuổi trở lên và Chưa rõ được tính tự động theo múi giờ Việt Nam. Số lượng giấy tờ đính kèm được tổng hợp theo lô trong một truy vấn gộp nhằm bảo đảm hiệu năng. |
+| Quy tắc nghiệp vụ liên quan | Áp dụng `QT-06` về phân loại trạng thái cư trú. Khoảng tầng hợp lệ từ 1 đến 30 và tầng bắt đầu không được lớn hơn tầng kết thúc. Mã căn hộ lọc tối đa 20 ký tự, cắt khoảng trắng thừa và chuẩn hóa chữ hoa để khớp chính xác không phân biệt hoa thường. Trạng thái cư trú chỉ nhận Thường trú, Tạm trú, Tạm vắng hoặc để trống để lấy tất cả. Từ khóa tìm kiếm tối đa 100 ký tự, tìm khớp một phần không phân biệt hoa thường trên họ tên, số CCCD hoặc mã căn hộ. Độ tuổi và phân nhóm tuổi gồm Trẻ em dưới 15 tuổi, Độ tuổi lao động từ 15 đến 59 tuổi, Người cao tuổi từ 60 tuổi trở lên và Chưa rõ được tính tự động theo múi giờ Việt Nam. Số lượng giấy tờ đính kèm được tổng hợp theo lô trong một truy vấn gộp nhằm bảo đảm hiệu năng. |
 
 | Bước | Thực hiện bởi | Hành động |
 |---|---|---|
