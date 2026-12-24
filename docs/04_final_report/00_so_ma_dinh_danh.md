@@ -88,6 +88,7 @@
 | RSK-11 | Xung đột pháp lý giữa khoản thu bắt buộc (theo $m^2$) và tự nguyện (đóng góp), kế toán gộp nhầm gây phản ứng từ cư dân | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
 | RSK-12 | Trùng lặp mã định danh CCCD/ĐDCN giữa các căn hộ khi một cư dân sở hữu hoặc thuê nhiều phòng | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
 | RSK-13 | Lỗi giao dịch đồng thời (ACID Transaction Failure) khi nhiều kế toán cùng gạch nợ cho một căn hộ tại quầy | 10_ke_hoach_quan_ly_rui_ro_toan_dien.md | Khánh |
+| RSK-14 | Lệch quy tắc nghiệp vụ, thiếu kiểm chứng hoặc rò rỉ dữ liệu nhạy cảm khi sử dụng công cụ AI hỗ trợ phát triển | Ch3 (`03c_rui_ro_khanh.md`, `03d_quy_uoc_ai_hoa.md`) | Khánh / Hoà |
 
 ## 5. Mục tiêu sản phẩm (`MT-01`…)
 
@@ -225,4 +226,3 @@
 | AI-026 | Đồng bộ tài liệu kiến trúc hệ thống và phụ lục tuân thủ pháp lý với mã nguồn thực tế | `pl_a_02_khanh.md` | Khánh |
 | AI-027 | Soạn thảo, thực thi UAT Chặng 2 (Biểu phí, Bảng kê, Quầy thu, `@Version`) và kiểm chứng PDF | `pl_a_02_khanh.md` | Khánh |
 | AI-028 | Thực thi Final UAT tổng thể `v1.0` (4 luồng cốt lõi, Public Mode, PostgreSQL 17) | `pl_a_02_khanh.md` | Khánh |
-| AI-029 | Tổng hợp sổ mã định danh C1, mục tác nhân cùng biểu đồ use case C3 | `pl_a_02_khanh.md` | Khánh |
