@@ -37,9 +37,9 @@ Bảng dưới đây liệt kê các chức năng đã được triển khai, k�
 | Quản lý chủ hộ và lịch sử | Hồ sơ chủ hộ và lịch sử thay đổi | Sơn và Đức Anh | `HouseholdHeadController`, `HouseholdHeadService` |
 | Quản lý cư dân | Danh sách, lọc, form, tài liệu, xuất báo cáo | Sơn và Đức Anh | `ResidentController`, `ResidentService`, template resident |
 | Cấu hình khoản thu | Danh sách, form, bật hoặc tắt khoản thu | Hoà và Đức Anh | `FeeTypeController`, `FeeTypeService`, template fee |
-| Tính phí tháng | Tạo bảng kê và xem hóa đơn theo kỳ | Sơn và Đức Anh | `BillingController`, `BillingService`, template invoice |
+| Tính phí tháng | Tạo bảng kê và xem hóa đơn theo kỳ | Hòa và Đức Anh | `BillingController`, `BillingService`, template invoice |
 | Thu phí tại quầy | Tra cứu nợ, gạch nợ, phiếu thu PDF | Sơn và Đức Anh | `CashierController`, `PaymentService`, `ReceiptPdfService` |
-| Quản lý quỹ tự nguyện | Đợt vận động, đóng góp tại quầy, receipt riêng | Sơn và Đức Anh | `FundController`, `CampaignFundService`, `FundContributionService` |
+| Quản lý quỹ tự nguyện | Đợt vận động, đóng góp tại quầy, receipt riêng | Hòa và Đức Anh | `FundController`, `CampaignFundService`, `FundContributionService` |
 | Báo cáo công nợ và quỹ | Lọc, xem, xuất Excel/PDF và chế độ công khai | Sơn và Đức Anh | `ReportController`, `FinancialReportService`, template report |
 
 ### Cấu hình khoản thu bắt buộc
@@ -68,7 +68,7 @@ Một vấn đề cần xử lý ở chức năng thu phí là trường hợp h
 
 Trong UAT, nhóm đã kiểm tra việc tra cứu công nợ, thanh toán bằng tiền mặt, thanh toán bằng chuyển khoản, gửi lại request với phiên bản cũ và tải phiếu thu PDF. Cả 4/4 kịch bản của nhóm quầy thu ngân đều đạt yêu cầu.
 
-Tuy nhiên, báo cáo UAT cũng ghi nhận ba vấn đề ở mức Minor. Thứ nhất là giờ UTC hiển thị trên bảng hóa đơn. Thứ hai là phản hồi JSON khi xảy ra lỗi `409`. Cuối cùng là định dạng số tiền trong PDF. Đây là các vấn đề được ghi nhận trong quá trình kiểm thử. Nhóm cần đối chiếu lại kết quả sửa lỗi và kiểm thử trước khi xác nhận chúng đã được xử lý.
+Ba vấn đề Minor được ghi nhận trong UAT Sprint 3 đã được xử lý. `BUG-S3-01` đã sửa cách hiển thị thời gian theo múi giờ GMT+7 trong PR `#187`. `BUG-S3-02` đã sửa phản hồi lỗi `409` cho request HTML thành redirect kèm thông báo flash tiếng Việt, đồng thời vẫn giữ phản hồi JSON cho request API trong PR `#191`. `BUG-S3-03` đã sửa định dạng số tiền và bổ sung ô chữ ký Người nộp tiền, Thủ quỹ trong phiếu thu PDF. Báo cáo `FINAL_UAT_REPORT.md` xác nhận cả ba lỗi đóng sạch với trạng thái **Verified Pass**.
 
 ### Quản lý quỹ tự nguyện và chế độ công khai
 
@@ -109,7 +109,7 @@ Nhóm sử dụng ba hình thức kiểm thử chính. Unit test dùng để ki�
 
 Với Smoke test sử dụng H2, kết quả chỉ cho thấy ứng dụng có thể khởi động trong môi trường kiểm thử cô lập. Bài kiểm tra này chưa đủ để kết luận ứng dụng tương thích đầy đủ với PostgreSQL.
 
-Các kết quả UAT trong chương này được lấy từ báo cáo Sprint 3. Trước khi nghiệm thu phiên bản cuối, nhóm vẫn cần chạy lại build và profile coverage trên phiên bản sẽ nộp, kiểm tra những lỗi Minor còn mở và hoàn tất review chéo. Vì vậy, kết quả UAT giao diện chỉ phản ánh những kịch bản đã được kiểm tra, không phải căn cứ để khẳng định toàn bộ Sprint đã hoàn thành.
+Các kết quả trong chương này được cập nhật theo `FINAL_UAT_REPORT.md`. Final UAT xác nhận 13/13 lỗi của các Sprint đã đóng sạch, không còn lỗi Blocker, Critical, Major hoặc Minor phát sinh trong phiên bản `v1.0`. Nhóm vẫn cần hoàn tất build cuối và review chéo theo quy trình bàn giao, nhưng ba lỗi Minor Sprint 3 không còn là giới hạn chức năng của phiên bản báo cáo.
 
 ## Đóng góp và sử dụng AI trong chương
 
@@ -118,9 +118,13 @@ Các kết quả UAT trong chương này được lấy từ báo cáo Sprint 3.
 | Module hoặc chức năng | Người thực hiện | Người rà soát | Mức AI | Mã nhật ký | Minh chứng |
 |---|---|---|---:|---|---|
 | Giao diện đăng nhập và bố cục chung | Đức Anh | Hoà | 2 | `AI-001`, `AI-002` | Commit `45a5e63`, `149d7fe`, template auth và layout |
-| Giao diện căn hộ, chủ hộ và cư dân | Giao diện: Đức Anh / Phía máy chủ: Sơn | Hoà | 2 | `AI-003`, `AI-004`, `AI-005` | Commit `a4eeffa`, `dbddd3e`, `d604e3e`, `f1dc0b3`, test web liên quan |
-| Giao diện cấu hình khoản thu và hóa đơn | Giao diện: Đức Anh / Phía máy chủ: Hoà và Sơn | Hoà | 2 | `AI-006`, `AI-007` | Commit `610c750`, `471b18e`, test controller/service và UAT |
-| Giao diện thu phí tại quầy và phiếu thu | Giao diện: Đức Anh / Xử lý thanh toán: Sơn | Hoà | 2 | `AI-008`, `AI-010` | Commit `d1da004`, `850140b`, `CashierPaymentViewTest`, UAT `US-007` |
-| Giao diện quỹ, báo cáo và chế độ công khai | Giao diện: Đức Anh / Xử lý báo cáo và quỹ: Sơn | Hoà | 2 | `AI-009` | Commit `f015018`, `3621b69`, test workflow quỹ và UAT |
+| Giao diện quản lý tài khoản BQT | Đức Anh | Hoà | 2 | `AI-003` | Commit `149d7fe`; danh sách, form tài khoản và đổi mật khẩu |
+| Giao diện căn hộ, chủ hộ | Giao diện: Đức Anh / Phía máy chủ: Sơn | Hoà | 2 | `AI-004`, `AI-005` | Commit `a4eeffa`, `dbddd3e`, test web liên quan |
+| Giao diện quản lý cư dân | Đức Anh | Hoà | 2 | `AI-006` | Commit `d604e3e`, `f1dc0b3`; danh sách, bộ lọc, form cư trú và tệp đính kèm |
+| Giao diện cấu hình biểu phí | Đức Anh | Hoà | 2 | `AI-007` | Commit `610c750`; form, trạng thái và kiểm tra dữ liệu biểu phí |
+| Giao diện lập bảng kê và danh sách hóa đơn | Đức Anh | Hoà | 2 | `AI-008` | Commit `471b18e`; lập bảng kê theo kỳ và xem hóa đơn |
+| Giao diện quầy thu phí và phiếu thu PDF | Đức Anh | Hoà | 3 | `AI-009` | Commit `d1da004`; `CashierPaymentViewTest` đạt 1/1 |
+| Topbar hiển thị tài khoản, vai trò và avatar | Đức Anh | Hoà | 2 | `AI-010` | Commit `221a827`; kiểm tra thông tin người dùng đăng nhập dùng chung |
+| Giao diện quỹ tự nguyện và báo cáo | Đức Anh | Hoà | 2 | `AI-011` | Commit `f015018`, `3621b69`; public mode, báo cáo quỹ và công nợ |
 
 Mức AI trong bảng thể hiện mức độ AI hỗ trợ nhóm trong quá trình xây dựng bản nháp hoặc đề xuất giải pháp. Đây không phải là tỷ lệ mã nguồn do AI tạo ra. Các thành viên vẫn phải tự đọc, chỉnh sửa, tích hợp và kiểm tra kết quả trước khi đưa vào phiên bản cuối cùng.

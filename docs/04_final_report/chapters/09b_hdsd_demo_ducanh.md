@@ -124,7 +124,7 @@ Quy trình xuất báo cáo:
 
 ![Báo cáo công nợ theo bộ lọc](../figures/ch09/ch09-07-bao-cao-cong-no.png){#fig:ch9-bao-cao-cong-no width=80%}
 
-Khi chọn chế độ công khai cho báo cáo quỹ, các thông tin định danh nhạy cảm phải được che trước khi hiển thị hoặc xuất tệp. Chế độ công khai không được làm thay đổi bản ghi quản trị nội bộ.
+Khi chọn chế độ công khai cho báo cáo quỹ, các thông tin định danh nhạy cảm phải được ẩn đi khi hiển thị hoặc xuất tệp. Chế độ công khai không được làm thay đổi bản ghi quản trị nội bộ.
 
 ![Báo cáo quỹ ở chế độ công khai](../figures/ch09/ch09-08-bao-cao-cong-khai.png){#fig:ch9-bao-cao-cong-khai width=80%}
 
@@ -157,7 +157,7 @@ Kịch bản bắt đầu bằng tài khoản `admin` để kiểm tra cấu hì
 | 6 | Thu quỹ | Chọn Tiền mặt, nhập người nộp và ghi nhận | Hóa đơn chuyển sang đã thanh toán, receipt được tạo |
 | 7 | Thu quỹ | Tải phiếu thu PDF | Tệp PDF chứa mã phiếu, căn hộ, kỳ thu và tổng tiền |
 | 8 | Thu quỹ | Ghi nhận khoản đóng góp `0` cho `P.602` | Có receipt quỹ riêng, không phát sinh nợ bắt buộc |
-| 9 | Kế toán | Mở báo cáo quỹ và bật chế độ công khai | Thông tin nhạy cảm được che trước khi xuất |
+| 9 | Kế toán | Mở báo cáo quỹ và bật chế độ công khai | Thông tin nhạy cảm được ẩn trước khi xuất |
 | 10 | Kế toán | Xuất báo cáo công nợ hoặc báo cáo quỹ | Tệp tải xuống khớp với bộ lọc đã chọn |
 
 ### Kịch bản xử lý tình huống sai
@@ -172,7 +172,7 @@ Trong phần trình diễn, có thể dùng các tình huống sau để chứng
 | Đơn giá không hợp lệ | Nhập đơn giá ngoài giới hạn loại phí | Không lưu dữ liệu, hiển thị lỗi nghiệp vụ |
 | Gạch nợ hai lần | Gửi lại biểu mẫu với `expectedVersion` cũ | Request sau bị chặn, không tạo receipt thứ hai |
 | Đóng góp bằng 0 | Ghi nhận `0` cho quỹ tự nguyện | Có bản ghi đóng góp riêng, không tạo nợ bắt buộc |
-| Xuất công khai | Bật public mode trong báo cáo quỹ | CCCD và số điện thoại được che trong dữ liệu xuất |
+| Xuất công khai | Bật public mode trong báo cáo quỹ | CCCD và số điện thoại được ẩn trong dữ liệu xuất |
 
 ![Thông báo khi tài khoản truy cập sai quyền](../figures/ch09/ch09-09-loi-phan-quyen-403.png){#fig:ch9-loi-phan-quyen-403 width=80%}
 

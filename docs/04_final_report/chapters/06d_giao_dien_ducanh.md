@@ -98,7 +98,7 @@ Nhóm màn hình này phục vụ cấu hình biểu phí bắt buộc, theo dõ
 
 ### Nhóm màn hình quỹ và báo cáo
 
-Nhóm màn hình này quản lý đợt vận động quỹ tự nguyện, thu đóng góp tại quầy và xuất các báo cáo công nợ, báo cáo quỹ. Luồng thu đóng góp được tách riêng khỏi thu phí bắt buộc, đồng thời hỗ trợ chế độ công khai che thông tin định danh nhạy cảm.
+Nhóm màn hình này quản lý đợt vận động quỹ tự nguyện, thu đóng góp tại quầy và xuất các báo cáo công nợ, báo cáo quỹ. Luồng thu đóng góp được tách riêng khỏi thu phí bắt buộc, đồng thời hỗ trợ chế độ công khai ẩn thông tin định danh nhạy cảm.
 
 : Đặc tả nhóm màn hình quỹ và báo cáo {#tbl:ch6-dac-ta-quy-bao-cao}
 
@@ -109,7 +109,7 @@ Nhóm màn hình này quản lý đợt vận động quỹ tự nguyện, thu �
 | Form đóng góp tại quầy | Biểu mẫu | Quỹ, căn hộ, người đóng góp, số tiền, phương thức | Số tiền không âm, không gộp vào hóa đơn phí bắt buộc | Ghi nhận đóng góp tự nguyện |
 | Phiếu xác nhận đóng góp | Liên kết hoặc nút tải | Mã phiếu, số tiền, thời điểm | Tạo phiếu riêng sau khi ghi nhận thành công | In hoặc tải phiếu xác nhận |
 | Bộ lọc báo cáo | Nhóm ô nhập liệu | Thời gian, quỹ, căn hộ, trạng thái | Cập nhật danh sách theo điều kiện lọc | Xem báo cáo |
-| Chế độ công khai | Công tắc hoặc tham số | Dữ liệu định danh hiển thị | Che CCCD và số điện thoại khi xuất hoặc hiển thị công khai | Công khai báo cáo |
+| Chế độ công khai | Công tắc hoặc tham số | Dữ liệu định danh hiển thị | Ẩn hoàn toàn CCCD và số điện thoại khi xuất hoặc hiển thị công khai | Công khai báo cáo |
 
 ### Trạng thái lỗi và phản hồi người dùng
 
