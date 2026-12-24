@@ -4,7 +4,7 @@
 - **Mã phần việc:** `#P40` (`PM-S4-01`) — GitHub Issue `#125`
 - **Thời lượng trình diễn sản phẩm trực tiếp:** `12 – 15 phút` (kèm `5 phút` hỏi đáp phản biện)
 - **Môi trường trình diễn:** Localhost `http://127.0.0.1:8080` kết nối PostgreSQL `17` sạch (14 bảng, nạp từ `schema.sql` + `permissions.sql` + `seed_data.sql`)
-- **Bằng chứng nền tảng:** QA [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) (`537/537 PASS`, JaCoCo `93.02%`) · Final UAT [FINAL_UAT_REPORT.md](FINAL_UAT_REPORT.md) (`18/18 PASS`, `0` lỗi)
+- **Bằng chứng nền tảng:** QA [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) (`539/539 PASS`, JaCoCo `93.10%`) · Final UAT [FINAL_UAT_REPORT.md](FINAL_UAT_REPORT.md) (`18/18 PASS`, `0` lỗi)
 
 ---
 
@@ -27,7 +27,7 @@
 | **Luồng 2** | `2.5 phút` | **Nghiêm Đức Anh (TV4)** | Demo danh mục căn hộ 30 tầng, lịch sử chủ hộ bất biến, nhân khẩu/tạm trú-tạm vắng, cột độ tuổi và xuất báo cáo nhân khẩu PDF/Excel. |
 | **Luồng 3** | `3.5 phút` | **Nguyễn Xuân Sơn (TV2)** | Demo cấu hình biểu phí TT 02/2016 (chặn đơn giá sai), lập bảng kê `12/2026` (`BigDecimal`), `thuquy` gạch nợ `P.602`, trình diễn chống thu trùng `@Version` trên 2 tab và mở Phiếu thu PDF. |
 | **Luồng 4** | `3.5 phút` | **Phạm Nam Khánh (TV1)** | Demo tạo đợt quỹ tự nguyện, ghi nhận khoản **`250,000 VNĐ`** và **`0 VNĐ`**, mở Phiếu xác nhận PDF độc lập, bật **Public Mode** kiểm tra ẩn hoàn toàn CCCD/SĐT (HTML + PDF/Excel) và đối chiếu Báo cáo nợ phí tách biệt 100%. |
-| **Chất lượng & Kết thúc** | `1.5 phút` | **Nguyễn Hợp Huy (TV5)** | Tóm tắt kết quả QA (`537/537 PASS`, JaCoCo `93.02%`), Final UAT (`18/18 PASS`), kiểm chứng quyền append-only trên PostgreSQL và hướng mở rộng `v2.0`. |
+| **Chất lượng & Kết thúc** | `1.5 phút` | **Nguyễn Hợp Huy (TV5)** | Tóm tắt kết quả QA (`539/539 PASS`, JaCoCo `93.10%`), Final UAT (`18/18 PASS`), kiểm chứng quyền append-only trên PostgreSQL và hướng mở rộng `v2.0`. |
 
 ---
 

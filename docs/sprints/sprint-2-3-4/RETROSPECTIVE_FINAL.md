@@ -14,7 +14,7 @@
 |---|---|---|---|
 | **Phạm vi User Stories** | `13/13` US (`US-SEC-01/02`, `US-001` → `US-011`) | Hoàn tất **`13/13` US (`100%`)** trên `main` (`d0857c2`) | **Đạt** |
 | **Cơ sở dữ liệu PostgreSQL** | 14 bảng chuẩn hóa, role ít quyền, append-only | Hoàn tất `schema.sql`, `permissions.sql`, `seed_data.sql` và migration `002`, kiểm chứng trên PostgreSQL `17.12` | **Đạt** |
-| **Kiểm thử tự động & Độ phủ** | Quality Gate `-Psprint1-quality`, JaCoCo `>= 85%` | **`537/537` PASS** (`44` lớp test, `8/8` test PostgreSQL thật), JaCoCo `service+controller` đạt **`93.02%`** ([FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)) | **Vượt mục tiêu** |
+| **Kiểm thử tự động & Độ phủ** | Quality Gate `-Psprint1-quality`, JaCoCo `>= 85%` | **`539/539` PASS** (`44` lớp test, `8/8` test PostgreSQL thật), JaCoCo `service+controller` đạt **`93.10%`** (`2,579/2,770` dòng, [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)) | **Vượt mục tiêu** |
 | **Kiểm thử chấp nhận (UAT)** | `0` Blocker / `0` Critical trên Chrome + PostgreSQL thật | Final UAT `#P39`: **`18/18` PASS (`100%`)**, `0` Blocker/Critical/Major/Minor; đóng sạch `13/13` lỗi UAT Sprint 1–3 ([FINAL_UAT_REPORT.md](FINAL_UAT_REPORT.md)) | **Đạt** |
 | **Lộ trình phát hành (SemVer)** | `v0.1.0` → `v0.2.0` → `v0.3.0` → `v1.0.0` | Đã phát hành `v0.1.0` (`2f51066`), `v0.2.0` (`3e2d03f`), `v0.3.0` (`0e47b92`); sẵn sàng đóng băng nhánh `release/v1.0` và gắn tag **`v1.0.0`** | **Đúng tiến độ** |
 | **Báo cáo cuối kỳ IT3180** | Nộp PDF + Checklist `.xlsx` ngày `25/12/2026` | Đang hoàn thiện trên nhánh `docs/final-report` (đã xong Ch1, Ch2.3, Ch4, Ch5.2–5.5, Ch6, Ch7, Ch9.4–9.5, C1/C3/C5/C6) | **Đang bám sát hạn** |
@@ -29,7 +29,7 @@
 | **Chặng 1 (Sprint 2) — Cư dân, Cư trú & Báo cáo** | `#P11` → `#P18`, `#P42` → `#P45b` | **Đã hoàn thành / Đóng** | Đã merge `main`, phát hành `v0.2.0`, đóng sạch `BUG-01..06` và `BUG-S2-01..04`. |
 | **Chặng 2 (Sprint 3) — Biểu phí, Bảng kê & Gạch nợ** | `#P19` → `#P29`, `#P46a/b`, `#P47a/b` | **Đã hoàn thành / Đóng** | Đã merge `main`, phát hành `v0.3.0`, đóng sạch `BUG-S3-01..03` (PR `#187`, `#191`). |
 | **Chặng 3 (Sprint 4) — Quỹ tự nguyện, Public Mode & Báo cáo** | `#P30` → `#P39` | **Đã hoàn thành / Đóng** | `#P38` (PR `#189`) và `#P39` (PR `#193`) đã merge lên `main` (`d0857c2`). |
-| **Bàn giao cuối kỳ & Ký nghiệm thu** | `#P40`, `#P41a`, `#P41b` | **Đang chốt cuối `24/12`** | `#P40` hoàn tất trong PR này; còn `#P41a` (Sơn ký `PM-03`) và `#P41b` (Hoà xác nhận kiến trúc) để cắt `v1.0.0`. |
+| **Bàn giao cuối kỳ & Ký nghiệm thu** | `#P40`, `#P41a`, `#P41b` | **Đang chốt cuối `24/12`** | `#P40` hoàn tất trong PR này; `#P41a` (Sơn ký `PM-03`) đã mở PR `docs/signoff-p41a-v1-acceptance-126` chờ Hoà duyệt; còn `#P41b` (Hoà ký kiến trúc) để cắt `v1.0.0`. |
 
 > **Lưu ý quản trị bảng Kanban:** Các issue phát sinh riêng cho việc rà soát câu chữ Báo cáo cuối kỳ (`[Report-Only][Docs]`) trên nhánh `docs/final-report` không làm thay đổi phạm vi hay số liệu sản phẩm `v1.0` và được tách khỏi bảng tổng hợp tiến độ kỹ thuật.
 
@@ -39,7 +39,7 @@
 
 ### 3.1. Continue (Điểm làm tốt cần duy trì)
 - **Thiết kế DB-first & Phòng thủ theo chiều sâu:** Khóa sớm lược đồ 14 bảng (`#P08`–`#P09`) với `DECIMAL(12,2)`, `CHECK XOR` trên `receipts`, trigger `append-only` và role ít quyền `bluemoon_app` giúp loại bỏ hoàn toàn lỗi lệch dữ liệu tài chính từ gốc.
-- **Kỷ luật review chéo & Quality Gate tự động:** Nguyên tắc Sơn–Hoà duyệt chéo PR kết hợp cổng Maven `-Psprint1-quality` (`>= 85%`) giúp độ phủ đạt `93.02%` và `537/537` test xanh.
+- **Kỷ luật review chéo & Quality Gate tự động:** Nguyên tắc Sơn–Hoà duyệt chéo PR kết hợp cổng Maven `-Psprint1-quality` (`>= 85%`) giúp độ phủ đạt `93.10%` và `539/539` test xanh.
 - **UAT thực tế trên trình duyệt + PostgreSQL thật theo từng chặng:** Thực thi sớm ở cuối mỗi chặng giúp phát hiện và xử lý triệt để 13 lỗi UX/hiển thị thực tế (`BUG-01..06`, `BUG-S2-01..04`, `BUG-S3-01..03`) trước khi đóng băng `v1.0.0`.
 - **Chiến lược phát hành tuyến tính (Hướng 1 — Trunk-Based):** Gắn tag rõ ràng từng mốc `v0.1.0` → `v0.2.0` → `v0.3.0` kèm minh bạch mã gối đầu và Known Issues giúp kiểm soát phiên bản sạch mà không làm gián đoạn tốc độ tích hợp.
 

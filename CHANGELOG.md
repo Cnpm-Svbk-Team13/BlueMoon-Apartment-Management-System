@@ -10,7 +10,7 @@ Tài liệu ghi nhận lịch sử các bản phát hành của **BlueMoon BFMS*
 - **Quỹ đóng góp tự nguyện (`US-008`, `US-009` — Nghị định `93/2021/NĐ-CP`):** Quản lý đợt vận động quyên góp (tạo, sửa, đóng/mở), quầy thu quỹ chấp nhận số tiền tùy tâm `>= 0 VNĐ` (ẩn quỹ đã đóng) và xuất Phiếu xác nhận ủng hộ PDF độc lập có ràng buộc `XOR` với phiếu thu bắt buộc (`#P30`–`#P32`, `#P35`).
 - **Báo cáo Quỹ & Chế độ Công khai Sảnh (`US-010` — Nghị định `13/2023/NĐ-CP`):** Lọc theo đợt, khoảng ngày, khoảng tầng; bật `Public Mode` ẩn hoàn toàn CCCD, SĐT, hình thức nộp, mã phiếu và các dòng `0 VNĐ` trên giao diện HTML, tệp Excel (`5` cột) và tệp PDF niêm yết (`#P33`, `#P36`).
 - **Báo cáo Nợ phí bắt buộc & Lịch sử nộp tiền (`US-011`):** Theo dõi công nợ kỳ thu, tỷ lệ thu theo dòng tiền, tra cứu lịch sử theo mã căn và xuất Excel/PDF tách biệt tuyệt đối khỏi quỹ tự nguyện (`#P34`, `#P36`).
-- **Hồ sơ nghiệm thu, QA & Vận hành `v1.0`:** Báo cáo kiểm thử tổng hợp `FINAL_TEST_REPORT.md` (`537/537 PASS`, JaCoCo `93.02%`, PR `#189`), Báo cáo Final UAT `FINAL_UAT_REPORT.md` (`18/18 PASS`, `0` lỗi, PR `#193`), Hướng dẫn sử dụng `USER_GUIDE_V1.md`, Kịch bản Demo `DEMO_SCRIPT_V1.md` và Biên bản Retrospective `RETROSPECTIVE_FINAL.md` (`#P40`).
+- **Hồ sơ nghiệm thu, QA & Vận hành `v1.0`:** Báo cáo kiểm thử tổng hợp `FINAL_TEST_REPORT.md` (`539/539 PASS`, JaCoCo `93.10%`, PR `#189`), Báo cáo Final UAT `FINAL_UAT_REPORT.md` (`18/18 PASS`, `0` lỗi, PR `#193`), Hướng dẫn sử dụng `USER_GUIDE_V1.md`, Kịch bản Demo `DEMO_SCRIPT_V1.md` và Biên bản Retrospective `RETROSPECTIVE_FINAL.md` (`#P40`).
 
 ### Fixed
 - **Bản vá sau UAT Sprint 3 (`#P47a`, `#P47b`):**

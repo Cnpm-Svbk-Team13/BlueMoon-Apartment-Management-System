@@ -2,7 +2,7 @@
 
 **BlueMoon BFMS** (BlueMoon Facility Management System) là phần mềm web hỗ trợ quản lý thu phí và vận hành chung cư, phục vụ Ban quản trị, bộ phận Kế toán và cư dân.
 
-> **Trạng thái dự án (`v1.0` — `24/12/2026`):** Đã hoàn thiện trọn vẹn **13/13 User Stories v1.0** (`US-SEC-01`, `US-SEC-02`, `US-001` → `US-011`) trên nền tảng **Java 25 LTS**, **Spring Boot 3.5.16**, **Thymeleaf** và **PostgreSQL 17 (14 bảng)** — QA tự động đạt **`537/537` PASS** (JaCoCo `service+controller` **`93.02%`**, [FINAL_TEST_REPORT.md](docs/sprints/sprint-2-3-4/FINAL_TEST_REPORT.md)), Final UAT đạt **`18/18` PASS** (`0` lỗi, [FINAL_UAT_REPORT.md](docs/sprints/sprint-2-3-4/FINAL_UAT_REPORT.md)); sẵn sàng nghiệm thu chốt phát hành **`v1.0.0`**.
+> **Trạng thái dự án (`v1.0` — `24/12/2026`):** Đã hoàn thiện trọn vẹn **13/13 User Stories v1.0** (`US-SEC-01`, `US-SEC-02`, `US-001` → `US-011`) trên nền tảng **Java 25 LTS**, **Spring Boot 3.5.16**, **Thymeleaf** và **PostgreSQL 17 (14 bảng)** — QA tự động đạt **`539/539` PASS** (JaCoCo `service+controller` **`93.10%`**, [FINAL_TEST_REPORT.md](docs/sprints/sprint-2-3-4/FINAL_TEST_REPORT.md)), Final UAT đạt **`18/18` PASS** (`0` lỗi, [FINAL_UAT_REPORT.md](docs/sprints/sprint-2-3-4/FINAL_UAT_REPORT.md)); sẵn sàng nghiệm thu chốt phát hành **`v1.0.0`**.
 
 ## Mục tiêu
 
@@ -52,7 +52,7 @@ Cổng Cư dân ───────┘                            │
 - [x] Hoàn thiện quản lý nhân khẩu, biến động cư trú, đính kèm giấy tờ `<= 5 MB` và xuất báo cáo nhân khẩu học Excel/PDF (`US-002` → `US-004`, `v0.2.0`).
 - [x] Hoàn thiện cấu hình biểu phí Thông tư `02/2016/TT-BXD`, lập bảng kê tháng `BigDecimal`, quầy thu ngân `@Version` và Phiếu thu PDF (`US-005` → `US-007`, `v0.3.0`).
 - [x] Hoàn thiện Quỹ đóng góp tự nguyện Nghị định `93/2021` (`>= 0 VNĐ`), Báo cáo Quỹ kèm **Public Mode** Nghị định `13/2023` ẩn hoàn toàn CCCD/SĐT và Báo cáo Nợ phí bắt buộc (`US-008` → `US-011`).
-- [x] Hoàn thiện kiểm thử tự động (`537/537` PASS, JaCoCo `93.02%`), Final UAT `v1.0` (`18/18` PASS, `0` lỗi), [Hướng dẫn sử dụng v1.0](docs/03_operations_and_guides/USER_GUIDE_V1.md), [Kịch bản Demo](docs/sprints/sprint-2-3-4/DEMO_SCRIPT_V1.md), [Biên bản Retrospective](docs/sprints/sprint-2-3-4/RETROSPECTIVE_FINAL.md) và [CHANGELOG.md](CHANGELOG.md). *(Phí gửi xe, thu hộ điện/nước/internet, VietQR và Portal cư dân thuộc lộ trình `v2.0`.)*
+- [x] Hoàn thiện kiểm thử tự động (`539/539` PASS, JaCoCo `93.10%`), Final UAT `v1.0` (`18/18` PASS, `0` lỗi), [Hướng dẫn sử dụng v1.0](docs/03_operations_and_guides/USER_GUIDE_V1.md), [Kịch bản Demo](docs/sprints/sprint-2-3-4/DEMO_SCRIPT_V1.md), [Biên bản Retrospective](docs/sprints/sprint-2-3-4/RETROSPECTIVE_FINAL.md) và [CHANGELOG.md](CHANGELOG.md). *(Phí gửi xe, thu hộ điện/nước/internet, VietQR và Portal cư dân thuộc lộ trình `v2.0`.)*
 
 ## Bắt đầu phát triển
 
