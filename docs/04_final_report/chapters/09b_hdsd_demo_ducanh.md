@@ -10,7 +10,6 @@ Hướng dẫn của template:
   - Tổ chức theo công việc người dùng cần làm, viết cho người không biết lập trình, nêu cách xử lý khi nhầm lẫn.
   - Dùng tài khoản và dữ liệu tổng hợp có trong seed của môi trường cục bộ.
   - Nếu không có bản trực tuyến, ghi rõ hệ thống chỉ chạy cục bộ.
-Trạng thái: Chờ rà soát
 -->
 
 ## Hướng dẫn sử dụng
