@@ -1,0 +1,129 @@
+@startuml uc_tong_quan
+!theme plain
+left to right direction
+hide stereotype
+
+skinparam dpi 180
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam packageStyle rectangle
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam nodesep 20
+skinparam ranksep 85
+skinparam padding 5
+
+skinparam ArrowColor #475569
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 11
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #1E293B
+  FontColor #0F172A
+}
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1E293B
+  FontColor #0F172A
+}
+
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #94A3B8
+  FontColor #0F172A
+}
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontColor #0F172A
+}
+
+actor "Quản trị viên BQT" as Admin
+actor "Kế toán BQT" as Accountant
+actor "Thủ quỹ" as Cashier
+actor "Người dùng có\ntài khoản" as User
+
+Admin -|> Accountant
+Accountant -|> Cashier
+Cashier -|> User
+
+rectangle "Hệ thống BlueMoon BFMS" {
+  package "Quản trị tài khoản" as Pkg1 {
+    usecase "UC-07: Quản lý tài khoản\nBan Quản trị" as UC07
+  }
+
+  package "Quản lý căn hộ và cư trú" as Pkg2 {
+    usecase "UC-01: Thêm mới và cập nhật\nthông tin căn hộ" as UC01
+    usecase "UC-02: Gán và thay đổi\nchủ hộ của căn hộ" as UC02
+    usecase "UC-03: Thêm mới nhân khẩu và\nquản lý biến động cư trú" as UC03
+    usecase "UC-B03: Tra cứu nhanh và\nlọc danh sách nhân khẩu" as UCB03
+
+    usecase "UC-B01: Cập nhật hồ sơ\nchủ hộ dùng chung" as UCB01
+    usecase "UC-B02: Quản lý giấy tờ\nđính kèm hồ sơ nhân khẩu" as UCB02
+    usecase "UC-08: Xuất báo cáo\ncư dân" as UC08
+  }
+
+  package "Cấu hình khoản thu và báo cáo tài chính" as Pkg3 {
+    usecase "UC-05: Tổng hợp và xuất\nbáo cáo quỹ tự nguyện công khai" as UC05
+    usecase "UC-09: Cấu hình\nbiểu phí bắt buộc" as UC09
+    usecase "UC-10: Lập hóa đơn\nphí bắt buộc theo tháng" as UC10
+    usecase "UC-06: Tra cứu lịch sử và\nxuất báo cáo nợ phí bắt buộc" as UC06
+    usecase "UC-11: Quản lý đợt\nvận động tự nguyện" as UC11
+  }
+
+  package "Giao dịch thu ngân tại quầy" as Pkg4 {
+    usecase "UC-04: Thu tiền, gạch nợ\nvà in phiếu thu" as UC04
+    usecase "UC-12: Ghi nhận đóng góp tự nguyện\nvà xuất phiếu xác nhận" as UC12
+  }
+
+  package "Xác thực phiên làm việc" as Pkg5 {
+    usecase "UC-13: Đăng nhập và\nđổi mật khẩu" as UC13
+  }
+}
+
+' Khóa thứ tự 5 gói từ trên xuống dưới theo 4 tác nhân
+Pkg1 -[hidden]> Pkg2
+Pkg2 -[hidden]> Pkg3
+Pkg3 -[hidden]> Pkg4
+Pkg4 -[hidden]> Pkg5
+
+' Khóa trình tự nghiệp vụ bên trong từng gói
+UC01 -[hidden]> UC02
+UC02 -[hidden]> UC03
+UC03 -[hidden]> UCB03
+UCB01 -[hidden]> UCB02
+UCB02 -[hidden]> UC08
+
+UC05 -[hidden]> UC09
+UC09 -[hidden]> UC10
+UC10 -[hidden]> UC06
+UC06 -[hidden]> UC11
+
+UC12 -[hidden]> UC04
+
+' Quan hệ kết hợp hai chiều không mũi tên theo chuẩn UML 2.5
+Admin -- UC07
+
+Accountant -- UC01
+Accountant -- UC02
+Accountant -- UC03
+Accountant -- UCB03
+Accountant -- UC05
+Accountant -- UC09
+Accountant -- UC10
+Accountant -- UC06
+Accountant -- UC11
+
+Cashier -- UC12
+Cashier -- UC04
+
+User -- UC13
+
+' Các use case mở rộng đặt sang cột phải
+UC02 <.. UCB01 : <<extend>>
+UC03 <.. UCB02 : <<extend>>
+UCB03 <.. UC08 : <<extend>>
+@enduml
