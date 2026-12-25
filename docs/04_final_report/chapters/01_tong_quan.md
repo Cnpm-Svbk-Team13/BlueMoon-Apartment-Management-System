@@ -91,15 +91,3 @@ Nhóm phân tích năm nhóm bên liên quan chính dựa trên Tuyên ngôn d�
 | **Chủ hộ & Cư dân chung cư** | Người nộp phí và đối tượng thụ hưởng gián tiếp | Rõ ràng giữa phí bắt buộc và ủng hộ tự nguyện, nhận biên lai minh bạch, không bị lộ CCCD/SĐT khi niêm yết công khai. | Thấp (quan tâm Cao) | Khảo sát mô phỏng qua biểu mẫu Google Forms và phỏng vấn đóng vai đại diện cư dân |
 | **Tổ dân phố & Cơ quan chức năng (Công an phường)** | Cơ quan giám sát hành chính và tuân thủ pháp luật | Dữ liệu thường trú, tạm trú, tạm vắng đầy đủ và đúng chuẩn Luật Cư trú 2020; báo cáo nhân khẩu xuất nhanh khi kiểm tra. | Cao | Tra cứu trực tiếp văn bản pháp lý (Luật Cư trú 2020, Thông tư 02/2016/TT-BXD, Nghị định 93/2021 và 13/2023) |
 | **Nhóm phát triển (Nhóm 13)** | Đơn vị phân tích, thiết kế, cài đặt và kiểm thử hệ thống | Yêu cầu rõ ràng, có tiêu chí chấp nhận kiểm chứng được, kiến trúc tách lớp dễ bảo trì và đạt chuẩn chất lượng học phần IT3180. | Trung bình | Họp định kỳ nhóm, rà soát backlog và phản hồi từ giảng viên hướng dẫn |
-
-## Đóng góp và sử dụng AI trong chương
-
-Bảng \ref{tbl:ch1-dong-gop-va-su-dung-ai-trong-chuong-1} ghi nhận phân công thực hiện, rà soát và mức độ sử dụng AI trong Chương 1 theo thang 0–3.
-
-: Đóng góp và sử dụng AI trong Chương 1 {#tbl:ch1-dong-gop-va-su-dung-ai-trong-chuong-1}
-
-| Sản phẩm | Người thực hiện | Người rà soát | Mức AI | Mã nhật ký | Minh chứng |
-|---|---|---|---|---|---|
-| Toàn bộ Chương 1 (`01_tong_quan.md`) và đăng ký `MT-01`–`MT-04` (`00_so_ma_dinh_danh.md`) | Nguyễn Xuân Sơn | Phạm Nam Khánh | 2 | `AI-041` | Nhánh `docs/final-report`, tệp `chapters/01_tong_quan.md` và `00_so_ma_dinh_danh.md` |
-
-*Nhận xét kiểm chứng AI:* Khi AI tạo bản nháp bảng các bên liên quan, bản nháp ban đầu ghi cách thu thập ý kiến là "phỏng vấn trực tiếp Ban Quản trị và thu ngân thực tế". Nhóm đã rà soát và **chỉnh sửa lại thành "phân tích đề bài gốc, mẫu sổ thu tiền thủ công và đóng vai theo kịch bản phỏng vấn"** để phản ánh trung thực bối cảnh triển khai đồ án học phần, đồng thời bổ sung ranh giới rõ ràng giữa dữ kiện đề bài, suy luận pháp lý và giả định thiết kế.

@@ -9,7 +9,7 @@ Nguồn tái sử dụng trong repo:
   - docs/04_final_report/appendices/pl_a_04_ducanh.md
   - docs/04_final_report/appendices/pl_a_05_huy.md
 Ghi chú đồng bộ C8:
-  - Phạm vi thống kê phủ đủ 5/5 thành viên đã nộp nhật ký (49 lượt AI-001..011, AI-021..028, AI-041..050, AI-061..072, AI-081..088 và 16 nhóm sử dụng nhỏ).
+  - Phạm vi thống kê phủ đủ 5/5 thành viên đã nộp nhật ký (48 lượt AI-001..011, AI-021..028, AI-042..050, AI-061..072, AI-081..088 và 14 nhóm sử dụng nhỏ).
 Hướng dẫn của template:
   - Dung lượng gợi ý: 4-6 trang. Phân tích từ nhật ký ở Phụ lục A, không chép lại. Mỗi nhận định dẫn một mã AI-xxx. Nhóm không dùng AI chỉ viết mục 10.1.
 Trạng thái: Chờ rà soát
@@ -19,11 +19,11 @@ Trạng thái: Chờ rà soát
 
 Chương này tổng hợp, phân tích và đánh giá thực tế việc sử dụng công cụ AI trong quá trình phát triển mã nguồn, xây dựng kiểm thử tự động, soạn kịch bản và tổng hợp báo cáo kiểm thử chấp nhận người dùng (UAT), quản lý phát hành và đồng bộ tài liệu kỹ thuật của hệ thống BlueMoon BFMS. Toàn bộ số liệu và nhận định đều được tổng hợp trực tiếp từ nhật ký có dấu vết kiểm chứng tại Phụ lục \ref{sec:pl-a} và đối chiếu với quy ước sử dụng AI đã thống nhất tại Chương \ref{sec:ch3}.
 
-Phạm vi thống kê bao gồm đầy đủ dữ liệu có dấu vết của cả 5 thành viên: Nghiêm Đức Anh với dải `AI-001`–`AI-011`, Phạm Nam Khánh với dải `AI-021`–`AI-028`, Nguyễn Xuân Sơn với dải `AI-041`–`AI-050`, Phạm Thái Hoà với dải `AI-061`–`AI-072` và Nguyễn Hợp Huy với dải `AI-081`–`AI-088`, tương ứng 49 lượt sử dụng có ảnh hưởng đến sản phẩm và 16 nhóm sử dụng nhỏ.
+Phạm vi thống kê bao gồm đầy đủ dữ liệu có dấu vết của cả 5 thành viên: Nghiêm Đức Anh với dải `AI-001`–`AI-011`, Phạm Nam Khánh với dải `AI-021`–`AI-028`, Nguyễn Xuân Sơn với dải `AI-042`–`AI-050`, Phạm Thái Hoà với dải `AI-061`–`AI-072` và Nguyễn Hợp Huy với dải `AI-081`–`AI-088`, tương ứng 48 lượt sử dụng có ảnh hưởng đến sản phẩm và 14 nhóm sử dụng nhỏ.
 
 ## Công cụ AI đã sử dụng
 
-Nhóm sử dụng nhiều công cụ AI khác nhau tùy công đoạn. Các công cụ trò chuyện trực tuyến hỗ trợ dựng khung giao diện, lược đồ cơ sở dữ liệu và hạ tầng kiểm thử ban đầu, trong khi tiện ích tích hợp IDE và tác nhân lập trình xử lý các thay đổi mã nguồn nhiều tệp; riêng công đoạn soạn kịch bản UAT, kế hoạch phát hành và tổng hợp báo cáo kết hợp tác nhân lập trình cùng công cụ dựng sơ đồ. Danh mục các công cụ trong nhật ký của 5 thành viên được tổng hợp tại Bảng \ref{tbl:ch10-cong-cu-ai}.
+Nhóm sử dụng nhiều công cụ AI khác nhau tùy công đoạn. Các công cụ trò chuyện trực tuyến hỗ trợ dựng khung giao diện, lược đồ cơ sở dữ liệu và hạ tầng kiểm thử ban đầu, trong khi tiện ích tích hợp IDE và tác nhân lập trình xử lý các thay đổi mã nguồn nhiều tệp, kiểm thử tự động, soạn kịch bản UAT và lập kế hoạch phát hành. Danh mục các công cụ trong nhật ký của 5 thành viên được tổng hợp tại Bảng \ref{tbl:ch10-cong-cu-ai}.
 
 : Công cụ AI {#tbl:ch10-cong-cu-ai}
 
@@ -33,11 +33,11 @@ Nhóm sử dụng nhiều công cụ AI khác nhau tùy công đoạn. Các côn
 | Claude | Phiên bản web | Trò chuyện trực tuyến | Nguyễn Hợp Huy | Thiết lập cấu hình H2 tương thích PostgreSQL, bộ dữ liệu mẫu dùng chung và khung kiểm thử lược đồ Testcontainers. | 05/11/2026 đến 21/11/2026 |
 | GitHub Copilot | Copilot Chat và `gpt-6-luna` | Tiện ích tích hợp trong IDE | Nghiêm Đức Anh, Phạm Thái Hoà, Nguyễn Xuân Sơn | Xây dựng giao diện tài khoản, bảng điều khiển, căn hộ, chủ hộ, cư dân; hỗ trợ tầng thực thể, dịch vụ cư dân, báo cáo tài chính và rà soát luồng truy cập theo vai trò. | 02/11/2026 đến 23/12/2026 |
 | Codex | `gpt-5.6-sol` và `gpt-6.2-sol` | Tác nhân lập trình trong VS Code | Phạm Thái Hoà, Nghiêm Đức Anh, Nguyễn Xuân Sơn | Cài đặt dịch vụ và bộ điều khiển máy chủ cho cư dân, biểu phí, hóa đơn, gạch nợ, quỹ tự nguyện, báo cáo công nợ và quỹ công khai, vá lỗi UAT và giao diện bảng kê, quầy thu, báo cáo. | 08/12/2026 đến 23/12/2026 |
-| Antigravity | `Gemini` | Tác nhân lập trình trong IDE | Phạm Nam Khánh, Nguyễn Hợp Huy, Nguyễn Xuân Sơn | Soạn khung kịch bản và tổng hợp báo cáo bốn đợt UAT, đối chiếu lỗi với backlog, lập kế hoạch phát hành, đồng bộ kiến trúc; viết mã kiểm thử CFG, bảng quyết định, Unit, MockMvc, bất biến pháp lý và cạnh tranh PostgreSQL; dựng biểu đồ PlantUML và hoàn thiện báo cáo LaTeX. | 21/11/2026 đến 25/12/2026 |
+| Antigravity | `Gemini` | Tác nhân lập trình trong IDE | Phạm Nam Khánh, Nguyễn Hợp Huy, Nguyễn Xuân Sơn | Soạn khung kịch bản và tổng hợp báo cáo bốn đợt UAT, đối chiếu lỗi với backlog, lập kế hoạch phát hành, đồng bộ tài liệu kỹ thuật; viết mã kiểm thử CFG, bảng quyết định, Unit, MockMvc, bất biến pháp lý và cạnh tranh PostgreSQL; dựng biểu đồ PlantUML quy trình, lớp phân tích, trình tự và ERD. | 21/11/2026 đến 25/12/2026 |
 
 ## Tổng hợp theo công đoạn
 
-Quá trình áp dụng AI trong dự án tuân theo nguyên tắc phân định ranh giới rõ ràng giữa phần tăng tốc tạo khung lặp mẫu và phần quyết định nghiệp vụ, kỹ thuật của con người. Bên cạnh 49 lượt có AI tham gia ở mức 2 và mức 3, nhiều công đoạn cốt lõi được thành viên chủ động thực hiện hoàn toàn không dùng AI ở mức 0, gồm chốt phạm vi 13 câu chuyện người dùng cùng 4 bất biến pháp lý, tự tính lại độ phức tạp đồ thị luồng điều khiển trên mã thật, thực hiện cài đặt thử độc lập bản phát hành tại Chương \ref{sec:ch9} và rà soát phê duyệt chéo mọi Pull Request. Sự phân chia chi tiết theo từng công đoạn được trình bày tại Bảng \ref{tbl:ch10-phan-chia-cong-viec-giua-thanh-vien-va-a}, trong đó mỗi mã nhật ký xuất hiện đúng một lần.
+Quá trình áp dụng AI trong dự án tuân theo nguyên tắc phân định ranh giới rõ ràng giữa phần tăng tốc tạo khung lặp mẫu và phần quyết định nghiệp vụ, kỹ thuật của con người. Bên cạnh 48 lượt có AI tham gia ở mức 2 và mức 3, nhiều công đoạn cốt lõi được thành viên chủ động thực hiện hoàn toàn không dùng AI ở mức 0, gồm chốt phạm vi 13 câu chuyện người dùng cùng 4 bất biến pháp lý, tự tính lại độ phức tạp đồ thị luồng điều khiển trên mã thật, thực hiện cài đặt thử độc lập bản phát hành tại Chương \ref{sec:ch9} và rà soát phê duyệt chéo mọi Pull Request. Sự phân chia chi tiết theo từng công đoạn được trình bày tại Bảng \ref{tbl:ch10-phan-chia-cong-viec-giua-thanh-vien-va-a}, trong đó mỗi mã nhật ký xuất hiện đúng một lần.
 
 : Phân chia công việc giữa thành viên và AI {#tbl:ch10-phan-chia-cong-viec-giua-thanh-vien-va-a}
 
@@ -52,21 +52,21 @@ Quá trình áp dụng AI trong dự án tuân theo nguyên tắc phân định 
 | Bộ kiểm thử tự động Unit, MockMvc, bất biến và PostgreSQL | Sinh phần lớn mã kiểm thử chủ hộ, hoàn tác giao dịch, phân hệ cư dân, biên đơn giá Thông tư 02/2016, cạnh tranh `@Version`, bất biến quỹ 0 VNĐ, chế độ công khai và bộ điều khiển Chặng 3. | Tự cấu hình biến môi trường PostgreSQL cô lập, sửa lỗi khóa ngoại dữ liệu mẫu biên lai, bổ sung ca biên 5 MB, quét PDF đa trang, chống tiêm công thức Excel, đồng bộ assertion sau hợp nhất và chạy cổng JaCoCo. | 3 | `AI-083`, `AI-084`, `AI-085`, `AI-086`, `AI-087`, `AI-088` |
 | Soạn kịch bản, báo cáo UAT, phát hành và đồng bộ kiến trúc | Soạn khung kịch bản và tổng hợp báo cáo UAT bốn chặng, đối chiếu nhật ký lỗi với backlog, đề xuất lộ trình phát hành và soát lệch tài liệu kiến trúc. | Tự thực thi toàn bộ kịch bản UAT trên trình duyệt Chrome và truy vấn PostgreSQL 17, đối chiếu từng tiêu chí chấp nhận, giải nén đối soát tệp Excel, xem trực quan ảnh PDF, tự chốt mức độ lỗi, chạy cổng chất lượng trước khi gắn tag và giới hạn phạm vi sửa tài liệu pháp lý. | 2 | `AI-021`, `AI-022`, `AI-023`, `AI-024`, `AI-025`, `AI-026`, `AI-027`, `AI-028` |
 | Thiết kế CSDL 14 bảng, máy chủ Cư dân, Báo cáo tài chính và vá lỗi UAT | Tạo khung DDL 7 và 14 bảng, kịch bản nâng cấp `002`, khung dịch vụ cư dân, tải tệp 5 MB, ánh xạ biểu phí, báo cáo công nợ, báo cáo quỹ công khai xuất Excel/PDF và xử lý xung đột `@Version`. | Chốt tách bảng `persons`, ràng buộc `CHECK XOR`, cột `apartment_type` độc lập tầng, thay JPQL null bằng JPA `Specification`, giữ chữ số thập phân tiền tệ, ẩn hoàn toàn 5 thông tin và dòng 0 VNĐ ở Public Mode và chạy kiểm chứng trên PostgreSQL 17. | 2 | `AI-045`, `AI-046`, `AI-047`, `AI-048`, `AI-049`, `AI-050` |
-| Soạn thảo báo cáo kỹ thuật và dựng biểu đồ PlantUML | Dựng khung Chương 1, Ch2.3, Ch5.1–5.4, Ch6.4 cùng mã PlantUML cho biểu đồ hoạt động, sáu biểu đồ trình tự, biểu đồ lớp phân tích và ERD khái niệm, vật lý. | Sửa lỗi làn swimlane, đổi quan hệ căn hộ với hộ gia đình để lưu lịch sử, thêm ràng buộc `XOR` tại `Receipt`, chuẩn hóa 14 lớp tiếng Anh khớp mã nguồn, bỏ ví dụ che dấu sao và chạy kiểm tra `lint_report.ps1`. | 2 | `AI-041`, `AI-042`, `AI-043`, `AI-044` |
+| Dựng biểu đồ phân tích và thiết kế UML, ERD bằng PlantUML | Sinh mã PlantUML cho hai biểu đồ hoạt động, sáu biểu đồ trình tự `UC-01` đến `UC-06`, biểu đồ lớp phân tích 14 thực thể, ERD khái niệm và ERD vật lý 14 bảng. | Sửa lỗi làn swimlane, đổi quan hệ căn hộ với hộ gia đình thành một tới nhiều để lưu lịch sử, thêm ràng buộc `XOR` tại `Receipt`, chuẩn hóa 14 lớp tiếng Anh khớp mã nguồn và bỏ ví dụ che dấu sao. | 2 | `AI-042`, `AI-043`, `AI-044` |
 
-Tổng hợp phân bố 49 lượt sử dụng AI theo bốn mức từ 0 đến 3 trên đầy đủ 5 trên 5 thành viên được trình bày tại Bảng \ref{tbl:ch10-thong-ke-muc-ai}.
+Tổng hợp phân bố 48 lượt sử dụng AI theo bốn mức từ 0 đến 3 trên đầy đủ 5 trên 5 thành viên được trình bày tại Bảng \ref{tbl:ch10-thong-ke-muc-ai}.
 
 : Thống kê số lượt sử dụng AI theo mức độ {#tbl:ch10-thong-ke-muc-ai}
 
 | Mức AI | Số lần sử dụng trong nhật ký | Sản phẩm tiêu biểu |
 |---|---:|---|
 | 0 (Không sử dụng) | 0 | Chốt phạm vi và 4 bất biến pháp lý, tự tính đồ thị CFG trên mã thật, cài đặt thử độc lập bản `v1.0.0` tại Chương \ref{sec:ch9} và phê duyệt chéo toàn bộ Pull Request. |
-| 1 (AI hỗ trợ) | 0 | Không phát sinh mã riêng trong bảng chính; 16 nhóm tra cứu, giải thích ngắn tương đương mức hỗ trợ được ghi gộp tại Bảng \ref{tbl:pl-a-su-dung-nho} thuộc Phụ lục \ref{sec:pl-a}. |
-| 2 (Cùng thực hiện) | 33 | Giao diện Thymeleaf và thanh đầu trang (`AI-001`–`AI-008`, `AI-010`, `AI-011`), kịch bản, báo cáo bốn đợt UAT và quản lý phát hành (`AI-021`–`AI-028`), thiết kế CSDL, máy chủ cư dân, báo cáo tài chính và báo cáo kỹ thuật (`AI-041`–`AI-050`), vá lỗi và tra cứu chứng từ máy chủ (`AI-066`, `AI-070`, `AI-071`), hạ tầng kiểm thử và CFG (`AI-081`, `AI-082`). |
+| 1 (AI hỗ trợ) | 0 | Không phát sinh mã riêng trong bảng chính; 14 nhóm tra cứu, giải thích ngắn tương đương mức hỗ trợ được ghi gộp tại Bảng \ref{tbl:pl-a-su-dung-nho} thuộc Phụ lục \ref{sec:pl-a}. |
+| 2 (Cùng thực hiện) | 32 | Giao diện Thymeleaf và thanh đầu trang (`AI-001`–`AI-008`, `AI-010`, `AI-011`), kịch bản, báo cáo bốn đợt UAT và quản lý phát hành (`AI-021`–`AI-028`), thiết kế CSDL, mô hình UML/ERD, máy chủ cư dân và báo cáo tài chính (`AI-042`–`AI-050`), vá lỗi và tra cứu chứng từ máy chủ (`AI-066`, `AI-070`, `AI-071`), hạ tầng kiểm thử và CFG (`AI-081`, `AI-082`). |
 | 3 (AI thực hiện chính) | 16 | Giao diện quầy thu tiền (`AI-009`), dịch vụ máy chủ các phân hệ cư dân, phí bắt buộc và quỹ tự nguyện (`AI-061`–`AI-065`, `AI-067`–`AI-069`, `AI-072`), bộ kiểm thử tự động Unit, MockMvc và PostgreSQL thật (`AI-083`–`AI-088`). |
-| **Tổng cộng (5/5 thành viên)** | **49** | **Nghiêm Đức Anh 11 lượt, Phạm Nam Khánh 8 lượt, Nguyễn Xuân Sơn 10 lượt, Phạm Thái Hoà 12 lượt và Nguyễn Hợp Huy 8 lượt.** |
+| **Tổng cộng (5/5 thành viên)** | **48** | **Nghiêm Đức Anh 11 lượt, Phạm Nam Khánh 8 lượt, Nguyễn Xuân Sơn 9 lượt, Phạm Thái Hoà 12 lượt và Nguyễn Hợp Huy 8 lượt.** |
 
-Số liệu tại Bảng \ref{tbl:ch10-thong-ke-muc-ai} cho thấy mức 2 chiếm tỷ trọng cao nhất với 33 trên 49 lượt, tương đương 67.35%. Mức này tập trung ở công đoạn xây dựng giao diện Thymeleaf, thiết kế cơ sở dữ liệu, báo cáo tài chính, soạn kịch bản và báo cáo UAT cùng dựng biểu đồ kỹ thuật, nơi sản phẩm cần chỉnh sửa liên tục để khớp tiếng Việt hành chính, dữ liệu mẫu PostgreSQL và tiêu chuẩn học phần. Mức 3 chiếm 16 trên 49 lượt, tương đương 32.65%, chủ yếu rơi vào giai đoạn mở rộng nhanh mã nguồn máy chủ theo khung kiến trúc đã định hình từ Sprint 1 và sinh bộ ca kiểm thử lặp cấu trúc khi tiêu chí chấp nhận đã chốt rõ ràng. Dù ở mức 2 hay mức 3, không có lượt sử dụng nào được hợp nhất mà bỏ qua bước chạy kiểm thử và rà soát chéo.
+Số liệu tại Bảng \ref{tbl:ch10-thong-ke-muc-ai} cho thấy mức 2 chiếm tỷ trọng cao nhất với 32 trên 48 lượt, tương đương 66.67%. Mức này tập trung ở công đoạn xây dựng giao diện Thymeleaf, thiết kế cơ sở dữ liệu, dựng mô hình UML/ERD, báo cáo tài chính, soạn kịch bản và báo cáo UAT, nơi sản phẩm cần chỉnh sửa liên tục để khớp tiếng Việt hành chính, dữ liệu mẫu PostgreSQL và tiêu chuẩn học phần. Mức 3 chiếm 16 trên 48 lượt, tương đương 33.33%, chủ yếu rơi vào giai đoạn mở rộng nhanh mã nguồn máy chủ theo khung kiến trúc đã định hình từ Sprint 1 và sinh bộ ca kiểm thử lặp cấu trúc khi tiêu chí chấp nhận đã chốt rõ ràng. Dù ở mức 2 hay mức 3, không có lượt sử dụng nào được hợp nhất mà bỏ qua bước chạy kiểm thử và rà soát chéo.
 
 ## Tình huống điển hình
 
@@ -128,7 +128,7 @@ Nhóm thống nhất nguyên tắc không coi việc hỏi lại AI là hoạt �
 
 ## Đánh giá và bài học
 
-Từ 49 lượt sử dụng có dấu vết và 16 nhóm sử dụng nhỏ trên đầy đủ 5 thành viên, nhóm đúc kết ranh giới thực tế giữa những đầu việc phát huy hiệu quả khi giao AI hỗ trợ và những quyết định bắt buộc phải do con người nắm quyền kiểm soát tại Bảng \ref{tbl:ch10-nen-giao-khong-nen-giao}.
+Từ 48 lượt sử dụng có dấu vết và 14 nhóm sử dụng nhỏ trên đầy đủ 5 thành viên, nhóm đúc kết ranh giới thực tế giữa những đầu việc phát huy hiệu quả khi giao AI hỗ trợ và những quyết định bắt buộc phải do con người nắm quyền kiểm soát tại Bảng \ref{tbl:ch10-nen-giao-khong-nen-giao}.
 
 : Tổng kết việc nên giao và không nên giao cho AI {#tbl:ch10-nen-giao-khong-nen-giao}
 

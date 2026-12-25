@@ -46,7 +46,7 @@ Bảng dưới đây liệt kê các chức năng đã được triển khai, k�
 
 ![Màn hình cấu hình khoản thu mẫu](../figures/ch09/ch09-02-quan-ly-khoan-thu.png){#fig:ch7-cau-hinh-khoan-thu width=80%}
 
-![Màn hình chỉnh sửa biểu phí](../figures/ch07/ch07-chinh-sua-bieu-phi.png){#fig:ch7-cau-hinh-khoan-thu width=80%}
+![Màn hình chỉnh sửa biểu phí](../figures/ch07/ch07-chinh-sua-bieu-phi.png){#fig:ch7-chinh-sua-bieu-phi width=80%}
 
 - **Use case, người dùng:** `US-005`, quản trị viên hoặc kế toán cấu hình khoản thu bắt buộc.
 - **Tình huống minh họa:** Người dùng mở `/admin/fees`, xem `FEE-SVC` và `FEE-MGT`, sau đó tạo hoặc chỉnh sửa khoản thu với mã, tên, loại phí, đơn giá, đơn vị tính và trạng thái áp dụng. Kết quả là danh sách cập nhật đúng và khoản phí bắt buộc vẫn được trình bày tách khỏi quỹ tự nguyện. UAT Sprint 3 đạt 4/4 kịch bản.
@@ -66,7 +66,7 @@ Bảng dưới đây liệt kê các chức năng đã được triển khai, k�
 
 ![Màn hình thu phí căn hộ P.602](../figures/ch09/ch09-04-thu-phi-p602.png){#fig:ch7-thu-phi-p602 width=80%}
 
-![Màn hình thanh toán trùng](../figures/ch07/ch07-hoa-don-da-thanh-toan.png){#fig:ch7-thu-phi-p602 width=80%}
+![Màn hình thanh toán trùng](../figures/ch07/ch07-hoa-don-da-thanh-toan.png){#fig:ch7-thanh-toan-trung width=80%}
 
 - **Use case, người dùng:** `US-007`, thu ngân tra cứu công nợ, gạch nợ và in phiếu thu.
 - **Tình huống minh họa:** Người dùng mở `/cashier/payments`, tìm `P.602`, chọn hóa đơn kỳ `11/2026`, nhập người nộp, chọn Tiền mặt hoặc Chuyển khoản và xác nhận. Hệ thống chuyển hóa đơn sang đã thanh toán, tạo receipt `MANDATORY_FEE` và cung cấp phiếu thu PDF.
@@ -77,9 +77,9 @@ Bảng dưới đây liệt kê các chức năng đã được triển khai, k�
 
 ![Màn hình ghi nhận đóng góp tự nguyện](../figures/ch09/ch09-06-dong-gop-tu-nguyen.png){#fig:ch7-quy-tu-nguyen width=80%}
 
-![Màn hình quản lý quỹ tự nguyện](../figures/ch07/ch07-quan-ly-quy-tn.png){#fig:ch7-quy-tu-nguyen width=80%}
+![Màn hình quản lý quỹ tự nguyện](../figures/ch07/ch07-quan-ly-quy-tn.png){#fig:ch7-quan-ly-quy-tu-nguyen width=80%}
 
-![Màn hình báo cáo quỹ tự nguyện](../figures/ch07/ch07-bao-cao-qtnck.png){#fig:ch7-quy-tu-nguyen width=80%}
+![Màn hình báo cáo quỹ tự nguyện](../figures/ch07/ch07-bao-cao-qtnck.png){#fig:ch7-bao-cao-quy-tu-nguyen width=80%}
 
 - **Use case, người dùng:** `US-008`, `US-009`, `US-010`; quản trị viên hoặc kế toán quản lý đợt vận động, thu ngân ghi nhận đóng góp và kế toán xem báo cáo.
 - **Tình huống minh họa:** Người dùng tạo hoặc mở đợt `FUND-NGHEO-2026`, ghi nhận một khoản đóng góp tại `/cashier/funds`, sau đó lọc báo cáo theo đợt vận động, căn hộ và thời gian. Hệ thống tạo receipt `VOLUNTARY_FUND` riêng và cho phép tải phiếu xác nhận.
@@ -90,7 +90,7 @@ Bảng dưới đây liệt kê các chức năng đã được triển khai, k�
 
 ![Báo cáo công nợ theo bộ lọc](../figures/ch09/ch09-07-bao-cao-cong-no.png){#fig:ch7-cu-dan-bao-cao width=80%}
 
-![Quản lý cư dân](../figures/ch07/ch07-quan-ly-nhan-khau.png){#fig:ch7-cu-dan-bao-cao width=80%}
+![Quản lý cư dân](../figures/ch07/ch07-quan-ly-nhan-khau.png){#fig:ch7-quan-ly-cu-dan width=80%}
 
 - **Use case, người dùng:** `US-002`, `US-003`, `US-004`, `US-011`; quản trị viên hoặc kế toán quản lý cư dân, tra cứu công nợ và xuất báo cáo.
 - **Tình huống minh họa:** Người dùng lọc danh sách cư dân theo căn hộ, tầng, trạng thái hoặc từ khóa; khi chọn Tạm trú hoặc Tạm vắng, nhập đủ khoảng ngày. Người dùng có thể xuất danh sách cư dân, báo cáo công nợ hoặc báo cáo quỹ theo bộ lọc hiện tại.

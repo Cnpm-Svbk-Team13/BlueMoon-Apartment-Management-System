@@ -258,7 +258,6 @@
 | AI-026 | Đồng bộ tài liệu kiến trúc hệ thống và phụ lục tuân thủ pháp lý với mã nguồn thực tế | `pl_a_02_khanh.md` | Khánh |
 | AI-027 | Soạn khung kịch bản và tổng hợp báo cáo UAT Chặng 2 (Biểu phí, Bảng kê, Quầy thu) | `pl_a_02_khanh.md` | Khánh |
 | AI-028 | Tổng hợp và hoàn thiện báo cáo Final UAT `v1.0` từ dữ liệu kiểm thử thực tế | `pl_a_02_khanh.md` | Khánh |
-| AI-041 | Soạn thảo Chương 1 và đăng ký mục tiêu sản phẩm `MT-01`–`MT-04` | `pl_a_01_son.md` | Sơn |
 | AI-042 | Chuẩn hóa quy trình Ch2.3, thiết kế CSDL vật lý Ch6.4 và biểu đồ PlantUML | `pl_a_01_son.md` | Sơn |
 | AI-043 | Xây dựng và chuẩn hóa Biểu đồ lớp phân tích Ch5.3 và ERD khái niệm Ch5.4 | `pl_a_01_son.md` | Sơn |
 | AI-044 | Xác định lớp phân tích Ch5.1 và sáu biểu đồ trình tự `UC-01`–`UC-06` | `pl_a_01_son.md` | Sơn |

@@ -27,7 +27,7 @@ Bảng \ref{tbl:ch11-tong-hop-dong-gop-cua-nhom} tổng hợp sản phẩm tiêu
 | Kiểm thử | Kiểm chứng DDL 14 bảng và 14 ca tích hợp PostgreSQL | Thiết kế và thực thi trọn bộ 4 đợt UAT (18/18 ca cuối kỳ) | Viết kiểm thử đơn vị và tích hợp kèm các PR lõi | Kiểm thử hiển thị giao diện và kiểm thử `CashierPaymentViewTest` | Chủ trì QA, 539/539 ca Surefire, JaCoCo 93.10%, báo cáo kiểm thử |
 | Quản lý, tài liệu, triển khai | Nhóm trưởng, nghiệm thu nội bộ `PM-03`, hạ tầng LaTeX và PlantUML | Điều phối Scrum/Kanban, 4 mốc SemVer, HDSD, Demo, Retrospective | Quy ước kho mã nguồn, quy ước AI, Ch9 cài đặt, Phụ lục D và F | Biên tập giao diện hướng dẫn sử dụng, kịch bản trình diễn và PDF | Tổng hợp Chương 10, Phụ lục A và Phụ lục C |
 | Số sản phẩm thực hiện / rà soát | 9 tệp báo cáo, 16 gói việc / rà soát 23 PR | 18 tệp báo cáo, 4 đợt UAT, 4 tag / rà soát 10 tệp | 15 tệp báo cáo, 14 gói việc / rà soát 21 PR | 6 tệp báo cáo, 14 gói giao diện / phối hợp rà soát UI | 8 tệp báo cáo, 12 gói QA / rà soát 2 PR và tài liệu |
-| Số lần dùng AI mức 1 / 2 / 3 (Bảng A.1 và A.2) | 2 nhỏ / 10 / 0 | 4 nhỏ / 8 / 0 | 4 nhỏ / 3 / 9 | 3 nhỏ / 10 / 1 | 3 nhỏ / 2 / 6 |
+| Số lần dùng AI mức 1 / 2 / 3 (Bảng A.1 và A.2) | 0 / 9 / 0 | 4 nhỏ / 8 / 0 | 4 nhỏ / 3 / 9 | 3 nhỏ / 10 / 1 | 3 nhỏ / 2 / 6 |
 | Số commit tại `v1.0.0` (không tính hợp nhất) | 45 | 13 | 26 | 18 | 11 |
 | Số PR tạo / rà soát (Phụ lục D và đợt cuối) | 16 / 23 | 7 / 3 | 13 / 21 | 14 / 0 | 8 / 2 |
 
