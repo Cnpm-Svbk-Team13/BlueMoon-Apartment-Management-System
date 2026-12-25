@@ -12,8 +12,6 @@ Hướng dẫn của template:
 
 ## Nhật ký sử dụng AI — Nghiêm Đức Anh
 
-### Bảng A.1 — Các lần sử dụng AI có ảnh hưởng tới sản phẩm
-
 : Nhật ký sử dụng AI (Nghiêm Đức Anh) {#tbl:pl-a-nhat-ky-ducanh}
 
 | Mã, ngày, thành viên | Công đoạn, sản phẩm | Công cụ, mô hình | Mục đích | Prompt chính | Kết quả AI tạo ra | Giữ, sửa, bỏ và lý do | Cách kiểm chứng | Mức AI, minh chứng |
@@ -30,10 +28,4 @@ Hướng dẫn của template:
 | AI-010, 20/12, Nghiêm Đức Anh | Hiển thị tên tài khoản, vai trò và avatar người dùng đang đăng nhập trên Topbar | ChatGPT | Tạo controller và test | Tạo controller và test cho thông tin đăng nhập dùng chung các trang | 2 file controller và test | giữ lại cả 2 file | Kiểm tra topbar và commits `221a827` | 2, commits `221a827` |
 | AI-011, 21/12, Nghiêm Đức Anh | Chiến dịch quỹ tự nguyện, thu đóng góp, public mode và báo cáo công nợ | Codex | tạo trang báo cáo cho quỹ tự nguyện, công nợ | Tạo trang báo cáo quỹ tự nguyện, công nợ có bộ lọc, lịch sử, xuất pdf | kết quả cho ra tốt, có chút lỗi hiển thị enun |  giữ giao diện, sửa lỗi hiển thị enum | Kiểm tra các màn hình quỹ/báo cáo và commits `f015018`, `3621b69` | 2, commits `f015018`, `3621b69` |
 
-### Bảng A.2 — Các lần sử dụng AI nhỏ
-
-| Ngày | Công cụ/model | Mục đích ngắn | Kết quả và quyết định |
-|---|---|---|---|
-| 25/11 | ChatGPT | Giải thích chỗ lỗi trong PR #81 | xóa các phần gây lỗi |
-| 12/12 | ChatGPT | kiểm tra xem việc thêm nút Thao tác trong PR #129 đã đúng chưa | AI bảo đúng, bản thân test cũng đúng nên giữ |
-| 22/12 | ChatGPT | Sửa CashierPaymentViewTest.java để test thời gian Asia/Ho_Chi_Minh | Test chạy tốt nên giữ lại |
+<!-- 3 lượt sử dụng AI nhỏ của Nghiêm Đức Anh (25/11, 12/12, 22/12) đã được gộp đầy đủ tại Bảng \ref{tbl:pl-a-su-dung-nho} trong pl_a_00_tong_hop_huy.md. -->

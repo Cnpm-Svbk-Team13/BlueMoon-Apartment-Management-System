@@ -42,7 +42,7 @@ Mật khẩu trên chỉ có giá trị trong cơ sở dữ liệu demo cục b�
 4. Chọn **Đổi mật khẩu** ở khu vực tài khoản nếu cần thay đổi mật khẩu.
 5. Nhập mật khẩu mới hai lần và lưu biểu mẫu.
 
-![Màn hình đăng nhập bằng tài khoản quản trị](../figures/ch09/ch09-01-dang-nhap-admin.png){#fig:ch9-dang-nhap-admin width=80%}
+![Màn hình đăng nhập bằng tài khoản quản trị](../figures/ch09/ch09-01-dang-nhap-admin.png){#fig:ch9-dang-nhap-admin width=72%}
 
 Nếu nhập sai nhiều lần, tài khoản có thể bị khóa tạm thời. Khi gặp lỗi này, không tiếp tục thử liên tục, chờ hết thời gian khóa hoặc nhờ tài khoản quản trị kiểm tra trạng thái tài khoản. Nếu mở trang không thuộc quyền, hệ thống hiển thị trang 403 và không thực hiện thao tác nghiệp vụ.
 
@@ -65,7 +65,7 @@ Nếu hệ thống báo trùng CCCD hoặc sai khoảng ngày, sửa dữ liệu
 
 Tài khoản `admin` hoặc `ketoan` mở `/admin/fees` để xem biểu phí. Chọn **Thêm khoản thu** để tạo khoản mới, hoặc chọn một dòng để chỉnh sửa. Đơn giá phải phù hợp với loại phí, mã khoản thu đã tồn tại không được dùng lại. Sau khi lưu, kiểm tra trạng thái áp dụng và đơn giá trong danh sách.
 
-![Danh sách khoản thu mẫu](../figures/ch09/ch09-02-quan-ly-khoan-thu.png){#fig:ch9-quan-ly-khoan-thu width=80%}
+![Danh sách khoản thu mẫu](../figures/ch09/ch09-02-quan-ly-khoan-thu.png){#fig:ch9-quan-ly-khoan-thu width=72%}
 
 Để lập bảng kê hóa đơn:
 
@@ -77,7 +77,7 @@ Tài khoản `admin` hoặc `ketoan` mở `/admin/fees` để xem biểu phí. C
 
 Hóa đơn đã tạo giữ đơn giá snapshot của kỳ đó. Vì vậy, khi biểu phí thay đổi ở kỳ sau, số tiền của hóa đơn cũ không được tự động thay đổi.
 
-![Màn hình lập hóa đơn theo kỳ](../figures/ch09/ch09-03-lap-hoa-don.png){#fig:ch9-lap-hoa-don width=80%}
+![Màn hình lập hóa đơn theo kỳ](../figures/ch09/ch09-03-lap-hoa-don.png){#fig:ch9-lap-hoa-don width=72%}
 
 ### Thu phí tại quầy và tải phiếu thu
 
@@ -91,9 +91,9 @@ Tài khoản `thuquy` mở `/cashier/payments`. Quy trình thu một hóa đơn 
 6. Kiểm tra hóa đơn chuyển sang trạng thái đã thanh toán.
 7. Chọn tải phiếu thu PDF từ mã receipt được hiển thị.
 
-![Màn hình thu phí căn hộ P.602](../figures/ch09/ch09-04-thu-phi-p602.png){#fig:ch9-thu-phi-p602 width=80%}
+![Màn hình thu phí căn hộ P.602](../figures/ch09/ch09-04-thu-phi-p602.png){#fig:ch9-thu-phi-p602 width=72%}
 
-![Phiếu thu PDF sau khi thanh toán](../figures/ch09/ch09-05-phieu-thu-pdf.png){#fig:ch9-phieu-thu-pdf width=80%}
+![Phiếu thu PDF sau khi thanh toán](../figures/ch09/ch09-05-phieu-thu-pdf.png){#fig:ch9-phieu-thu-pdf width=72%}
 
 Trong kịch bản hai cửa sổ cùng thanh toán một hóa đơn, chỉ request đầu tiên được ghi nhận. Request sau bị từ chối do phiên bản hóa đơn đã thay đổi. Người thu quỹ cần tải lại danh sách trước khi thao tác tiếp, không gửi lại biểu mẫu cũ nhiều lần.
 
@@ -108,7 +108,7 @@ Sau khi lưu, kiểm tra hai kết quả riêng biệt:
 
 Không chuyển khoản đóng góp tự nguyện vào màn hình gạch nợ hóa đơn. Nếu cần xem phiếu xác nhận, tải PDF tại đường dẫn receipt của quỹ.
 
-![Màn hình ghi nhận đóng góp tự nguyện](../figures/ch09/ch09-06-dong-gop-tu-nguyen.png){#fig:ch9-dong-gop-tu-nguyen width=80%}
+![Màn hình ghi nhận đóng góp tự nguyện](../figures/ch09/ch09-06-dong-gop-tu-nguyen.png){#fig:ch9-dong-gop-tu-nguyen width=72%}
 
 ### Xem và xuất báo cáo
 
@@ -122,11 +122,11 @@ Quy trình xuất báo cáo:
 4. Chọn **Xuất Excel** hoặc **Xuất PDF**.
 5. Mở tệp vừa tải và đối chiếu kỳ, căn hộ, tổng tiền và trạng thái.
 
-![Báo cáo công nợ theo bộ lọc](../figures/ch09/ch09-07-bao-cao-cong-no.png){#fig:ch9-bao-cao-cong-no width=80%}
+![Báo cáo công nợ theo bộ lọc](../figures/ch09/ch09-07-bao-cao-cong-no.png){#fig:ch9-bao-cao-cong-no width=72%}
 
 Khi chọn chế độ công khai cho báo cáo quỹ, các thông tin định danh nhạy cảm phải được ẩn đi khi hiển thị hoặc xuất tệp. Chế độ công khai không được làm thay đổi bản ghi quản trị nội bộ.
 
-![Báo cáo quỹ ở chế độ công khai](../figures/ch09/ch09-08-bao-cao-cong-khai.png){#fig:ch9-bao-cao-cong-khai width=80%}
+![Báo cáo quỹ ở chế độ công khai](../figures/ch09/ch09-08-bao-cao-cong-khai.png){#fig:ch9-bao-cao-cong-khai width=72%}
 
 ## Bản demo
 
@@ -174,6 +174,6 @@ Trong phần trình diễn, có thể dùng các tình huống sau để chứng
 | Đóng góp bằng 0 | Ghi nhận `0` cho quỹ tự nguyện | Có bản ghi đóng góp riêng, không tạo nợ bắt buộc |
 | Xuất công khai | Bật public mode trong báo cáo quỹ | CCCD và số điện thoại được ẩn trong dữ liệu xuất |
 
-![Thông báo khi tài khoản truy cập sai quyền](../figures/ch09/ch09-09-loi-phan-quyen-403.png){#fig:ch9-loi-phan-quyen-403 width=80%}
+![Thông báo khi tài khoản truy cập sai quyền](../figures/ch09/ch09-09-loi-phan-quyen-403.png){#fig:ch9-loi-phan-quyen-403 width=72%}
 
 Kết thúc demo bằng cách đăng xuất khỏi tài khoản thu quỹ và đóng trình duyệt. Nếu cần chạy lại, khôi phục cơ sở dữ liệu demo theo hướng dẫn cài đặt, không tự ý xóa hoặc nạp lại dữ liệu trên môi trường dùng chung.
