@@ -44,47 +44,58 @@ Bảng dưới đây liệt kê các chức năng đã được triển khai, k�
 
 ### Cấu hình khoản thu bắt buộc
 
-Ở phần cấu hình khoản thu, người dùng có thể xem danh sách, thêm khoản thu mới hoặc chỉnh sửa thông tin đã có. Form gồm các trường mã, tên, loại khoản thu, đơn giá, đơn vị tính và trạng thái áp dụng.
+![Màn hình cấu hình khoản thu mẫu](../figures/ch09/ch09-02-quan-ly-khoan-thu.png){#fig:ch7-cau-hinh-khoan-thu width=80%}
 
-Khi lưu dữ liệu, phía máy chủ kiểm tra đơn giá có nằm trong giới hạn của từng loại phí hay không. Hệ thống cũng từ chối mã đã tồn tại và không cho thay đổi mã khi chỉnh sửa khoản thu. Các thay đổi được ghi lại trong audit log để phục vụ việc theo dõi.
+![Màn hình chỉnh sửa biểu phí](../figures/ch07/ch07-chinh-sua-bieu-phi.png){#fig:ch7-cau-hinh-khoan-thu width=80%}
 
-Nhóm bố trí khoản phí bắt buộc riêng với phần quỹ tự nguyện. Nhờ vậy, người dùng có thể phân biệt khoản tiền cần đóng theo quy định với những khoản đóng góp không bắt buộc.
-
-Trong đợt UAT Sprint 3, nhóm đã thử tạo khoản thu mới, nhập mã bị trùng, nhập đơn giá ngoài giới hạn của phí dịch vụ và phí quản lý, cập nhật đơn giá và thay đổi trạng thái khoản thu. Cả 4/4 kịch bản kiểm thử biểu phí đều đạt yêu cầu, tương ứng 100% pass trong phiên UAT ngày 22/12/2026.
+- **Use case, người dùng:** `US-005`, quản trị viên hoặc kế toán cấu hình khoản thu bắt buộc.
+- **Tình huống minh họa:** Người dùng mở `/admin/fees`, xem `FEE-SVC` và `FEE-MGT`, sau đó tạo hoặc chỉnh sửa khoản thu với mã, tên, loại phí, đơn giá, đơn vị tính và trạng thái áp dụng. Kết quả là danh sách cập nhật đúng và khoản phí bắt buộc vẫn được trình bày tách khỏi quỹ tự nguyện. UAT Sprint 3 đạt 4/4 kịch bản.
+- **Cách xử lý trường hợp ngoại lệ:** Khi mã đã tồn tại hoặc đơn giá nằm ngoài giới hạn của loại phí, hệ thống từ chối lưu và hiển thị lỗi trên biểu mẫu. Khi chỉnh sửa, mã khoản thu không được thay đổi.
+- **Điểm kỹ thuật đáng chú ý:** `FeeTypeController` chỉ tiếp nhận form và điều phối; `FeeTypeService` kiểm tra biên đơn giá, tính duy nhất và ghi audit log. Việc tách khoản phí bắt buộc khỏi quỹ tự nguyện bảo đảm không trộn hai loại nghĩa vụ.
 
 ### Tính phí tháng và quản lý hóa đơn
 
-Tại màn hình hóa đơn, người dùng chọn kỳ thu rồi thực hiện lập bảng kê. Sau đó, `BillingService` lấy danh sách căn hộ hợp lệ, đọc diện tích sử dụng và đơn giá đang áp dụng để tính số tiền cần thu bằng `BigDecimal`.
+![Màn hình lập hóa đơn theo kỳ](../figures/ch09/ch09-03-lap-hoa-don.png){#fig:ch7-lap-hoa-don width=80%}
 
-Để tránh tạo nhiều hóa đơn cho cùng một căn hộ trong một kỳ, nhóm sử dụng ràng buộc duy nhất trong cơ sở dữ liệu và kiểm tra các hóa đơn đã tồn tại trước khi tạo mới. Vì vậy, khi người dùng chạy lại việc lập bảng kê, những hóa đơn đã có sẽ được bỏ qua. Số tiền của hóa đơn cũng được lưu tại thời điểm lập. Nếu đơn giá thay đổi ở kỳ tiếp theo thì số tiền của hóa đơn cũ không bị thay đổi theo.
-
-Trong UAT Sprint 3, nhóm đã tra cứu kỳ `11/2026` và lập bảng kê cho kỳ `12/2026`. Việc tính phí được kiểm tra trên bảy căn hộ mẫu. Nhóm cũng chạy lại cùng một kỳ để kiểm tra hóa đơn trùng và thử nhập dữ liệu kỳ không hợp lệ. Kết quả, cả nhóm tính phí và nhóm lập bảng kê đều đạt 4/4 kịch bản.
+- **Use case, người dùng:** `US-006`, kế toán lập bảng kê phí tháng và tra cứu hóa đơn.
+- **Tình huống minh họa:** Người dùng mở `/admin/invoices`, chọn kỳ `12/2026` và thực hiện lập bảng kê. `BillingService` tính tiền theo diện tích thông thủy và đơn giá đang áp dụng bằng `BigDecimal`. Bảy căn hộ mẫu được lập hóa đơn, kết quả chạy lại cùng kỳ không sinh thêm hóa đơn trùng.
+- **Cách xử lý trường hợp ngoại lệ:** Nếu kỳ thu không hợp lệ hoặc hóa đơn của căn hộ đã tồn tại, hệ thống từ chối dữ liệu không hợp lệ hoặc bỏ qua hóa đơn đã có. Đơn giá thay đổi ở kỳ sau không làm thay đổi số tiền snapshot của hóa đơn cũ.
+- **Điểm kỹ thuật đáng chú ý:** `BillingService` chứa phép tính thay vì template; cơ sở dữ liệu có ràng buộc duy nhất theo căn hộ và kỳ thu. Cách này bảo đảm việc lập bảng kê có thể chạy lại mà không nhân đôi công nợ. UAT đạt 4/4 kịch bản cho tính phí và lập bảng kê.
 
 ### Thu phí tại quầy và kiểm soát thanh toán trùng
 
-Nhân viên thu ngân có thể tìm căn hộ, xem các hóa đơn chưa thanh toán rồi chọn hóa đơn cần thu. Sau đó, nhân viên nhập thông tin người nộp, chọn phương thức thanh toán và xác nhận gạch nợ. Khi thanh toán thành công, `PaymentService` cập nhật trạng thái hóa đơn, tạo receipt loại `MANDATORY_FEE` và ghi audit log trong cùng một transaction. Phiếu thu PDF được tạo từ receipt này.
+![Màn hình thu phí căn hộ P.602](../figures/ch09/ch09-04-thu-phi-p602.png){#fig:ch7-thu-phi-p602 width=80%}
 
-Một vấn đề cần xử lý ở chức năng thu phí là trường hợp hai request cùng thanh toán một hóa đơn. Để tránh việc này, form gửi kèm trường `expectedVersion` đến service. Request đầu tiên cập nhật thành công sẽ làm tăng phiên bản của hóa đơn. Nếu request tiếp theo vẫn gửi phiên bản cũ, hệ thống từ chối cập nhật và trả về lỗi `409 Conflict`. Cơ chế này giúp ngăn một hóa đơn tạo ra nhiều receipt do các request sử dụng dữ liệu cũ. Khi gặp lỗi, giao diện cần thông báo cho nhân viên và yêu cầu tải lại dữ liệu trước khi tiếp tục.
+![Màn hình thanh toán trùng](../figures/ch07/ch07-hoa-don-da-thanh-toan.png){#fig:ch7-thu-phi-p602 width=80%}
 
-Trong UAT, nhóm đã kiểm tra việc tra cứu công nợ, thanh toán bằng tiền mặt, thanh toán bằng chuyển khoản, gửi lại request với phiên bản cũ và tải phiếu thu PDF. Cả 4/4 kịch bản của nhóm quầy thu ngân đều đạt yêu cầu.
-
-Ba vấn đề Minor được ghi nhận trong UAT Sprint 3 đã được xử lý. `BUG-S3-01` đã sửa cách hiển thị thời gian theo múi giờ GMT+7 trong PR `#187`. `BUG-S3-02` đã sửa phản hồi lỗi `409` cho request HTML thành redirect kèm thông báo flash tiếng Việt, đồng thời vẫn giữ phản hồi JSON cho request API trong PR `#191`. `BUG-S3-03` đã sửa định dạng số tiền và bổ sung ô chữ ký Người nộp tiền, Thủ quỹ trong phiếu thu PDF. Báo cáo `FINAL_UAT_REPORT.md` xác nhận cả ba lỗi đóng sạch với trạng thái **Verified Pass**.
+- **Use case, người dùng:** `US-007`, thu ngân tra cứu công nợ, gạch nợ và in phiếu thu.
+- **Tình huống minh họa:** Người dùng mở `/cashier/payments`, tìm `P.602`, chọn hóa đơn kỳ `11/2026`, nhập người nộp, chọn Tiền mặt hoặc Chuyển khoản và xác nhận. Hệ thống chuyển hóa đơn sang đã thanh toán, tạo receipt `MANDATORY_FEE` và cung cấp phiếu thu PDF.
+- **Cách xử lý trường hợp ngoại lệ:** Nếu hai request cùng dùng một `expectedVersion`, request đầu tiên cập nhật thành công; request sau bị chặn bằng `409 Conflict`. Với request HTML, hệ thống redirect về màn hình quầy kèm flash tiếng Việt; với request API, hệ thống giữ phản hồi JSON.
+- **Điểm kỹ thuật đáng chú ý:** `PaymentService` thực hiện cập nhật hóa đơn, tạo receipt và audit log trong một transaction. `@Version` ngăn thanh toán trùng. PR `#187` sửa múi giờ GMT+7; PR `#191` sửa flash HTML, định dạng tiền và chữ ký PDF. Final UAT xác nhận `BUG-S3-01` đến `BUG-S3-03` đều **Verified Pass**.
 
 ### Quản lý quỹ tự nguyện và chế độ công khai
 
-Phần quản lý quỹ gồm các chức năng tạo đợt vận động, chỉnh sửa thông tin, thay đổi trạng thái và ghi nhận đóng góp tại quầy. Sau khi ghi nhận khoản đóng góp, người dùng có thể tải phiếu xác nhận.
+![Màn hình ghi nhận đóng góp tự nguyện](../figures/ch09/ch09-06-dong-gop-tu-nguyen.png){#fig:ch7-quy-tu-nguyen width=80%}
 
-Khác với phí bắt buộc, các khoản đóng góp tự nguyện được lưu qua một luồng xử lý riêng và tạo receipt loại `VOLUNTARY_FUND`. Khoản tiền này không được cộng vào công nợ trên hóa đơn phí bắt buộc. Việc tách riêng giúp tránh nhầm lẫn giữa tiền phí phải thu và tiền đóng góp vào quỹ.
+![Màn hình quản lý quỹ tự nguyện](../figures/ch07/ch07-quan-ly-quy-tn.png){#fig:ch7-quy-tu-nguyen width=80%}
 
-Ở phần báo cáo quỹ, người dùng có thể lọc theo đợt vận động, căn hộ và khoảng thời gian. Khi sử dụng chế độ công khai, các thông tin định danh nhạy cảm sẽ được ẩn trước khi dữ liệu được hiển thị hoặc xuất ra tệp. Việc ẩn thông tin chỉ áp dụng cho dữ liệu công khai, không làm thay đổi bản ghi gốc dùng trong quản trị nội bộ.
+![Màn hình báo cáo quỹ tự nguyện](../figures/ch07/ch07-bao-cao-qtnck.png){#fig:ch7-quy-tu-nguyen width=80%}
+
+- **Use case, người dùng:** `US-008`, `US-009`, `US-010`; quản trị viên hoặc kế toán quản lý đợt vận động, thu ngân ghi nhận đóng góp và kế toán xem báo cáo.
+- **Tình huống minh họa:** Người dùng tạo hoặc mở đợt `FUND-NGHEO-2026`, ghi nhận một khoản đóng góp tại `/cashier/funds`, sau đó lọc báo cáo theo đợt vận động, căn hộ và thời gian. Hệ thống tạo receipt `VOLUNTARY_FUND` riêng và cho phép tải phiếu xác nhận.
+- **Cách xử lý trường hợp ngoại lệ:** Khoản đóng góp bằng 0 vẫn được ghi nhận theo tính chất tự nguyện nhưng không được tạo công nợ bắt buộc. Đợt đã đóng không xuất hiện trong danh sách nhận đóng góp. Khi bật chế độ công khai, CCCD và số điện thoại được che trước khi hiển thị hoặc xuất tệp.
+- **Điểm kỹ thuật đáng chú ý:** `FundContributionService` xử lý riêng với `PaymentService`; đóng góp không đi vào bảng `invoices`. Lớp báo cáo tạo dữ liệu công khai đã che thông tin, còn bản ghi gốc quản trị không bị thay đổi.
 
 ### Quản lý cư dân và báo cáo
 
-Phần quản lý cư dân có các chức năng tìm kiếm và lọc theo căn hộ, tầng, trạng thái hoặc từ khóa. Khi thêm hoặc chỉnh sửa hồ sơ, người dùng có thể nhập thông tin cư dân, trạng thái cư trú, khoảng ngày và tài liệu đính kèm. Nếu chọn Tạm trú hoặc Tạm vắng, form sẽ hiển thị thêm hai trường ngày bắt đầu và ngày kết thúc.
+![Báo cáo công nợ theo bộ lọc](../figures/ch09/ch09-07-bao-cao-cong-no.png){#fig:ch7-cu-dan-bao-cao width=80%}
 
-Với chức năng xuất báo cáo, nhóm tách phần xử lý sang service riêng để tạo tệp Excel hoặc PDF. Template chỉ dùng để hiển thị dữ liệu, không trực tiếp xử lý việc tạo tệp.
+![Quản lý cư dân](../figures/ch07/ch07-quan-ly-nhan-khau.png){#fig:ch7-cu-dan-bao-cao width=80%}
 
-Báo cáo công nợ hiển thị các hóa đơn chưa thanh toán theo điều kiện lọc. Báo cáo quỹ tổng hợp thông tin về các đợt vận động và danh sách đóng góp. Mỗi loại báo cáo có chức năng xuất dữ liệu riêng. Việc xem và xuất báo cáo vẫn tuân theo quyền truy cập đã thiết lập trong lớp bảo mật.
+- **Use case, người dùng:** `US-002`, `US-003`, `US-004`, `US-011`; quản trị viên hoặc kế toán quản lý cư dân, tra cứu công nợ và xuất báo cáo.
+- **Tình huống minh họa:** Người dùng lọc danh sách cư dân theo căn hộ, tầng, trạng thái hoặc từ khóa; khi chọn Tạm trú hoặc Tạm vắng, nhập đủ khoảng ngày. Người dùng có thể xuất danh sách cư dân, báo cáo công nợ hoặc báo cáo quỹ theo bộ lọc hiện tại.
+- **Cách xử lý trường hợp ngoại lệ:** CCCD trùng, khoảng ngày không hợp lệ hoặc tệp đính kèm sai định dạng bị từ chối. Khi người dùng không có quyền xuất báo cáo, hệ thống trả về trang 403 thay vì thực hiện tải tệp.
+- **Điểm kỹ thuật đáng chú ý:** `ResidentService` và `FinancialReportService` xử lý nghiệp vụ và tạo Excel/PDF; template chỉ hiển thị dữ liệu. Phân quyền được kiểm tra ở controller và lớp bảo mật, còn dữ liệu công khai được che trước khi xuất.
 
 ## Tổng hợp khối lượng kỹ thuật
 
