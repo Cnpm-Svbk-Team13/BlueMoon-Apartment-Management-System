@@ -109,7 +109,7 @@
 | Tham chiếu chéo | `Bảng \ref{tbl:ch2-wishlist}`, `Hình \ref{fig:ch4-uc-tong-quan}` — **tuyệt đối không gõ tay số bảng/hình** (vì nhân bản bảng sẽ tự dịch số) |
 | Mã nguồn | Khối ```` ```java ```` ngắn ≤ 15 dòng; không chép mã dài |
 | Công thức | `$...$` như LaTeX |
-| Mã định danh | Giữ kiểu repo có gạch nối: `RAW-001…032`, `US-001…011`, `US-SEC-01/02`, `NFR-01…05`, `RSK-01…13`; mã mới cùng kiểu: `MT-01`, `EP-01`, `FE-01`, `PBI-001`, `UC-001`, `QT-01`, `KB-01`, `TC-001-01`, `BUG-001`, `AI-001` |
+| Mã định danh | Giữ kiểu repo có gạch nối: `RAW-001…032`, `US-001…011`, `US-SEC-01/02`, `NFR-01…05`, `RSK-01…13`; mã mới cùng kiểu: `MT-01`, `EP-01`, `FE-01`, `PBI-001`, `UC-01`, `QT-01`, `KB-01`, `TC-01-01`, `BUG-001`, `AI-001` |
 
 ### Thang mức độ sử dụng AI (0–3 — khi phân vân chọn mức cao hơn)
 - **0 – Không sử dụng:** Thành viên tự thực hiện toàn bộ.
@@ -156,15 +156,15 @@ cd docs\04_final_report
 
 ---
 
-## 8. Bảng tiến độ (Khánh cập nhật tập trung — cập nhật `25/12/2026 12:45`)
+## 8. Bảng tiến độ (Khánh cập nhật tập trung — cập nhật `25/12/2026 17:50`)
 
 *Trạng thái:* ⬜ Chưa bắt đầu | 🟨 Đang viết | 🟦 Chờ rà soát | ✅ Đã rà soát
 
 | Phần | Người viết | Rà soát | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| Phần đầu (`00a`, `00c`, `metadata.yaml`) | Khánh | Sơn | 🟨 Đang viết | `00c` xong; `metadata.yaml` đã đủ 5/5 MSSV & vai trò; còn `00a` và email/lớp |
+| Phần đầu (`00a`, `00c`, `metadata.yaml`) | Khánh | Sơn | 🟦 Chờ rà soát | Đã xong `00a`, `00c`, `5/5` MSSV & vai trò trong `metadata.yaml` |
 | Lời nói đầu (`00b`), Kết luận (`12`), TLTK | Khánh | Sơn | 🟦 Chờ rà soát | Đã hoàn tất cả `00b`, `12` và `references.md` |
-| Ch1 Tổng quan (`01`) | Sơn | Khánh | 🟦 Chờ rà soát | |
+| Ch1 Tổng quan (`01`) | Sơn | Khánh | 🟦 Chờ rà soát | Đã sửa lint ở PR `#218` |
 | Ch2.1–2.2, 2.4–2.7 (`02a`, `02c`) | Khánh | Sơn | 🟦 Chờ rà soát | Đã xong đủ 32 `RAW`, 13 `US`/`PBI`, `EP-00..06`, truy vết 2 chiều |
 | Ch2.3 Quy trình & IPO (`02b`) | Sơn | Khánh | 🟦 Chờ rà soát | Đã có 2 sơ đồ Activity |
 | Ch3.1–3.3, 3.5, 3.7 (`03a`, `03c`, `03e`) | Khánh | Hoà | 🟦 Chờ rà soát | Đã xong tổ chức nhóm, DoD, 4 Sprint, 6 rủi ro (gồm `RSK-14` AI), Đóng góp Ch3 |
@@ -178,16 +178,16 @@ cd docs\04_final_report
 | Ch6.4 Thiết kế CSDL (`06b`) | Sơn | Hoà | 🟦 Chờ rà soát | C5 hoàn tất |
 | Ch6.6 Thiết kế giao diện (`06d`) | Đức Anh | Huy | 🟦 Chờ rà soát | Đã đồng bộ Public Mode ở PR `#202` |
 | Ch7 Xây dựng (`07a`, `07d`) | Đức Anh | Hoà | 🟦 Chờ rà soát | Đã sửa ánh xạ US/BE/BUG-S3 ở PR `#202` & `584a360` |
-| Ch7.2 Ánh xạ BE (`07b`, `07c`) | Sơn, Hoà | Hoà / Sơn | ⬜ Chưa bắt đầu | Cần bổ sung gấp chiều `25/12` |
-| Ch8 Kiểm thử (`08`) | Huy | Khánh | 🟦 Chờ rà soát | Đã có bản đầy đủ (`362` dòng); có nhánh nén gọn `report-compact-ch8-pla-plc` chờ merge |
+| Ch7.2 Ánh xạ BE (`07b`, `07c`) | Sơn, Hoà | Hoà / Sơn | 🟨 Đang viết | `07b` Sơn xong (đã gộp bảng vào `07a`); còn `07c` Hoà xác nhận |
+| Ch8 Kiểm thử (`08`) | Huy | Khánh | 🟦 Chờ rà soát | Đã nén gọn & giữ đủ `124` TC / `567` ca (PR `#214`) |
 | Ch9.1–9.3, 9.6 (`09a`, `09c`) | Hoà | Huy | 🟦 Chờ rà soát | |
 | Ch9.4–9.5 HDSD & Demo (`09b`, `#P40`) | Đức Anh | Khánh | 🟦 Chờ rà soát | Đã rút gọn đồng bộ cùng bản HDSD độc lập (PR `#213`) |
-| Ch10 Sử dụng AI (`10`) | Huy | Khánh | 🟨 Đang viết | Đã có bản nháp `144` dòng; chờ `pl_a_01_son.md` để chốt số liệu |
-| Ch11.1, 11.4–11.6 (`11a`, `11d`) | Khánh | Sơn | 🟨 Đang viết | `11a` đã xong (`Chờ rà soát`); `11d` chờ `11c_phieu_01_son.md` |
-| Ch11.2 Hoàn thành & Truy vết (`11b`) | Sơn | Khánh | ⬜ Chưa bắt đầu | Đã mở khóa bởi `02c`, cần bổ sung gấp chiều `25/12` |
-| Ch11.3 Phiếu cá nhân (`11c_phieu_01..05`) | 5 thành viên | Khánh | 🟨 Đang viết | Đã xong `4/5` (`02` Khánh, `03` Hoà, `04` Đức Anh, `05` Huy); còn Sơn (`01`) |
-| PL A Nhật ký AI (`pl_a_00..05`) | 5 người → Huy | Khánh | 🟨 Đang viết | Đã xong `4/5` (`02`, `03`, `04`, `05`); còn Sơn (`01`) để Huy chốt `pl_a_00` |
+| Ch10 Sử dụng AI (`10`) | Huy | Khánh | 🟨 Đang viết | Đã có `pl_a_01_son.md` (PR `#218`), Huy chốt số liệu 5/5 thành viên |
+| Ch11.1, 11.4–11.6 (`11a`, `11d`) | Khánh | Sơn | 🟦 Chờ rà soát | Đã hoàn tất cả `11a` và `11d` (đối chiếu đủ `5/5` phiếu `11c` và `6` rủi ro) |
+| Ch11.2 Hoàn thành & Truy vết (`11b`) | Sơn | Khánh | 🟦 Chờ rà soát | Đã hoàn tất ở PR `#218` |
+| Ch11.3 Phiếu cá nhân (`11c_phieu_01..05`) | 5 thành viên | Khánh | 🟦 Chờ rà soát | Đã hoàn tất đủ `5/5` phiếu (`01`–`05`) |
+| PL A Nhật ký AI (`pl_a_00..05`) | 5 người → Huy | Khánh | 🟨 Đang viết | Đủ `5/5` nhật ký cá nhân (`01`–`05`); Huy chốt tổng hợp `pl_a_00` |
 | PL B Đặc tả bổ sung (`pl_b_01..02`) | Hoà, Huy | Khánh | 🟦 Chờ rà soát | |
-| PL C Bộ test case (`pl_c`) | Huy | Sơn | 🟦 Chờ rà soát | Đã có bản đầy đủ (`342` dòng) |
+| PL C Bộ test case (`pl_c`) | Huy | Sơn | 🟦 Chờ rà soát | Đã nén gọn giữ đủ `124` TC (PR `#214`) |
 | PL D Commit/PR & PL F Checklist (`pl_d`, `pl_f`) | Hoà | Khánh | 🟨 Đang viết | `pl_d` xong; còn `pl_f` và file `20261_IT3180_Nhom_13_Checklist.xlsx` |
 | PL E Biên bản họp (`pl_e`) | Khánh | Sơn | 🟦 Chờ rà soát | Đã xong 8 buổi họp (gồm 3 đợt rà lỗi/chỉnh sửa) + 2 biên bản tiêu biểu |
