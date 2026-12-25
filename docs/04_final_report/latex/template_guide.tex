@@ -1,0 +1,85 @@
+\documentclass[13pt,a4paper,oneside]{extreport}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont[Scale=0.82]{Consolas}
+
+\usepackage[vietnamese]{babel}
+\addto\captionsvietnamese{%
+  \renewcommand{\contentsname}{MỤC LỤC}%
+  \renewcommand{\listfigurename}{DANH MỤC HÌNH}%
+  \renewcommand{\listtablename}{DANH MỤC BẢNG}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\chaptername}{Phần}%
+  \renewcommand{\appendixname}{Phụ lục}%
+}
+
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.28}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{../}{./}}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{longtable,booktabs,array,calc,etoolbox}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks,unicode]{hyperref}
+
+% Compact part/chapter headings for standalone guide
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries}{\chaptertitlename\ \thechapter}{6pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-15pt}{12pt}
+
+% Pandoc compatibility macros (Pandoc >= 3.5)
+\newcounter{none}
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{%
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi%
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+\def\fps@figure{H}
+\makeatother
+
+% Compact table and verbatim blocks so commands/tables never overflow margins
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\tablefontsize}{\small}
+\AtBeginEnvironment{longtable}{%
+  \tablefontsize\setstretch{1.06}\sloppy\emergencystretch=2em%
+}
+\AtBeginEnvironment{verbatim}{%
+  \footnotesize\setstretch{1.05}%
+}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+$cover_guide.tex()$
+
+\clearpage
+\tableofcontents
+\clearpage
+
+$body$
+
+\end{document}
