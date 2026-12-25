@@ -1,0 +1,43 @@
+@startuml seq_uc05_bao_cao_quy_cong_khai
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #0F766E
+skinparam SequenceGroupBackgroundColor #F0FDFA
+skinparam ParticipantBackgroundColor #F8FAFC
+skinparam ParticipantBorderColor #0F766E
+hide footbox
+
+actor "Quản trị viên /\nKế toán BQT" as Actor
+boundary "Màn hình\nBáo cáo quỹ" as UI
+control "Điều khiển\nBáo cáo quỹ" as Ctrl
+entity "Đợt vận động\nquỹ" as Fund
+entity "Đóng góp\ntự nguyện" as Contrib
+entity "Hộ gia đình" as HH
+
+Actor -> UI : 1. Mở màn hình Báo cáo quỹ tự nguyện
+UI -> Ctrl : 2. Kiểm tra quyền quản trị hoặc kế toán và tải danh sách quỹ
+Ctrl -> Fund : Đọc danh mục đợt vận động
+Ctrl --> UI : Hiển thị bộ lọc và chế độ nội bộ mặc định
+Actor -> UI : 3. Chọn quỹ, khoảng ngày, khoảng tầng và bật/tắt Công khai
+UI -> Ctrl : 4. Gửi tham số bộ lọc báo cáo
+alt Nhánh 4a/4b/4c: Khoảng ngày sai, tầng ngoài 1-30 hoặc quỹ không tồn tại
+    Ctrl --> UI : Chặn truy vấn và trả thông báo lỗi bộ lọc
+    UI --> Actor : Hiển thị cảnh báo để điều chỉnh tiêu chí
+else Bộ lọc hợp lệ
+    Ctrl -> Contrib : 5. Truy vấn giao dịch đóng góp khớp tiêu chí
+    Ctrl -> HH : Nạp thông tin chủ hộ đang hoạt động theo lô
+    alt Nhánh 6a: Bật Chế độ công khai sảnh (Nghị định 13/2023)
+        Ctrl -> Ctrl : Ẩn hoàn toàn CCCD, SĐT, phương thức, mã phiếu và dòng 0 VNĐ
+    else Chế độ đối soát nội bộ
+        Ctrl -> Ctrl : Giữ đầy đủ thông tin đối soát nội bộ BQT
+    end
+    Ctrl --> UI : 6. Hiển thị tổng thu, tỷ lệ tham gia và danh sách đóng góp
+    Actor -> UI : 7. Chọn xuất Excel hoặc PDF (kèm chữ ký Tổ dân phố, BQT)
+    UI -> Ctrl : Kết xuất tệp theo đúng trạng thái công khai hiện hành
+    Ctrl --> UI : Trả về tệp tải xuống
+end
+@enduml

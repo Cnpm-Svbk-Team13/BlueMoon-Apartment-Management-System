@@ -1,9 +1,20 @@
 \begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1.5pt]
+    ($$(current page.north west) + (2.2cm,-1.7cm)$$)
+    rectangle
+    ($$(current page.south east) + (-1.2cm,1.7cm)$$);
+  \draw[line width=0.6pt]
+    ($$(current page.north west) + (2.35cm,-1.85cm)$$)
+    rectangle
+    ($$(current page.south east) + (-1.35cm,1.85cm)$$);
+\end{tikzpicture}
+
 \begin{center}
 {\fontsize{13}{16}\selectfont \textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[4pt]
 {\fontsize{13}{16}\selectfont \textbf{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}}\\[6pt]
-———— * ————\\[1.2cm]
-% TODO logo: chèn \includegraphics[width=2.5cm]{figures/logo_hust.png} nếu có file logo hợp lệ
+———— * ————\\[0.6cm]
+\includegraphics[height=2.8cm]{figures/logo_hust.jpg}\\[0.8cm]
 
 {\fontsize{18}{22}\selectfont \textbf{$title$}}\\[0.5cm]
 {\fontsize{14}{18}\selectfont \textbf{$subtitle$}}\\[1.0cm]
@@ -19,12 +30,12 @@
 \textbf{Danh sách sinh viên thực hiện:}\\[6pt]
 \begin{center}
 \renewcommand{\arraystretch}{1.25}
-\begin{tabular}{|c|l|c|l|c|}
+\begin{tabular}{|c|l|c|}
 \hline
-\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Email} & \textbf{Lớp} \\
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} \\
 \hline
 $for(members)$
-$members.stt$ & $members.name$$if(members.role)$ ($members.role$)$endif$ & $members.mssv$ & $members.email$ & $members.class$ \\
+$members.stt$ & $members.name$$if(members.role)$ ($members.role$)$endif$ & $members.mssv$ \\
 \hline
 $endfor$
 \end{tabular}

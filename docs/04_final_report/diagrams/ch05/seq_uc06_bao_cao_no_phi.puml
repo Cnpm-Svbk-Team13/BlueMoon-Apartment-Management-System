@@ -1,0 +1,40 @@
+@startuml seq_uc06_bao_cao_no_phi
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #0F766E
+skinparam SequenceGroupBackgroundColor #F0FDFA
+skinparam ParticipantBackgroundColor #F8FAFC
+skinparam ParticipantBorderColor #0F766E
+hide footbox
+
+actor "Quản trị viên /\nKế toán BQT" as Actor
+boundary "Màn hình\nBáo cáo nợ phí" as UI
+control "Điều khiển\nBáo cáo nợ phí" as Ctrl
+entity "Hóa đơn\ntháng" as Inv
+entity "Hộ gia đình" as HH
+entity "Chứng từ\nthu tiền" as Rec
+
+Actor -> UI : 1. Mở màn hình Báo cáo nợ phí bắt buộc
+UI -> Ctrl : 2. Kiểm tra quyền và xác định kỳ thu mặc định hiện tại
+Actor -> UI : 3. Chọn tháng, năm kỳ thu và nhập mã căn tra lịch sử (tùy chọn)
+UI -> Ctrl : 4. Gửi tham số kỳ thu và từ khóa mã căn
+alt Nhánh 4a: Tháng ngoài 1-12 hoặc năm ngoài 2020-2100
+    Ctrl --> UI : Chặn truy vấn và báo lỗi kỳ báo cáo không hợp lệ
+    UI --> Actor : Hiển thị thông báo lỗi tại bộ lọc
+else Kỳ thu hợp lệ
+    Ctrl -> Inv : 5. Truy vấn hóa đơn bắt buộc trong kỳ (tách biệt quỹ tự nguyện)
+    Ctrl -> HH : 6. Nạp tên chủ hộ cho các căn còn nợ và phân loại Quá hạn
+    opt Có nhập mã căn tra cứu lịch sử (Luồng chính / Nhánh 6b)
+        Ctrl -> Inv : Truy vấn lịch sử hóa đơn nhiều kỳ của mã căn
+        Ctrl -> Rec : Đối chiếu mã phiếu thu phí bắt buộc tương ứng
+    end
+    Ctrl --> UI : Hiển thị tổng phải thu, đã thu, còn nợ, tỷ lệ thu và chi tiết
+    Actor -> UI : 7. Chọn xuất báo cáo Excel hai trang tính hoặc PDF khổ ngang
+    UI -> Ctrl : Kết xuất tệp đối soát kỳ báo cáo
+    Ctrl --> UI : Trả về tệp tải xuống
+end
+@enduml

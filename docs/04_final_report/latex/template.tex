@@ -22,9 +22,21 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xcolor}
 \usepackage{graphicx}
+\graphicspath{{../}{./}}
+\usepackage{tikz}
+\usetikzlibrary{calc}
 \usepackage{longtable,booktabs,array,calc,etoolbox}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{xurl}
+\usepackage{titlesec}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[hidelinks,unicode]{hyperref}
+
+% Compact chapter headings (reduces excess whitespace above chapters)
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries}{\chaptertitlename\ \thechapter}{6pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-15pt}{14pt}
 
 % Pandoc compatibility macros (Pandoc >= 3.5)
 \newcounter{none}
@@ -45,13 +57,18 @@
 \def\fps@figure{htbp}
 \makeatother
 
-% Prevent longtable / wide table overflow
+% Prevent longtable / wide table overflow & use compact table typography
 \setlength{\LTleft}{0pt}
 \setlength{\LTright}{0pt}
-\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\tablefontsize}{\small}
+\AtBeginEnvironment{longtable}{%
+  \tablefontsize\setstretch{1.06}\sloppy\emergencystretch=2em%
+}
 
 \setcounter{secnumdepth}{3}
-\setcounter{tocdepth}{3}
+\setcounter{tocdepth}{1}
 
 \begin{document}
 
