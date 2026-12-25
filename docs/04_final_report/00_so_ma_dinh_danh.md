@@ -258,6 +258,16 @@
 | AI-026 | Đồng bộ tài liệu kiến trúc hệ thống và phụ lục tuân thủ pháp lý với mã nguồn thực tế | `pl_a_02_khanh.md` | Khánh |
 | AI-027 | Soạn thảo, thực thi UAT Chặng 2 (Biểu phí, Bảng kê, Quầy thu, `@Version`) và kiểm chứng PDF | `pl_a_02_khanh.md` | Khánh |
 | AI-028 | Thực thi Final UAT tổng thể `v1.0` (4 luồng cốt lõi, Public Mode, PostgreSQL 17) | `pl_a_02_khanh.md` | Khánh |
+| AI-041 | Soạn thảo Chương 1 và đăng ký mục tiêu sản phẩm `MT-01`–`MT-04` | `pl_a_01_son.md` | Sơn |
+| AI-042 | Chuẩn hóa quy trình Ch2.3, thiết kế CSDL vật lý Ch6.4 và biểu đồ PlantUML | `pl_a_01_son.md` | Sơn |
+| AI-043 | Xây dựng và chuẩn hóa Biểu đồ lớp phân tích Ch5.3 và ERD khái niệm Ch5.4 | `pl_a_01_son.md` | Sơn |
+| AI-044 | Xác định lớp phân tích Ch5.1 và sáu biểu đồ trình tự `UC-01`–`UC-06` | `pl_a_01_son.md` | Sơn |
+| AI-045 | Khởi tạo lược đồ 7 bảng Sprint 1, phân quyền DB và Backend Căn hộ, Chủ hộ | `pl_a_01_son.md` | Sơn |
+| AI-046 | Mở rộng 14 bảng, migration `002` và phân hệ Cư dân, tệp đính kèm 5 MB (`#P08`, `#P09`, `#P11`–`#P13`) | `pl_a_01_son.md` | Sơn |
+| AI-047 | Ánh xạ thực thể, kho truy vấn và DTO phân hệ biểu phí và hóa đơn (`#P19`) | `pl_a_01_son.md` | Sơn |
+| AI-048 | Triển khai báo cáo nợ phí bắt buộc, lịch sử thanh toán và `ReportController` (`#P34`) | `pl_a_01_son.md` | Sơn |
+| AI-049 | Triển khai báo cáo quỹ tự nguyện, Public Mode ẩn hoàn toàn và xuất Excel/PDF (`#P33`, `#172`, `#173`, `#175`) | `pl_a_01_son.md` | Sơn |
+| AI-050 | Xử lý xung đột `@Version` trả cảnh báo HTML và chuẩn hóa phiếu thu PDF (`#186`, `BUG-012`, `BUG-013`) | `pl_a_01_son.md` | Sơn |
 | AI-061 | Triển khai xuất báo cáo cư dân | `pl_a_03_hoa.md` | Hoà |
 | AI-062 | Đồng bộ giao diện cư dân và xử lý tệp | `pl_a_03_hoa.md` | Hoà |
 | AI-063 | Triển khai biểu phí và lập hóa đơn | `pl_a_03_hoa.md` | Hoà |

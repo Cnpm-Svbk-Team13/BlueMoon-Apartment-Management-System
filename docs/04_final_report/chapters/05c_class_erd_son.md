@@ -66,7 +66,7 @@ Bảng \ref{tbl:ch5-dong-gop-va-su-dung-ai-trong-chuong-5} tổng hợp đóng g
 |---|---|---|---|---|---|
 | Xác định lớp phân tích và hợp nhất thực thể (5.1) | Nguyễn Xuân Sơn | Phạm Thái Hoà | 2 | `AI-044` | `chapters/05a_phan_tich_seq_son.md` |
 | Biểu đồ trình tự `UC-01` đến `UC-06` (5.2a) | Nguyễn Xuân Sơn | Phạm Thái Hoà | 2 | `AI-044` | `diagrams/ch05/seq_uc01_can_ho.puml` đến `seq_uc06_bao_cao_no_phi.puml`, `chapters/05a_phan_tich_seq_son.md` |
-| Biểu đồ trình tự `UC-07` đến `UC-12` (5.2b) | Phạm Thái Hoà | Nguyễn Xuân Sơn | 2 | Chờ cập nhật (`AI-061`–`AI-080`) | `figures/ch05/seq_quan_ly_tai_khoan.png` đến `seq_ghi_nhan_dong_gop.png`, `chapters/05b_seq_hoa.md` |
+| Biểu đồ trình tự `UC-07` đến `UC-12` (5.2b) | Phạm Thái Hoà | Nguyễn Xuân Sơn | 2 | Theo Phụ lục A (Phạm Thái Hoà) | `figures/ch05/seq_quan_ly_tai_khoan.png` đến `seq_ghi_nhan_dong_gop.png`, `chapters/05b_seq_hoa.md` |
 | Biểu đồ lớp phân tích (5.3) và ERD khái niệm (5.4) | Nguyễn Xuân Sơn | Phạm Thái Hoà | 2 | `AI-043` | `diagrams/ch05/class_phan_tich.puml`, `diagrams/ch05/erd_khai_niem.puml`, `chapters/05c_class_erd_son.md` |
 
 Khi đối chiếu bản vẽ nháp đầu tiên do AI sinh ra với đặc tả `US-001`, `US-007` và `US-009`, nhóm phát hiện hai lỗi nghiệp vụ nghiêm trọng. Thứ nhất, AI nối trực tiếp Căn hộ với Hộ gia đình theo quan hệ một tới không hoặc một, làm mất khả năng lưu lịch sử các hộ đã chuyển đi. Thứ hai, AI cho phép một Chứng từ thu tiền liên kết đồng thời cả Hóa đơn tháng lẫn Đóng góp tự nguyện, vi phạm Nghị định 93/2021/NĐ-CP. Nhóm đã sửa bản số Căn hộ tới Hộ gia đình thành một tới nhiều kèm quy tắc tối đa một hộ đang hoạt động, đồng thời bổ sung ràng buộc loại trừ lẫn nhau `XOR` vào cả biểu đồ lớp phân tích, ERD khái niệm và biểu đồ trình tự `UC-04`.
