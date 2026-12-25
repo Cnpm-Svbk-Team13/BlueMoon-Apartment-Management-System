@@ -123,6 +123,7 @@ public class UserService {
         writeLock.acquire();
         User actor = requireAdministrator(actorId);
         User user = findUser(userId);
+        validateAdminChange(actor, user, details.role(), active);
         if (!details.username().equals(user.getUsername()) && users.existsByUsername(details.username())) {
             throw new IllegalArgumentException("Tên đăng nhập đã được sử dụng.");
         }
@@ -157,6 +158,7 @@ public class UserService {
         writeLock.acquire();
         User actor = requireAdministrator(actorId);
         User user = findUser(userId);
+        validateAdminChange(actor, user, user.getRole(), active);
         user.updateAccount(user.getUsername(), user.getRole(), active);
         audits.save(new AuditLog(actor, "TOGGLE_USER_STATUS", "User", user.getId(), null, ipAddress));
         return toSummary(user);
@@ -211,6 +213,20 @@ public class UserService {
         // Mật khẩu mới thay thế thông tin xác thực cũ nên xóa cả bộ đếm và thời điểm khóa.
         user.resetLoginFailureState();
         audits.save(new AuditLog(actor, "RESET_USER_PASSWORD", "User", user.getId(), null, ipAddress));
+    }
+
+    private void validateAdminChange(User actor, User user, UserRole newRole, boolean active) {
+        if (user.getRole() != UserRole.ROLE_ADMIN || !user.isActive()
+                || (active && newRole == UserRole.ROLE_ADMIN)) {
+            return;
+        }
+        if (actor.getId().equals(user.getId())) {
+            throw new IllegalArgumentException(
+                    "Không thể tự vô hiệu hóa hoặc thay đổi vai trò của chính tài khoản quản trị đang đăng nhập.");
+        }
+        if (users.countByRoleAndActiveTrue(UserRole.ROLE_ADMIN) <= 1) {
+            throw new IllegalArgumentException("Hệ thống phải luôn còn ít nhất một quản trị viên đang hoạt động.");
+        }
     }
 
     private User requireAdministrator(Long actorId) {
