@@ -15,7 +15,7 @@ Trạng thái: Chờ rà soát
 
 # Nhật ký sử dụng AI {#sec:pl-a}
 
-Phụ lục này lưu trữ nhật ký sử dụng công cụ AI có dấu vết kiểm chứng trong quá trình phát triển mã nguồn, viết kiểm thử tự động, thực thi kiểm thử chấp nhận người dùng (UAT), quản lý phát hành và đồng bộ tài liệu kỹ thuật của BlueMoon BFMS. Nhật ký ghi nhận đầy đủ dữ liệu từ 5 thành viên gồm Nghiêm Đức Anh với dải `AI-001`–`AI-011`, Phạm Nam Khánh với dải `AI-021`–`AI-028`, Nguyễn Xuân Sơn với dải `AI-041`–`AI-050`, Phạm Thái Hoà với dải `AI-061`–`AI-072` và Nguyễn Hợp Huy với dải `AI-081`–`AI-088`. Tổng cộng có 49 lượt sử dụng có ảnh hưởng đến sản phẩm trình bày ở các bảng chi tiết bên dưới và 16 nhóm sử dụng nhỏ gộp theo Sprint tại Bảng \ref{tbl:pl-a-su-dung-nho}.
+Phụ lục này lưu trữ nhật ký sử dụng công cụ AI có dấu vết kiểm chứng trong quá trình phát triển mã nguồn, viết kiểm thử tự động, soạn kịch bản và tổng hợp báo cáo kiểm thử chấp nhận người dùng (UAT), quản lý phát hành và đồng bộ tài liệu kỹ thuật của BlueMoon BFMS. Nhật ký ghi nhận đầy đủ dữ liệu từ 5 thành viên gồm Nghiêm Đức Anh với dải `AI-001`–`AI-011`, Phạm Nam Khánh với dải `AI-021`–`AI-028`, Nguyễn Xuân Sơn với dải `AI-041`–`AI-050`, Phạm Thái Hoà với dải `AI-061`–`AI-072` và Nguyễn Hợp Huy với dải `AI-081`–`AI-088`. Tổng cộng có 49 lượt sử dụng có ảnh hưởng đến sản phẩm trình bày ở các bảng chi tiết bên dưới và 16 nhóm sử dụng nhỏ gộp theo Sprint tại Bảng \ref{tbl:pl-a-su-dung-nho}.
 
 : Các lần sử dụng nhỏ, gộp theo sprint {#tbl:pl-a-su-dung-nho}
 
