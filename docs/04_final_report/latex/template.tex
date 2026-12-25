@@ -15,7 +15,7 @@
   \renewcommand{\appendixname}{Phụ lục}%
 }
 
-\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,headheight=22pt,headsep=12pt,footskip=22pt]{geometry}
 \usepackage{setspace}
 \setstretch{1.3}
 
@@ -30,8 +30,34 @@
 \usepackage{pdflscape}
 \usepackage{xurl}
 \usepackage{titlesec}
+\usepackage{fancyhdr}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[hidelinks,unicode]{hyperref}
+
+% Header & Footer matching IT3180_Template_bao_cao.docx
+\definecolor{hdrrule}{HTML}{8A94A3}
+\definecolor{hdrtext}{HTML}{5A6577}
+\fancypagestyle{bluemoon}{%
+  \fancyhf{}%
+  \fancyhead[L]{\fontsize{10}{12}\selectfont\color{hdrtext}\bfseries IT3180 - Nhập môn Công nghệ phần mềm}%
+  \fancyfoot[L]{\fontsize{10}{12}\selectfont\color{hdrtext}Nhóm 13}%
+  \fancyfoot[R]{\fontsize{10}{12}\selectfont\color{hdrtext}\thepage}%
+  \renewcommand{\headrulewidth}{0.5pt}%
+  \renewcommand{\footrulewidth}{0.5pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{hdrrule}\leaders\hrule height \headrulewidth\hfill}}%
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{hdrrule}\leaders\hrule height \footrulewidth\hfill}\vskip 2pt}%
+}
+\pagestyle{bluemoon}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[L]{\fontsize{10}{12}\selectfont\color{hdrtext}\bfseries IT3180 - Nhập môn Công nghệ phần mềm}%
+  \fancyfoot[L]{\fontsize{10}{12}\selectfont\color{hdrtext}Nhóm 13}%
+  \fancyfoot[R]{\fontsize{10}{12}\selectfont\color{hdrtext}\thepage}%
+  \renewcommand{\headrulewidth}{0.5pt}%
+  \renewcommand{\footrulewidth}{0.5pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{hdrrule}\leaders\hrule height \headrulewidth\hfill}}%
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{hdrrule}\leaders\hrule height \footrulewidth\hfill}\vskip 2pt}%
+}
 
 % Compact chapter headings (reduces excess whitespace above chapters)
 \titleformat{\chapter}[display]
