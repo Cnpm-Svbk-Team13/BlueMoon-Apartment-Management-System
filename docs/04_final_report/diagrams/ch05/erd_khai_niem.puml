@@ -7,118 +7,126 @@ skinparam EntityBackgroundColor #F8FAFC
 skinparam EntityBorderColor #0F766E
 skinparam ArrowColor #334155
 hide circle
+hide methods
 
-title Mô hình thực thể liên kết mức khái niệm (Conceptual ERD — BlueMoon BFMS)
+title Conceptual Entity-Relationship Diagram (Conceptual ERD — BlueMoon BFMS)
 
-entity "CÁ NHÂN" as CA_NHAN {
-  Họ tên
-  Số CCCD (duy nhất)
-  Số điện thoại
-  Email
-  Ngày sinh, Giới tính
+entity "PERSON" as PERSON {
+  nationalId [UK]
+  --
+  fullName
+  phone, email
+  dateOfBirth, gender
 }
 
-entity "TÀI KHOẢN" as TAI_KHOAN {
-  Tên đăng nhập (duy nhất)
-  Vai trò (RBAC)
-  Trạng thái hoạt động
+entity "USER" as USER {
+  username [UK]
+  --
+  role
+  active
 }
 
-entity "NHẬT KÝ HỆ THỐNG" as NHAT_KY {
-  Hành động
-  Đối tượng tác động
-  Chi tiết & Thời điểm
+entity "AUDIT_LOG" as AUDIT_LOG {
+  action
+  entityName
+  details, ipAddress
 }
 
-entity "CĂN HỘ" as CAN_HO {
-  Mã phòng (duy nhất)
-  Số tầng (1..30)
-  Diện tích thông thủy (> 0)
-  Loại căn hộ
-  Trạng thái sử dụng
+entity "APARTMENT" as APARTMENT {
+  roomNumber [UK]
+  --
+  floorNumber [1..30]
+  areaSqm [> 0]
+  apartmentType, apartmentStatus
 }
 
-entity "HỘ GIA ĐÌNH" as HO_GIA_DINH {
-  Mã sổ hộ khẩu (duy nhất)
-  Ngày chuyển đến / đi
-  Trạng thái hộ
+entity "HOUSEHOLD" as HOUSEHOLD {
+  registrationCode [UK]
+  --
+  movedInDate, movedOutDate
+  status
 }
 
-entity "NHÂN KHẨU" as NHAN_KHAU {
-  Quan hệ với chủ hộ
-  Trạng thái cư trú
-  Khoảng ngày tạm trú/vắng
+entity "RESIDENT" as RESIDENT {
+  relationshipWithHead
+  residenceStatus
+  startDate, endDate
 }
 
-entity "GIẤY TỜ CƯ TRÚ" as GIAY_TO {
-  Loại giấy tờ
-  Tên tệp & Định dạng
-  Dung lượng (<= 5 MB)
+entity "RESIDENT_DOCUMENT" as RESIDENT_DOCUMENT {
+  storedFilename [UK]
+  --
+  documentType
+  originalFilename, contentType
+  fileSizeBytes [<= 5 MB]
 }
 
-entity "LỊCH SỬ CHỦ HỘ" as LICH_SU_CHU_HO {
-  Ảnh chụp chủ hộ cũ
-  Ảnh chụp chủ hộ mới
-  Thời điểm thay đổi
+entity "HOUSEHOLD_HEAD_HISTORY" as HOUSEHOLD_HEAD_HISTORY {
+  previousSnapshot
+  newSnapshot
+  changedAt
 }
 
-entity "LOẠI PHÍ BẮT BUỘC" as LOAI_PHI {
-  Mã phí (duy nhất)
-  Tên phí & Nhóm phí
-  Đơn giá theo m2
-  Trạng thái áp dụng
+entity "FEE_TYPE" as FEE_TYPE {
+  feeCode [UK]
+  --
+  feeName, category
+  unitPrice, active
 }
 
-entity "HÓA ĐƠN THÁNG" as HOA_DON {
-  Mã hóa đơn (duy nhất)
-  Kỳ thu (Tháng / Năm)
-  Diện tích tại kỳ thu
-  Tổng tiền & Trạng thái nộp
+entity "INVOICE" as INVOICE {
+  invoiceCode [UK]
+  --
+  periodMonth, periodYear
+  areaSqmSnapshot
+  totalAmount, paymentStatus
 }
 
-entity "CHI TIẾT HÓA ĐƠN" as CHI_TIET_HD {
-  Tên khoản thu
-  Diện tích & Đơn giá
-  Thành tiền
+entity "INVOICE_ITEM" as INVOICE_ITEM {
+  itemName
+  quantity, unitPrice
+  amount
 }
 
-entity "ĐỢT VẬN ĐỘNG QUỸ" as DOT_QUY {
-  Mã quỹ (duy nhất)
-  Tên quỹ & Mục đích
-  Ngày bắt đầu / kết thúc
-  Trạng thái đợt
+entity "CAMPAIGN_FUND" as CAMPAIGN_FUND {
+  fundCode [UK]
+  --
+  fundName, purpose
+  startDate, endDate
+  status
 }
 
-entity "ĐÓNG GÓP TỰ NGUYỆN" as DONG_GOP {
-  Tên người ủng hộ
-  Số tiền (>= 0 VNĐ)
-  Phương thức & Thời điểm
+entity "FUND_CONTRIBUTION" as FUND_CONTRIBUTION {
+  contributorName
+  amount [>= 0 VND]
+  paymentMethod, contributedAt
 }
 
-entity "CHỨNG TỪ THU TIỀN" as CHUNG_TU {
-  Mã chứng từ (duy nhất)
-  Loại chứng từ (Bắt buộc / Quỹ)
-  Người nộp & Số tiền
-  Thời điểm phát hành
+entity "RECEIPT" as RECEIPT {
+  receiptCode [UK]
+  --
+  receiptType
+  payerName, totalAmount
+  issuedAt
 }
 
-CA_NHAN ||--o| TAI_KHOAN : "sở hữu"
-TAI_KHOAN |o--o{ NHAT_KY : "ghi nhận"
-CA_NHAN ||--o{ HO_GIA_DINH : "đại diện chủ hộ"
-CA_NHAN ||--o| NHAN_KHAU : "cư trú hiện tại"
+PERSON ||--o| USER : "owns account"
+USER |o--o{ AUDIT_LOG : "logs"
+PERSON ||--o{ HOUSEHOLD : "heads"
+PERSON ||--o| RESIDENT : "resides as"
 
-CAN_HO ||--o{ HO_GIA_DINH : "gắn hộ (tối đa 1 ACTIVE)"
-HO_GIA_DINH ||--|{ NHAN_KHAU : "gồm thành viên"
-NHAN_KHAU ||--o{ GIAY_TO : "đính kèm"
-HO_GIA_DINH ||--o{ LICH_SU_CHU_HO : "lưu vết đổi chủ hộ"
+APARTMENT ||--o{ HOUSEHOLD : "has (max 1 ACTIVE)"
+HOUSEHOLD ||--|{ RESIDENT : "contains"
+RESIDENT ||--o{ RESIDENT_DOCUMENT : "attaches"
+HOUSEHOLD ||--o{ HOUSEHOLD_HEAD_HISTORY : "tracks head"
 
-CAN_HO ||--o{ HOA_DON : "phát sinh theo kỳ"
-HOA_DON ||--|{ CHI_TIET_HD : "chi tiết khoản phí"
-LOAI_PHI ||--o{ CHI_TIET_HD : "định mức"
+APARTMENT ||--o{ INVOICE : "billed for"
+INVOICE ||--|{ INVOICE_ITEM : "consists of"
+FEE_TYPE ||--o{ INVOICE_ITEM : "applies"
 
-CAN_HO ||--o{ DONG_GOP : "tham gia ủng hộ"
-DOT_QUY ||--o{ DONG_GOP : "thuộc đợt vận động"
+APARTMENT ||--o{ FUND_CONTRIBUTION : "donates"
+CAMPAIGN_FUND ||--o{ FUND_CONTRIBUTION : "receives"
 
-HOA_DON |o--o| CHUNG_TU : "biên lai phí (XOR)"
-DONG_GOP |o--o| CHUNG_TU : "phiếu xác nhận (XOR)"
+INVOICE |o--o| RECEIPT : "mandatory {XOR}"
+FUND_CONTRIBUTION |o--o| RECEIPT : "voluntary {XOR}"
 @enduml

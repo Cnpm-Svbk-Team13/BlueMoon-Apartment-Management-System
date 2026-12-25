@@ -13,152 +13,160 @@ skinparam ArrowColor #334155
 hide circle
 hide methods
 
-title Biểu đồ lớp phân tích (Mô hình miền thực thể — BlueMoon BFMS)
+title Analysis Class Diagram (Domain Entities — BlueMoon BFMS)
 
-package "Quản trị & Truy vết" {
-  class "Cá Nhân" as CaNhan {
-    họTên
-    sốCCCD
-    sốĐiệnThoại
+package "Identity & Audit" {
+  class Person {
+    fullName
+    nationalId
+    phone
     email
-    ngàySinh
-    giớiTính
-    /nhómTuổi
+    dateOfBirth
+    gender
+    nationalIdIssueDate
+    nationalIdIssuePlace
+    /ageGroup
   }
 
-  class "Tài Khoản" as TaiKhoan {
-    tênĐăngNhập
-    vaiTrò
-    sốLầnSaiMậtKhẩu
-    thờiĐiểmKhóaĐến
-    đangHoạtĐộng
+  class User {
+    username
+    role
+    failedAttempts
+    lockedUntil
+    active
   }
 
-  class "Nhật Ký Hệ Thống" as NhatKy {
-    hànhĐộng
-    đốiTượngTácĐộng
-    chiTiếtThayĐổi
-    địaChỉIP
-    thờiĐiểmGhiNhận
-  }
-}
-
-package "Căn hộ & Nhân khẩu" {
-  class "Căn Hộ" as CanHo {
-    mãPhòng
-    sốTầng
-    diệnTíchThôngThủy
-    loạiCănHộ
-    trạngTháiSửDụng
-  }
-
-  class "Hộ Gia Đình" as HoGiaDinh {
-    mãSổHộKhẩu
-    ngàyChuyểnĐến
-    ngàyChuyểnĐi
-    trạngTháiHộ
-  }
-
-  class "Nhân Khẩu" as NhanKhau {
-    quanHệVớiChủHộ
-    trạngTháiCưTrú
-    ngàyBắtĐầu
-    ngàyKếtThúc
-  }
-
-  class "Giấy Tờ Cư Trú" as GiayTo {
-    loạiGiấyTờ
-    tênTệpGốc
-    địnhDạngTệp
-    dungLượng
-    thờiĐiểmTảiLên
-  }
-
-  class "Lịch Sử Chủ Hộ" as LichSuChuHo {
-    ảnhChụpChủHộCũ
-    ảnhChụpChủHộMới
-    thờiĐiểmThayĐổi
+  class AuditLog {
+    action
+    entityName
+    entityId
+    details
+    ipAddress
   }
 }
 
-package "Phí bắt buộc & Quỹ tự nguyện" {
-  class "Loại Phí Bắt Buộc" as LoaiPhi {
-    mãPhí
-    tênPhí
-    nhómPhí
-    đơnGiáTheoM2
-    đangÁpDụng
+package "Apartment & Residency" {
+  class Apartment {
+    roomNumber
+    floorNumber
+    areaSqm
+    apartmentType
+    apartmentStatus
+    description
   }
 
-  class "Hóa Đơn Tháng" as HoaDon {
-    mãHóaĐơn
-    thángKỳThu
-    nămKỳThu
-    diệnTíchTạiKỳThu
-    /tổngTiềnPhảiThu
-    trạngTháiThanhToán
-    hạnThanhToán
-    thờiĐiểmThanhToán
+  class Household {
+    registrationCode
+    movedInDate
+    movedOutDate
+    status
   }
 
-  class "Chi Tiết Hóa Đơn" as ChiTietHD {
-    tênKhoảnThu
-    diệnTíchÁpDụng
-    đơnGiáÁpDụng
-    /thànhTiền
+  class Resident {
+    relationshipWithHead
+    residenceStatus
+    startDate
+    endDate
+    notes
   }
 
-  class "Đợt Vận Động Quỹ" as DotQuy {
-    mãQuỹ
-    tênQuỹ
-    ngàyBắtĐầu
-    ngàyKếtThúc
-    mụcĐích
-    tổChứcTiếpNhận
-    /tổngTiềnĐãQuyGóp
-    trạngTháiĐợt
+  class ResidentDocument {
+    documentType
+    originalFilename
+    storedFilename
+    contentType
+    fileSizeBytes
+    uploadedAt
   }
 
-  class "Đóng Góp Tự Nguyện" as DongGop {
-    tênNgườiỦngHộ
-    sốTiềnỦngHộ
-    phươngThứcNộp
-    thờiĐiểmỦngHộ
-  }
-
-  class "Chứng Từ Thu Tiền" as ChungTu {
-    mãChứngTừ
-    loạiChứngTừ
-    tênNgườiNộp
-    sốTiềnThựcThu
-    phươngThứcThanhToán
-    thờiĐiểmPhátHành
+  class HouseholdHeadHistory {
+    previousSnapshot
+    newSnapshot
+    changedAt
   }
 }
 
-CaNhan "1" -- "0..1" TaiKhoan : gắn định danh
-TaiKhoan "0..1" -- "0..*" NhatKy : tạo nhật ký
+package "Mandatory Fees & Voluntary Funds" {
+  class FeeType {
+    feeCode
+    feeName
+    category
+    unitPrice
+    calculationUnit
+    active
+  }
 
-CanHo "1" -- "0..*" HoGiaDinh : lưu lịch sử hộ\n(tối đa 1 đang ở)
-CaNhan "1" -- "0..*" HoGiaDinh : làm chủ hộ
-HoGiaDinh "1" *-- "1..*" NhanKhau : gồm thành viên
-CaNhan "1" -- "0..1" NhanKhau : cư trú hiện tại
-NhanKhau "1" -- "0..*" GiayTo : đính kèm
-HoGiaDinh "1" *-- "0..*" LichSuChuHo : lưu lịch sử đổi
+  class Invoice {
+    invoiceCode
+    periodMonth
+    periodYear
+    areaSqmSnapshot
+    /totalAmount
+    paymentStatus
+    dueDate
+    paidAt
+  }
 
-CanHo "1" -- "0..*" HoaDon : phát sinh theo tháng
-HoaDon "1" *-- "1..*" ChiTietHD : gồm các dòng phí
-LoaiPhi "1" -- "0..*" ChiTietHD : áp dụng biểu phí
+  class InvoiceItem {
+    itemName
+    quantity
+    unitPrice
+    /amount
+  }
 
-CanHo "1" -- "0..*" DongGop : tự nguyện ủng hộ
-DotQuy "1" -- "0..*" DongGop : tiếp nhận đóng góp
+  class CampaignFund {
+    fundCode
+    fundName
+    startDate
+    endDate
+    purpose
+    recipientOrganization
+    targetAmount
+    /totalCollected
+    status
+  }
 
-HoaDon "0..1" -- "0..1" ChungTu : xuất biên lai bắt buộc\n{XOR}
-DongGop "0..1" -- "0..1" ChungTu : xuất phiếu xác nhận quỹ\n{XOR}
+  class FundContribution {
+    contributorName
+    amount
+    paymentMethod
+    notes
+    contributedAt
+  }
 
-note bottom of ChungTu
-  Ràng buộc {XOR}: Mỗi Chứng Từ Thu Tiền chỉ gắn với
-  DUY NHẤT một Hóa Đơn Tháng (phí bắt buộc)
-  HOẶC một Đóng Góp Tự Nguyện (quỹ tùy tâm).
+  class Receipt {
+    receiptCode
+    receiptType
+    payerName
+    totalAmount
+    paymentMethod
+    issuedAt
+  }
+}
+
+Person "1" -- "0..1" User : owns account
+User "0..1" -- "0..*" AuditLog : logs
+
+Apartment "1" -- "0..*" Household : has households\n(max 1 ACTIVE)
+Person "1" -- "0..*" Household : heads
+Household "1" *-- "1..*" Resident : contains
+Person "1" -- "0..1" Resident : resides as
+Resident "1" -- "0..*" ResidentDocument : attaches
+Household "1" *-- "0..*" HouseholdHeadHistory : tracks head
+
+Apartment "1" -- "0..*" Invoice : billed for
+Invoice "1" *-- "1..*" InvoiceItem : consists of
+FeeType "1" -- "0..*" InvoiceItem : applies
+
+Apartment "1" -- "0..*" FundContribution : donates
+CampaignFund "1" -- "0..*" FundContribution : receives
+
+Invoice "0..1" -- "0..1" Receipt : issues mandatory\n{XOR}
+FundContribution "0..1" -- "0..1" Receipt : issues voluntary\n{XOR}
+
+note bottom of Receipt
+  {XOR} constraint: Each Receipt links to EITHER
+  one mandatory Invoice OR one voluntary FundContribution,
+  never both (Decree 93/2021/ND-CP).
 end note
 @enduml

@@ -12,18 +12,18 @@ Trạng thái: Chờ rà soát
 
 ## Biểu đồ lớp phân tích
 
-Trên cơ sở tách danh từ nghiệp vụ từ đặc tả yêu cầu và hợp nhất ở Mục 5.1, nhóm xây dựng mô hình lớp phân tích tập trung vào 14 lớp thực thể nghiệp vụ tại Hình \ref{fig:ch5-bieu-do-lop-phan-tich}. Mô hình hoàn toàn độc lập với nền tảng công nghệ, ghi đầy đủ bản số ở cả hai đầu quan hệ và đánh dấu bốn thuộc tính dẫn xuất bằng ký hiệu `/` phía trước:
+Trên cơ sở tách danh từ nghiệp vụ từ đặc tả yêu cầu và hợp nhất ở Mục 5.1, nhóm xây dựng mô hình lớp phân tích tập trung vào 14 lớp thực thể nghiệp vụ tại Hình \ref{fig:ch5-bieu-do-lop-phan-tich}. Tên lớp và thuộc tính nghiệp vụ được chuẩn hóa theo quy ước tiếng Anh đồng bộ với mô hình miền ở Chương 6 nhưng vẫn giữ mức khái niệm, lược bỏ kiểu dữ liệu và khóa kỹ thuật. Mô hình ghi đầy đủ bản số ở cả hai đầu quan hệ và đánh dấu bốn thuộc tính dẫn xuất bằng ký hiệu `/` phía trước:
 
-- **Nhóm tuổi** (/nhómTuổi) trên thực thể Cá nhân: suy diễn từ ngày sinh và ngày hiện tại để phân loại trẻ em, người trưởng thành và người cao tuổi phục vụ báo cáo hành chính (`RAW-007`).
-- **Thành tiền** (/thànhTiền) trên thực thể Chi tiết hóa đơn: tính bằng tích diện tích áp dụng và đơn giá áp dụng.
-- **Tổng tiền phải thu** (/tổngTiềnPhảiThu) trên thực thể Hóa đơn tháng: tổng hợp từ toàn bộ các dòng Chi tiết hóa đơn thuộc kỳ thu đó.
-- **Tổng tiền đã quyên góp** (/tổngTiềnĐãQuyGóp) trên thực thể Đợt vận động quỹ: tổng lũy kế các bản ghi Đóng góp tự nguyện thuộc đợt vận động.
+- **Nhóm tuổi** (`/ageGroup`) trên `Person`: suy diễn từ `dateOfBirth` và ngày hiện tại để phân loại trẻ em, người trưởng thành và người cao tuổi phục vụ báo cáo hành chính (`RAW-007`).
+- **Thành tiền** (`/amount`) trên `InvoiceItem`: tính bằng tích giữa `quantity` và `unitPrice`.
+- **Tổng tiền phải thu** (`/totalAmount`) trên `Invoice`: tổng hợp từ toàn bộ các dòng `InvoiceItem` thuộc kỳ thu đó.
+- **Tổng tiền đã quyên góp** (`/totalCollected`) trên `CampaignFund`: tổng lũy kế các bản ghi `FundContribution` thuộc đợt vận động.
 
 ![Biểu đồ lớp phân tích](../figures/ch05/class_phan_tich.png){#fig:ch5-bieu-do-lop-phan-tich width=96%}
 
 ## Mô hình thực thể liên kết
 
-Mô hình thực thể liên kết mức khái niệm sử dụng thống nhất ký hiệu chân chim và lược bỏ các chi tiết triển khai như kiểu dữ liệu SQL hay cột khóa ngoại tại Hình \ref{fig:ch5-bieu-do-thuc-the-lien-ket-erd-muc-khai-n}. Điểm thiết kế trọng yếu là tách riêng thực thể Cá nhân khỏi Tài khoản và Nhân khẩu nhằm tránh trùng lặp số CCCD khi một cá nhân vừa là cán bộ BQT vừa là cư dân. Đồng thời, nhánh Hóa đơn tháng của phí bắt buộc được tách hoàn toàn khỏi nhánh Đóng góp tự nguyện thông qua ràng buộc loại trừ lẫn nhau `XOR` tại thực thể Chứng từ thu tiền.
+Mô hình thực thể liên kết mức khái niệm sử dụng thống nhất ký hiệu chân chim và lược bỏ các chi tiết triển khai như kiểu dữ liệu SQL hay cột khóa ngoại tại Hình \ref{fig:ch5-bieu-do-thuc-the-lien-ket-erd-muc-khai-n}. Điểm thiết kế trọng yếu là tách riêng `PERSON` khỏi `USER` và `RESIDENT` nhằm tránh trùng lặp số CCCD khi một cá nhân vừa là cán bộ BQT vừa là cư dân. Đồng thời, nhánh `INVOICE` của phí bắt buộc được tách hoàn toàn khỏi nhánh `FUND_CONTRIBUTION` của quỹ tự nguyện thông qua ràng buộc loại trừ lẫn nhau `XOR` tại `RECEIPT`.
 
 ![Biểu đồ thực thể liên kết (ERD) mức khái niệm](../figures/ch05/erd_khai_niem.png){#fig:ch5-bieu-do-thuc-the-lien-ket-erd-muc-khai-n width=96%}
 
@@ -33,18 +33,18 @@ Mô hình thực thể liên kết mức khái niệm sử dụng thống nhất
 
 | Quan hệ | Bản số | Ý nghĩa và căn cứ |
 |---|---|---|
-| Cá Nhân – Tài Khoản | `1` – `0..1` | Một cá nhân có thể không có tài khoản hoặc có tối đa một tài khoản đăng nhập hệ thống (`US-SEC-01`, `US-SEC-02`). |
-| Tài Khoản – Nhật Ký Hệ Thống | `0..1` – `0..*` | Mọi thao tác nghiệp vụ và đăng nhập hợp lệ đều gắn với một tài khoản; trường hợp đăng nhập sai tên tài khoản không tồn tại được phép ghi nhật ký không gắn tài khoản (`NFR-02`). |
-| Căn Hộ – Hộ Gia Đình | `1` – `0..*` | Một căn hộ có thể đang trống hoặc lưu lịch sử nhiều hộ gia đình theo thời gian, nhưng tại cùng một thời điểm chỉ có tối đa một hộ đang ở (`US-001`). |
-| Cá Nhân – Hộ Gia Đình | `1` – `0..*` | Một cá nhân có đủ CCCD 12 chữ số và số điện thoại 10 chữ số có thể đại diện làm chủ hộ cho một hoặc nhiều hộ gia đình (`RAW-002`, `RSK-12`). |
-| Hộ Gia Đình – Nhân Khẩu | `1` – `1..*` | Mỗi hộ gia đình có ít nhất một nhân khẩu là chủ hộ; mỗi cá nhân tại một thời điểm chỉ cư trú tại tối đa một hộ (`US-002`, `US-003`). |
-| Nhân Khẩu – Giấy Tờ Cư Trú | `1` – `0..*` | Mỗi nhân khẩu có thể đính kèm nhiều ảnh hoặc tệp PDF giấy tờ phục vụ đối chiếu hành chính (`RAW-008`, `US-002`). |
-| Hộ Gia Đình – Lịch Sử Chủ Hộ | `1` – `0..*` | Ghi nhận bất biến mọi lần thay đổi chủ hộ kèm ảnh chụp thông tin trước và sau khi thay đổi (`US-001`). |
-| Căn Hộ – Hóa Đơn Tháng | `1` – `0..*` | Mỗi căn hộ phát sinh tối đa một hóa đơn bắt buộc cho mỗi cặp tháng và năm kỳ thu (`US-006`). |
-| Hóa Đơn Tháng – Chi Tiết Hóa Đơn | `1` – `1..*` | Mỗi hóa đơn tháng phải gồm ít nhất một dòng khoản phí bắt buộc; mỗi dòng gắn với đúng một loại phí bắt buộc (`US-005`, `US-006`). |
-| Căn Hộ – Đóng Góp Tự Nguyện | `1` – `0..*` | Căn hộ có thể không ủng hộ hoặc ủng hộ nhiều lần cho các đợt quỹ khác nhau với số tiền tùy tâm từ 0 VNĐ trở lên (`US-009`, Nghị định 93/2021). |
-| Đợt Vận Động Quỹ – Đóng Góp Tự Nguyện | `1` – `0..*` | Một đợt vận động quyên góp tiếp nhận không giới hạn số lượt đóng góp từ các căn hộ trong thời gian mở đợt (`US-008`, `US-009`). |
-| Hóa Đơn Tháng / Đóng Góp Tự Nguyện – Chứng Từ Thu Tiền | `0..1` – `0..1` (`XOR`) | Khi hóa đơn được thanh toán sẽ phát sinh đúng một biên lai phí bắt buộc; khi ghi nhận ủng hộ sẽ phát sinh đúng một phiếu xác nhận quỹ và hai nguồn này loại trừ nhau hoàn toàn (`RAW-024`, `US-007`, `US-009`). |
+| `Person` – `User` | `1` – `0..1` | Một cá nhân có thể không có tài khoản hoặc có tối đa một tài khoản đăng nhập hệ thống (`US-SEC-01`, `US-SEC-02`). |
+| `User` – `AuditLog` | `0..1` – `0..*` | Mọi thao tác nghiệp vụ và đăng nhập hợp lệ đều gắn với một tài khoản; trường hợp đăng nhập sai tên tài khoản không tồn tại được phép ghi nhật ký không gắn tài khoản (`NFR-02`). |
+| `Apartment` – `Household` | `1` – `0..*` | Một căn hộ có thể đang trống hoặc lưu lịch sử nhiều hộ gia đình theo thời gian, nhưng tại cùng một thời điểm chỉ có tối đa một hộ ở trạng thái hoạt động (`US-001`). |
+| `Person` – `Household` | `1` – `0..*` | Một cá nhân có đủ CCCD 12 chữ số và số điện thoại 10 chữ số có thể đại diện làm chủ hộ cho một hoặc nhiều hộ gia đình (`RAW-002`, `RSK-12`). |
+| `Household` – `Resident` | `1` – `1..*` | Mỗi hộ gia đình có ít nhất một nhân khẩu là chủ hộ; mỗi cá nhân tại một thời điểm chỉ cư trú tại tối đa một hộ (`US-002`, `US-003`). |
+| `Resident` – `ResidentDocument` | `1` – `0..*` | Mỗi nhân khẩu có thể đính kèm nhiều ảnh hoặc tệp PDF giấy tờ phục vụ đối chiếu hành chính (`RAW-008`, `US-002`). |
+| `Household` – `HouseholdHeadHistory` | `1` – `0..*` | Ghi nhận bất biến mọi lần thay đổi chủ hộ kèm ảnh chụp thông tin trước và sau khi thay đổi (`US-001`). |
+| `Apartment` – `Invoice` | `1` – `0..*` | Mỗi căn hộ phát sinh tối đa một hóa đơn bắt buộc cho mỗi cặp tháng và năm kỳ thu (`US-006`). |
+| `Invoice` – `InvoiceItem` | `1` – `1..*` | Mỗi hóa đơn tháng phải gồm ít nhất một dòng khoản phí bắt buộc; mỗi dòng gắn với đúng một loại phí `FeeType` (`US-005`, `US-006`). |
+| `Apartment` – `FundContribution` | `1` – `0..*` | Căn hộ có thể không ủng hộ hoặc ủng hộ nhiều lần cho các đợt quỹ khác nhau với số tiền tùy tâm từ 0 VNĐ trở lên (`US-009`, Nghị định 93/2021). |
+| `CampaignFund` – `FundContribution` | `1` – `0..*` | Một đợt vận động quyên góp tiếp nhận không giới hạn số lượt đóng góp từ các căn hộ trong thời gian mở đợt (`US-008`, `US-009`). |
+| `Invoice` / `FundContribution` – `Receipt` | `0..1` – `0..1` (`XOR`) | Khi hóa đơn được thanh toán sẽ phát sinh đúng một biên lai phí bắt buộc; khi ghi nhận ủng hộ sẽ phát sinh đúng một phiếu xác nhận quỹ và hai nguồn này loại trừ nhau hoàn toàn (`RAW-024`, `US-007`, `US-009`). |
 
 ### Kiểm chứng mô hình khái niệm bằng dữ liệu cụ thể
 

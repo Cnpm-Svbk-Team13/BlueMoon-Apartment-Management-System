@@ -22,20 +22,20 @@ Từ danh mục 12 use case nghiệp vụ chính ở Chương 4, nhóm tách cá
 
 | Use case | Lớp biên | Lớp điều khiển | Lớp thực thể |
 |---|---|---|---|
-| `UC-01` | Màn hình quản lý căn hộ | Điều khiển quản lý căn hộ | Căn hộ, Nhật ký hệ thống |
-| `UC-02` | Màn hình quản lý chủ hộ | Điều khiển hộ gia đình | Căn hộ, Cá nhân, Hộ gia đình, Nhân khẩu, Lịch sử chủ hộ, Nhật ký hệ thống |
-| `UC-03` | Màn hình quản lý nhân khẩu | Điều khiển cư trú | Hộ gia đình, Cá nhân, Nhân khẩu, Giấy tờ cư trú, Nhật ký hệ thống |
-| `UC-04` | Màn hình quầy thu phí, Biểu mẫu in phiếu thu | Điều khiển thanh toán | Căn hộ, Hóa đơn tháng, Chi tiết hóa đơn, Chứng từ thu tiền, Nhật ký hệ thống |
-| `UC-05` | Màn hình báo cáo quỹ, Bộ xuất báo cáo quỹ | Điều khiển báo cáo quỹ | Đợt vận động quỹ, Đóng góp tự nguyện, Căn hộ, Hộ gia đình, Chứng từ thu tiền |
-| `UC-06` | Màn hình báo cáo nợ phí, Bộ xuất báo cáo nợ phí | Điều khiển báo cáo nợ phí | Hóa đơn tháng, Căn hộ, Hộ gia đình, Chứng từ thu tiền |
-| `UC-07` | Màn hình quản trị tài khoản | Điều khiển tài khoản | Cá nhân, Tài khoản, Nhật ký hệ thống |
-| `UC-08` | Màn hình báo cáo cư dân, Bộ xuất báo cáo cư dân | Điều khiển báo cáo cư dân | Căn hộ, Hộ gia đình, Cá nhân, Nhân khẩu |
-| `UC-09` | Màn hình cấu hình biểu phí | Điều khiển biểu phí | Loại phí bắt buộc, Nhật ký hệ thống |
-| `UC-10` | Màn hình lập bảng kê tháng | Điều khiển lập hóa đơn | Căn hộ, Loại phí bắt buộc, Hóa đơn tháng, Chi tiết hóa đơn, Nhật ký hệ thống |
-| `UC-11` | Màn hình đợt vận động quỹ | Điều khiển đợt vận động | Đợt vận động quỹ, Nhật ký hệ thống |
-| `UC-12` | Màn hình thu quỹ tự nguyện, Biểu mẫu in phiếu xác nhận | Điều khiển đóng góp tự nguyện | Đợt vận động quỹ, Căn hộ, Đóng góp tự nguyện, Chứng từ thu tiền, Nhật ký hệ thống |
+| `UC-01` | Màn hình quản lý căn hộ | Điều khiển quản lý căn hộ | `Apartment`, `AuditLog` |
+| `UC-02` | Màn hình quản lý chủ hộ | Điều khiển hộ gia đình | `Apartment`, `Person`, `Household`, `Resident`, `HouseholdHeadHistory`, `AuditLog` |
+| `UC-03` | Màn hình quản lý nhân khẩu | Điều khiển cư trú | `Household`, `Person`, `Resident`, `ResidentDocument`, `AuditLog` |
+| `UC-04` | Màn hình quầy thu phí, Biểu mẫu in phiếu thu | Điều khiển thanh toán | `Apartment`, `Invoice`, `InvoiceItem`, `Receipt`, `AuditLog` |
+| `UC-05` | Màn hình báo cáo quỹ, Bộ xuất báo cáo quỹ | Điều khiển báo cáo quỹ | `CampaignFund`, `FundContribution`, `Apartment`, `Household`, `Receipt` |
+| `UC-06` | Màn hình báo cáo nợ phí, Bộ xuất báo cáo nợ phí | Điều khiển báo cáo nợ phí | `Invoice`, `Apartment`, `Household`, `Receipt` |
+| `UC-07` | Màn hình quản trị tài khoản | Điều khiển tài khoản | `Person`, `User`, `AuditLog` |
+| `UC-08` | Màn hình báo cáo cư dân, Bộ xuất báo cáo cư dân | Điều khiển báo cáo cư dân | `Apartment`, `Household`, `Person`, `Resident` |
+| `UC-09` | Màn hình cấu hình biểu phí | Điều khiển biểu phí | `FeeType`, `AuditLog` |
+| `UC-10` | Màn hình lập bảng kê tháng | Điều khiển lập hóa đơn | `Apartment`, `FeeType`, `Invoice`, `InvoiceItem`, `AuditLog` |
+| `UC-11` | Màn hình đợt vận động quỹ | Điều khiển đợt vận động | `CampaignFund`, `AuditLog` |
+| `UC-12` | Màn hình thu quỹ tự nguyện, Biểu mẫu in phiếu xác nhận | Điều khiển đóng góp tự nguyện | `CampaignFund`, `Apartment`, `FundContribution`, `Receipt`, `AuditLog` |
 
-**Kết quả hợp nhất:** Sau khi rà soát chéo toàn bộ 12 use case, nhóm hợp nhất các danh từ đồng nghĩa như phòng và căn hộ về thực thể Căn hộ; gom phiếu thu bắt buộc và phiếu xác nhận ủng hộ về thực thể Chứng từ thu tiền kèm ràng buộc loại trừ lẫn nhau. Thông tin định danh chung của chủ hộ, cư dân và cán bộ BQT được tách riêng vào thực thể Cá nhân để tránh trùng lặp CCCD giữa Tài khoản và Nhân khẩu. Các giá trị suy diễn như nhóm tuổi, thành tiền, tổng tiền phải thu và tổng tiền đã quyên góp được giữ dạng thuộc tính dẫn xuất thay vì tạo lớp mới, hội tụ chính xác về 14 lớp thực thể cốt lõi ở Mục 5.3.
+**Kết quả hợp nhất:** Sau khi rà soát chéo toàn bộ 12 use case, nhóm chuẩn hóa tên lớp thực thể theo quy chuẩn UML tiếng Anh để đồng bộ một-một với thiết kế lớp và cơ sở dữ liệu ở Chương 6. Các danh từ đồng nghĩa như phòng và căn hộ được gom về `Apartment`; phiếu thu bắt buộc và phiếu xác nhận ủng hộ gom về `Receipt` kèm ràng buộc loại trừ lẫn nhau. Thông tin định danh chung của chủ hộ, cư dân và cán bộ BQT được tách vào `Person` nhằm tránh trùng lặp CCCD giữa `User` và `Resident`. Các giá trị suy diễn như `/ageGroup`, `/amount`, `/totalAmount` và `/totalCollected` được giữ dạng thuộc tính dẫn xuất thay vì tạo lớp mới, hội tụ chính xác về 14 lớp thực thể cốt lõi ở Mục 5.3.
 
 ## Biểu đồ trình tự
 
