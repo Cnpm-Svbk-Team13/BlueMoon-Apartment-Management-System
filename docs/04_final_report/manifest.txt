@@ -54,4 +54,3 @@ appendices/pl_b_02_huy.md
 appendices/pl_c_test_case_huy.md
 appendices/pl_d_commit_pr_hoa.md
 appendices/pl_e_bien_ban_hop_khanh.md
-appendices/pl_f_checklist_hoa.md
