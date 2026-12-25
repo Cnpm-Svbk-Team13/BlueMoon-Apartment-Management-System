@@ -49,6 +49,8 @@ UC-13 dùng mã và tên đã thống nhất trong danh mục use case của Ch�
 | 2d | Tài khoản đang hoạt động và đã tới hoặc qua hạn khóa. | Xóa khóa và đặt bộ đếm về 0 trước khi xét lần thử hiện tại. | Tiếp tục bước 2 |
 | 5a | Sai mật khẩu hiện tại, mật khẩu mới dưới 8 ký tự hoặc xác nhận không khớp. | Báo lỗi và giữ nguyên mật khẩu hiện tại. | Bước 4 |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case đăng nhập và đổi mật khẩu {#tbl:ch4-dau-vao-xac-thuc-doi-mat-khau}
 
 | Nhóm dữ liệu | Trường và điều kiện |
