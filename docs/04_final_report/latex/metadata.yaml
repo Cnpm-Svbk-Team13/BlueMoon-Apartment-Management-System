@@ -21,19 +21,19 @@ members:
     class: ""
   - stt: 3
     name: "Phạm Thái Hoà"
-    role: ""
+    role: "Tech Lead, Backend & Bảo mật"
     mssv: "202416205"
     email: ""
     class: ""
   - stt: 4
     name: "Nghiêm Đức Anh"
-    role: ""
+    role: "Frontend UI/UX & Biên tập"
     mssv: "202400027"
     email: ""
     class: ""
   - stt: 5
     name: "Nguyễn Hợp Huy"
-    role: ""
+    role: "QA Lead & Kiểm thử tự động"
     mssv: "202416233"
     email: ""
     class: ""
