@@ -5,6 +5,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -261,6 +263,75 @@ class SecurityControllerTest {
                         .param("active", "true"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/users"));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void lastAdminCannotDeactivateOwnAccount() throws Exception {
+        var selfDisableError = containsString("Không thể tự vô hiệu hóa");
+        mvc.perform(post("/admin/users/501/status").with(csrf()).param("active", "false"))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attribute("errorMessage", selfDisableError));
+        mvc.perform(post("/admin/users/501/deactivate").with(csrf()))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attribute("errorMessage", selfDisableError));
+
+        assertOwnAdminStatePreserved();
+        mvc.perform(get("/admin/users")).andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ROLE_ADMIN, false", "ROLE_ACCOUNTANT, true", "ROLE_CASHIER, true"})
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void adminCannotRemoveOwnAccessThroughEditForm(String role, String active) throws Exception {
+        insertAccount(506L, "another_admin", "ROLE_ADMIN", true);
+
+        mvc.perform(post("/admin/users/501").with(csrf())
+                        .param("username", "admin_test")
+                        .param("fullName", "Tên không được lưu")
+                        .param("email", "admin_test@example.test")
+                        .param("phone", "0912345678")
+                        .param("role", role)
+                        .param("active", active))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/user-form"))
+                .andExpect(model().attribute("errorMessage", containsString("Không thể tự vô hiệu hóa")));
+
+        assertOwnAdminStatePreserved();
+        assertEquals("Test admin_test", jdbc.queryForObject("""
+                SELECT p.full_name FROM persons p JOIN users u ON u.person_id = p.id WHERE u.id = 501
+                """, String.class));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void adminCanDisableAndDemoteOtherAdminsWhileRemainingActive() throws Exception {
+        insertAccount(506L, "admin_to_disable", "ROLE_ADMIN", true);
+        insertAccount(507L, "admin_to_demote", "ROLE_ADMIN", true);
+
+        mvc.perform(post("/admin/users/506/status").with(csrf()).param("active", "false"))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attributeExists("successMessage"));
+        mvc.perform(post("/admin/users/507").with(csrf())
+                        .param("username", "admin_to_demote")
+                        .param("fullName", "Admin To Demote")
+                        .param("email", "admin_to_demote@example.test")
+                        .param("phone", "0912345678")
+                        .param("role", "ROLE_ACCOUNTANT")
+                        .param("active", "true"))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        assertOwnAdminStatePreserved();
+        assertFalse(jdbc.queryForObject("SELECT is_active FROM users WHERE id = 506", Boolean.class));
+        assertEquals("ROLE_ACCOUNTANT", jdbc.queryForObject("SELECT role FROM users WHERE id = 507", String.class));
+    }
+
+    private void assertOwnAdminStatePreserved() {
+        entityManager.flush();
+        assertTrue(jdbc.queryForObject("SELECT is_active FROM users WHERE id = 501", Boolean.class));
+        assertEquals("ROLE_ADMIN", jdbc.queryForObject("SELECT role FROM users WHERE id = 501", String.class));
+        assertTrue(auditLogs.findAllByEntityNameAndEntityIdOrderByCreatedAtDescIdDesc("User", 501L).isEmpty());
     }
 
     @Test

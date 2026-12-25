@@ -125,6 +125,30 @@ class UserServiceTest {
     }
 
     @Test
+    void rejectsChangesThatWouldRemoveTheLastActiveAdminBeforeWriting() {
+        User target = targetAccount();
+        when(target.getRole()).thenReturn(UserRole.ROLE_ADMIN);
+        when(users.countByRoleAndActiveTrue(UserRole.ROLE_ADMIN)).thenReturn(1L);
+
+        var statusError = assertThrows(IllegalArgumentException.class,
+                () -> service.toggleUserStatus(20L, false, 10L, null));
+        var roleError = assertThrows(IllegalArgumentException.class,
+                () -> service.updateUser(20L, "old-user", "Changed Name", "old@example.test",
+                        "0987654321", UserRole.ROLE_ACCOUNTANT, true, 10L, null));
+
+        assertEquals("Hệ thống phải luôn còn ít nhất một quản trị viên đang hoạt động.", statusError.getMessage());
+        assertEquals(statusError.getMessage(), roleError.getMessage());
+        assertEquals(UserRole.ROLE_ADMIN, target.getRole());
+        assertTrue(target.isActive());
+        assertEquals("Person Name", target.getPerson().getFullName());
+        verify(target, never()).updateAccount(anyString(), any(UserRole.class), anyBoolean());
+        verifyNoInteractions(audits);
+        InOrder lockOrder = inOrder(writeLock, users);
+        lockOrder.verify(writeLock).acquire();
+        lockOrder.verify(users).countByRoleAndActiveTrue(UserRole.ROLE_ADMIN);
+    }
+
+    @Test
     void resetPasswordStoresBcryptAndClearsPreviousLockState() {
         User target = targetAccount();
 

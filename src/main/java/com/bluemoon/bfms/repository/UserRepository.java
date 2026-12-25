@@ -1,6 +1,7 @@
 package com.bluemoon.bfms.repository;
 
 import com.bluemoon.bfms.model.User;
+import com.bluemoon.bfms.model.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Lock;
@@ -47,6 +48,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
      */
     @EntityGraph(attributePaths = "person")
     List<User> findAllByOrderByIdAsc();
+
+    /**
+     * Đếm tài khoản đang hoạt động theo vai trò (US-SEC-01, #212).
+     *
+     * @param role vai trò cần đếm
+     * @return số tài khoản đang hoạt động của vai trò đó
+     */
+    long countByRoleAndActiveTrue(UserRole role);
 
     /**
      * Kiểm tra tên đăng nhập đã được sử dụng hay chưa.
