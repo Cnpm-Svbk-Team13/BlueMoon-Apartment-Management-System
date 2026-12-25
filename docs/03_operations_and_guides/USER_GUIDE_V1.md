@@ -135,13 +135,13 @@ Trước khi thao tác, bảo đảm PostgreSQL và ứng dụng đã được k
 | Tài khoản quản trị | `admin` |
 | Tài khoản kế toán | `ketoan` |
 | Tài khoản thu quỹ | `thuquy` |
-| Mật khẩu demo | `Password@123` |
+| Mật khẩu demo | Cấp riêng cho giảng viên (dữ liệu mẫu cục bộ) |
 | Căn hộ mẫu | `P.601`, `P.602`, `P.1204` |
 | Kỳ hóa đơn mẫu | `11/2026` |
 | Biểu phí mẫu | Phí dịch vụ `8,000` VNĐ/m² và phí quản lý `7,500` VNĐ/m² |
 | Quỹ mẫu | `FUND-NGHEO-2026` và `FUND-BAOLUT-2026` |
 
-Mật khẩu trên chỉ có giá trị trong cơ sở dữ liệu mẫu cục bộ, không sử dụng cho môi trường triển khai thực tế. Hệ thống hiện không cung cấp bản trực tuyến.
+Do kho mã nguồn được đặt ở chế độ công khai, mật khẩu dùng thử của bộ dữ liệu mẫu cục bộ không ghi trực tiếp trong tài liệu mà được cung cấp riêng cho giảng viên. Tài khoản mẫu chỉ áp dụng trên môi trường cục bộ, không sử dụng cho triển khai thực tế. Hệ thống hiện không cung cấp bản trực tuyến.
 
 ## Đăng nhập và đổi mật khẩu
 

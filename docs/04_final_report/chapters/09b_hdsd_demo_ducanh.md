@@ -21,7 +21,7 @@ Hệ thống được vận hành cục bộ tại `http://127.0.0.1:8080` với
 |---|---|
 | Hình thức | Chạy cục bộ trên máy phát triển, không có bản trực tuyến |
 | Địa chỉ truy cập | `http://127.0.0.1:8080` |
-| Tài khoản trình diễn | `admin`, `ketoan`, `thuquy` (mật khẩu mẫu cục bộ trong `USER_GUIDE_V1.md`) |
+| Tài khoản trình diễn | `admin`, `ketoan`, `thuquy`; mật khẩu dùng thử cấp riêng cho giảng viên theo Bảng \ref{tbl:ch0-tai-khoan-dung-thu} |
 | Dữ liệu mẫu | Bảy căn hộ mẫu (`P.601`, `P.602`, `P.1204`...), kỳ `11/2026`, biểu phí `FEE-SVC` và `FEE-MGT`, quỹ `FUND-NGHEO-2026` |
 | Tài liệu HDSD và kịch bản lỗi | [USER_GUIDE_V1.md](https://github.com/Cnpm-Svbk-Team13/BlueMoon-BFMS/blob/v1.0.0/docs/03_operations_and_guides/USER_GUIDE_V1.md) và `huong_dan_cai_dat_va_su_dung.pdf` |
 | Dữ liệu an toàn | Hoàn toàn tổng hợp, không chứa mật khẩu thật hay hồ sơ công dân thật |
