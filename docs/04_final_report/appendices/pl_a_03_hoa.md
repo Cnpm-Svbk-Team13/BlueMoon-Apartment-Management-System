@@ -8,11 +8,9 @@ Hướng dẫn của template:
 Trạng thái: Chờ rà soát
 -->
 
-## Nhật ký sử dụng AI của Phạm Thái Hoà
+## Nhật ký sử dụng AI — Phạm Thái Hoà
 
-Nhật ký cá nhân ghi nhận 12 lượt sử dụng AI có ảnh hưởng đến mã nguồn hoặc bộ kiểm thử và 5 nhóm sử dụng nhỏ. Nội dung được đối chiếu với lịch sử Codex và GitHub Copilot trong VS Code. Các yêu cầu ở cột Prompt chính được diễn đạt lại theo nội dung công việc.
-
-### Các lần sử dụng AI có ảnh hưởng đến sản phẩm
+Nhật ký cá nhân ghi nhận 12 lượt sử dụng AI có ảnh hưởng đến mã nguồn hoặc bộ kiểm thử (5 lượt sử dụng nhỏ đã được tổng hợp tại Bảng \ref{tbl:pl-a-su-dung-nho}). Nội dung được đối chiếu với lịch sử Codex và GitHub Copilot trong VS Code; các yêu cầu ở cột Prompt chính được diễn đạt lại theo nội dung công việc.
 
 : Nhật ký sử dụng AI của Phạm Thái Hoà {#tbl:pl-a-nhat-ky-hoa}
 
@@ -31,13 +29,4 @@ Nhật ký cá nhân ghi nhận 12 lượt sử dụng AI có ảnh hưởng đ�
 | AI-071, 22/12/2026, Phạm Thái Hoà | Issue #178, chuyển hướng sau đăng nhập cho thu ngân | Codex, gpt-6.2-sol | Điều chỉnh điểm vào của vai trò thu ngân theo issue #178. | Chuyển thu ngân đến màn hình quầy thu sau khi đăng nhập hoặc khi truy cập trang chính của cổng nội bộ. | Cập nhật `SecurityConfig` và `PortalController`, đồng thời điều chỉnh ca kiểm thử chuyển hướng. | Giữ chuyển hướng đến `/cashier/payments` ở cả hai điểm vào để thu ngân đến đúng màn hình nghiệp vụ. | Đối chiếu ca chuyển hướng theo vai trò trong `SecurityControllerTest`. | 2, [PR #182](https://github.com/Cnpm-Svbk-Team13/BlueMoon-BFMS/pull/182), commit `99243e1` |
 | AI-072, 22/12/2026, Phạm Thái Hoà | Issue #174, xác thực dữ liệu ghi đóng góp | Codex, gpt-6.2-sol | Hoàn thiện kiểm tra dữ liệu khi ghi nhận đóng góp và xuất phiếu thu. | Sửa lỗi chuẩn hóa tên người nộp, kiểm tra độ dài địa chỉ IP và điều kiện xuất phiếu thu quỹ theo issue #174. Áp dụng các thay đổi trên nhánh đang rà soát. | Chuẩn hóa khoảng trắng trong tên, từ chối địa chỉ IP vượt giới hạn lưu nhật ký và kiểm tra khoản đóng góp liên kết trước khi tạo PDF. | Giữ ba thay đổi trên nhánh QA để phát hiện dữ liệu không hợp lệ và chỉ xuất phiếu có khoản đóng góp tương ứng. | Đối chiếu biểu mẫu, tầng dịch vụ và `FundWorkflowTest`. | 3, [PR #183](https://github.com/Cnpm-Svbk-Team13/BlueMoon-BFMS/pull/183), commit `53fc425` |
 
-### Các lần sử dụng nhỏ gộp theo sprint
-
-: Các lần sử dụng AI nhỏ của Phạm Thái Hoà {#tbl:pl-a-su-dung-nho-hoa}
-
-| Sprint | Thành viên | Loại sử dụng | Công cụ | Nhận xét |
-|---|---|---|---|---|
-| 3 | Phạm Thái Hoà | Giải thích trường phiên bản của biểu phí | Codex | Ngày 13/12/2026, làm rõ vai trò của trường `revision` trong việc phát hiện biểu phí đã thay đổi trước khi gửi biểu mẫu. |
-| 3 | Phạm Thái Hoà | Giải thích luồng thanh toán và tải phiếu thu | Codex | Ngày 15/12/2026, xác định thao tác ghi dữ liệu thanh toán và phạm vi xử lý của yêu cầu `POST` trong issue #108. |
-| 3 | Phạm Thái Hoà | Rà soát luồng truy cập theo vai trò | GitHub Copilot, gpt-6-luna | Hai lượt ngày 15/12/2026 xác định thu ngân và cư dân lúc đó dùng chung trang chính, còn thu ngân có đường dẫn nghiệp vụ riêng. Kết quả dựa trên đọc mã nguồn, chưa chạy kiểm thử. |
-| 4 | Phạm Thái Hoà | Rà soát truy vấn quản lý đóng góp | Codex | Ngày 21/12/2026, rà soát truy vấn trong `FundContributionRepository` và xác định các điểm cần kiểm tra tiếp. |
+<!-- 4 nhóm (5 lượt) sử dụng AI nhỏ của Phạm Thái Hoà đã được gộp đầy đủ tại Bảng \ref{tbl:pl-a-su-dung-nho} trong pl_a_00_tong_hop_huy.md. -->

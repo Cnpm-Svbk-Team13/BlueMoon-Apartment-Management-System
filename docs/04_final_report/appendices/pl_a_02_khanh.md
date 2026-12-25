@@ -15,8 +15,6 @@ Trạng thái: Chờ rà soát
 
 ## Nhật ký sử dụng AI — Phạm Nam Khánh
 
-### Bảng A.1 — Các lần sử dụng AI có ảnh hưởng tới sản phẩm
-
 : Nhật ký sử dụng AI (Phạm Nam Khánh) {#tbl:pl-a-nhat-ky-khanh}
 
 | Mã, ngày, thành viên | Công đoạn, sản phẩm | Công cụ, mô hình | Mục đích | Prompt chính | Kết quả AI tạo ra | Giữ, sửa, bỏ và lý do | Cách kiểm chứng | Mức AI, minh chứng |
@@ -30,13 +28,4 @@ Trạng thái: Chờ rà soát
 | `AI-027`, 22/12, Phạm Nam Khánh | Kịch bản và báo cáo UAT Chặng 2 `#P29` (`US-005` đến `US-007`) | Antigravity (Gemini + Chrome DevTools) | Soạn và chạy 16 kịch bản cho biểu phí, bảng kê, quầy thu ngân `@Version`, kiểm chứng phiếu thu PDF và hồi quy lỗi Sprint 1 đến 2 | Chạy UAT Chặng 2 trên PostgreSQL 17 sau khi merge bản vá điều hướng Thủ quỹ `#P46a`, `#P46b` và lập báo cáo | Hoàn thiện 16/16 kịch bản đạt và phát hiện 3 quan sát Minor gồm `BUG-S3-01` múi giờ UTC, `BUG-S3-02` phản hồi 409 dạng JSON và `BUG-S3-03` định dạng số PDF | Giữ toàn bộ bằng chứng đo thực tế; chủ động mở trước 2 gói vá điều hướng Thủ quỹ trước khi chạy và tách 3 lỗi Minor thành `#P47a`, `#P47b` | Kiểm chứng trực tiếp phản hồi `HTTP 409`, mở ảnh render `REC-INV-2.pdf`, `REC-INV-3.pdf` và truy vấn PostgreSQL 17 | 2, commits `3cd3d95`, `2013ad9` (PR `#184`) |
 | `AI-028`, 23/12, Phạm Nam Khánh | Chạy Final UAT tổng thể `v1.0` và lập `FINAL_UAT_REPORT.md` (`#P39`) | Antigravity (Gemini + Chrome DevTools) | Kiểm thử đầu cuối 4 luồng cốt lõi trên PostgreSQL 17 gồm quỹ tự nguyện 0 VNĐ, Public Mode, báo cáo nợ phí và hồi quy `#P47a`, `#P47b` | Chạy UAT tổng thể `v1.0` trên Chrome kết nối PostgreSQL 17 sạch, kiểm tra tệp Excel, PDF và lập `FINAL_UAT_REPORT.md` | Hoàn thiện báo cáo 18/18 kịch bản đạt, 0 lỗi Blocker/Critical/Major/Minor và đóng sạch 13/13 lỗi UAT 4 Sprint | Giữ kết quả kiểm chứng thực tế; bổ sung ghi nhận minh bạch về phạm vi sinh hóa đơn 7 căn và cách tính tỷ lệ thu theo dòng tiền; sửa lại tham số `expectedVersion` khi kiểm chứng `HTTP 302/409` | Mở trực quan 5 ảnh PDF (`REC-INV-2`, `REC-FUND-3`, `REC-FUND-4`, `fund-public`, `debt-2026-11`), giải nén 3 tệp `.xlsx` và thử `UPDATE`/`DELETE` trên PostgreSQL 17 | 2, commit `a50f945` (PR `#193`) |
 
-### Bảng A.2 — Các lần sử dụng AI nhỏ
-
-: Các lần sử dụng AI nhỏ của Phạm Nam Khánh {#tbl:pl-a-su-dung-nho-khanh}
-
-| Ngày | Công cụ, mô hình | Mục đích ngắn | Kết quả và quyết định |
-|---|---|---|---|
-| 09/12 | Antigravity (Gemini) | Rà soát lại hạn chót các sprint và danh sách 45 phần việc trong backlog | Đối chiếu với trưởng nhóm trước khi cập nhật commit `07330c7` |
-| 18/12 | Antigravity (Gemini) | Kiểm tra nguyên nhân lỗi `HTTP 429` khi tải Maven Wrapper trên GitHub Actions | Xác định do giới hạn tần suất Maven Central, chọn chạy lại job thay vì sửa cấu hình build |
-| 20/12 | Antigravity (Gemini) | Rà soát chéo chất lượng nhánh sửa lỗi Việt hóa `#P43` và ghi nhận phương pháp bám sát mục tiêu | Giữ các nhận xét có bằng chứng từ diff thực tế, lưu vào ghi chú điều phối nội bộ |
-| 22/12 | Antigravity (Gemini) | Kiểm tra nhanh PR `#181` và PR `#182` về điều hướng Thủ quỹ trước khi chạy UAT Chặng 2 | Xác nhận khớp tiêu chí chấp nhận và cho chạy UAT ngay sau khi merge |
+<!-- 4 lượt sử dụng AI nhỏ của Phạm Nam Khánh (09/12, 18/12, 20/12, 22/12) đã được gộp đầy đủ tại Bảng \ref{tbl:pl-a-su-dung-nho} trong pl_a_00_tong_hop_huy.md. -->

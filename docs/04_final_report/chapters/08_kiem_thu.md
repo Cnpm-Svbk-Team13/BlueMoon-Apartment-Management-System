@@ -80,44 +80,11 @@ Nhóm kết hợp năm kỹ thuật thiết kế ca kiểm thử phù hợp vớ
 
 ### Test case chi tiết
 
-Mục này trình bày chi tiết ca kiểm thử cho sáu Use Case nghiệp vụ trọng tâm trải đều trên cả hai phân hệ chính của hệ thống, gồm quản lý căn hộ `UC-01`, quản lý nhân khẩu và biến động cư trú `UC-03`, cấu hình biểu phí bắt buộc `UC-09`, thu tiền gạch nợ kèm in phiếu thu PDF `UC-04`, ghi nhận đóng góp tự nguyện `UC-12` và tổng hợp báo cáo quỹ tự nguyện công khai `UC-05`. Bộ ca kiểm thử đầy đủ cho các Use Case còn lại cùng bảng tổng hợp theo từng Use Case được trình bày tại Phụ lục \ref{sec:pl-c}. Kết quả mong đợi dưới đây được trích xuất từ đặc tả tại Chương \ref{sec:ch4}, đồng thời ghi nhận đầy đủ cả những ca từng không đạt ở các đợt UAT trước khi khắc phục.
-
-#### Bộ test case cho UC-01: Thêm mới và cập nhật thông tin căn hộ
-
-Bộ ca kiểm thử cho `UC-01` bao phủ luồng chuẩn và toàn bộ tám nhánh ngoại lệ đã đặc tả, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-01} và ánh xạ độ phủ nhánh tại Bảng \ref{tbl:ch8-nhanh-uc-01}.
-
-: Test case của use case UC-01 {#tbl:ch8-tc-uc-01}
-
-| Mã, loại | Căn cứ | Điều kiện ban đầu | Các bước và dữ liệu | Kết quả mong đợi | Kết quả lần chạy cuối |
-|---|---|---|---|---|---|
-| `TC-01-01`, Hợp lệ | `UC-01` luồng chính, `US-001` AC 1, `QT-02` | Đăng nhập vai trò Quản trị viên BQT hoặc Kế toán BQT; mã căn `P.702` chưa tồn tại. | Mở biểu mẫu thêm căn hộ; nhập mã `p.702`, tầng `7`, diện tích `85.50`, loại Căn hộ ở, ghi chú Căn góc; nhấn Lưu. | Hệ thống chuẩn hóa mã thành `P.702`, lưu trạng thái mặc định Còn trống, ghi nhật ký kiểm toán cùng giao dịch và hiện thông báo thành công. | Đạt (23/12/2026) |
-| `TC-01-02`, Biên hợp lệ | `UC-01` bước 3–7, `US-001` AC 1, `QT-02` | Đăng nhập Quản trị viên BQT; mã `PH.101` và `C.701` chưa tồn tại. | Thêm căn `PH.101` tại tầng `1`, diện tích `110.00`, loại Penthouse; thêm căn `C.701` tại tầng `7`, diện tích `0.01`, loại Thương mại. | Cả hai căn hộ lưu thành công, xác nhận loại mặt bằng độc lập số tầng và chấp nhận biên diện tích `0.01` m². | Đạt (23/12/2026) |
-| `TC-01-03`, Ngoại lệ | `UC-01` nhánh `1a`, `US-001` | Đã đăng nhập vai trò Quản trị viên BQT. | Truy cập danh mục căn hộ kèm tham số lọc tầng `0` và tầng `31`. | Từ chối yêu cầu lọc với thông báo số tầng hợp lệ phải từ 1 đến 30. | Đạt (23/12/2026) |
-| `TC-01-04`, Bảo mật | `UC-01` nhánh `2a`, `NFR-02` | Đăng nhập tài khoản Thủ quỹ (`thuquy`) hoặc tài khoản bị vô hiệu hóa. | Truy cập danh sách căn hộ và gửi yêu cầu thêm căn hộ mới. | Chặn truy cập với mã HTTP 403 trên trang tiếng Việt và không hiển thị biểu mẫu. | Không đạt ở UAT Sprint 1 (`BUG-001`, trang 403 mặc định); Đạt sau bản vá (23/12/2026) |
-| `TC-01-05`, Ngoại lệ | `UC-01` nhánh `2b`, `US-001` | Đăng nhập Quản trị viên BQT; mã định danh `99999` không tồn tại. | Mở đường dẫn chỉnh sửa căn hộ có mã định danh `99999`. | Báo lỗi không tìm thấy căn hộ và giữ nguyên dữ liệu hiện có. | Đạt (23/12/2026) |
-| `TC-01-06`, Biên lỗi | `UC-01` nhánh `4a`, `US-001` AC 2 | Đang mở biểu mẫu thêm căn hộ với quyền Kế toán BQT. | Gửi lần lượt dữ liệu sai: tầng `0`, tầng `31`, tầng `-1`, thiếu loại mặt bằng hoặc gửi chuỗi loại không thuộc danh mục. | Chặn lưu, giữ dữ liệu đã nhập và báo lỗi từng trường vi phạm bằng tiếng Việt. | Không đạt phần ngôn ngữ ở UAT Sprint 1 (`BUG-003`); Đạt sau Việt hóa (23/12/2026) |
-| `TC-01-07`, Biên lỗi | `UC-01` nhánh `4b`, `US-001` AC 2, `QT-02` | Đang mở biểu mẫu thêm căn hộ với quyền Kế toán BQT. | Nhập diện tích `0.00`, `-75.50` và `50.123` (quá 2 chữ số thập phân); nhấn Lưu. | Cảnh báo diện tích thông thủy phải lớn hơn 0 và tối đa 2 chữ số thập phân; không lưu bản ghi. | Đạt (23/12/2026) |
-| `TC-01-08`, Ngoại lệ | `UC-01` nhánh `5a`, `US-001` AC 2 | Căn hộ `P.601` đã tồn tại trong cơ sở dữ liệu. | Nhập mã căn `  p.601  ` (có khoảng trắng và chữ thường), tầng `6`, diện tích `85.50`, loại Căn hộ ở; nhấn Lưu. | Hệ thống chuẩn hóa sang `P.601`, phát hiện trùng mã, chặn lưu và giữ nguyên diện tích cũ của `P.601`. | Đạt (23/12/2026) |
-| `TC-01-09`, Đồng thời | `UC-01` nhánh `6a`, `NFR-03` | Cơ sở dữ liệu PostgreSQL thật; mã căn kiểm thử chưa tồn tại. | Hai luồng song song đồng bộ qua `CountDownLatch` cùng tạo chung một mã căn hộ. | Ràng buộc duy nhất dưới PostgreSQL (`SQLState 23505`) chặn luồng thứ hai, hoàn tác giao dịch và chỉ giữ đúng 1 căn hộ. | Đạt trên PostgreSQL thật (23/12/2026) |
-| `TC-01-10`, Nguyên tử | `UC-01` nhánh `6b`, `NFR-03` | Mô phỏng lỗi ngoại lệ cơ sở dữ liệu khi ghi `audit_logs` sau bước lưu căn hộ. | Gọi tạo căn hộ mới hợp lệ trong điều kiện bước ghi nhật ký kiểm toán phát sinh ngoại lệ. | Toàn bộ giao dịch hoàn tác, bản ghi căn hộ mới không tồn tại trong cơ sở dữ liệu. | Đạt (23/12/2026) |
-
-: Ánh xạ độ phủ nhánh đặc tả của UC-01 {#tbl:ch8-nhanh-uc-01}
-
-| Nhánh trong đặc tả | Test case |
-|---|---|
-| Luồng chính (Bước 1 đến Bước 7) | `TC-01-01`, `TC-01-02` |
-| Nhánh `1a` (Lọc tầng ngoài khoảng 1–30) | `TC-01-03` |
-| Nhánh `2a` (Tài khoản không đủ quyền hoặc bị khóa) | `TC-01-04` |
-| Nhánh `2b` (Chỉnh sửa mã định danh căn hộ không tồn tại) | `TC-01-05` |
-| Nhánh `4a` (Thiếu trường, tầng ngoài 1–30, loại mặt bằng không hợp lệ) | `TC-01-06` |
-| Nhánh `4b` (Diện tích $\le 0$ hoặc sai chữ số thập phân) | `TC-01-07` |
-| Nhánh `5a` (Trùng mã căn hộ sau chuẩn hóa) | `TC-01-08` |
-| Nhánh `6a` (Đua tạo trùng mã căn đồng thời) | `TC-01-09` |
-| Nhánh `6b` (Lỗi cơ sở dữ liệu khi ghi căn hộ hoặc nhật ký) | `TC-01-10` |
+Mục này trình bày chi tiết ca kiểm thử cho bốn Use Case nghiệp vụ trọng tâm đại diện trực tiếp cho bốn bất biến pháp lý của hệ thống. Cụ thể gồm quản lý nhân khẩu và biến động cư trú `UC-03` theo Luật Cư trú 2020 và quy tắc duy nhất CCCD toàn cục, thu tiền gạch nợ kèm in phiếu thu PDF `UC-04` theo Thông tư 02/2016/TT-BXD cùng khóa lạc quan `@Version`, ghi nhận đóng góp tự nguyện `UC-12` theo Nghị định 93/2021/NĐ-CP và báo cáo quỹ tự nguyện công khai `UC-05` theo Nghị định 13/2023/NĐ-CP. Toàn bộ 12 Use Case còn lại gồm `UC-01`, `UC-09` và mười Use Case bổ sung cùng bảng tổng hợp 567 ca trên đủ 16 Use Case được trình bày tại Phụ lục \ref{sec:pl-c}. Kết quả mong đợi dưới đây được trích xuất từ đặc tả tại Chương \ref{sec:ch4}, đồng thời ghi nhận đầy đủ cả những ca từng không đạt ở các đợt UAT trước khi khắc phục.
 
 #### Bộ test case cho UC-03: Thêm mới nhân khẩu và quản lý biến động cư trú
 
-Bộ ca kiểm thử cho `UC-03` xác minh tuân thủ Luật Cư trú 2020, quét trùng lặp CCCD toàn cục và bảo vệ ràng buộc chủ hộ, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-03} và Bảng \ref{tbl:ch8-nhanh-uc-03}.
+Bộ ca kiểm thử cho `UC-03` xác minh tuân thủ Luật Cư trú 2020, quét trùng lặp CCCD toàn cục và bảo vệ ràng buộc chủ hộ, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-03} (cột Căn cứ ánh xạ trực tiếp tới từng nhánh đặc tả).
 
 : Test case của use case UC-03 {#tbl:ch8-tc-uc-03}
 
@@ -134,47 +101,9 @@ Bộ ca kiểm thử cho `UC-03` xác minh tuân thủ Luật Cư trú 2020, qu�
 | `TC-03-09`, Tái sử dụng | `UC-03` nhánh `6b`, `US-002` | Đã có hồ sơ cá nhân trong danh mục dùng chung nhưng chưa cư trú tại hộ nào. | Thêm nhân khẩu vào `P.601` nhập số CCCD khớp hồ sơ cá nhân đó. | Tái sử dụng bản ghi cá nhân có sẵn, cập nhật thông tin và liên kết nhân khẩu vào hộ của `P.601`. | Đạt (23/12/2026) |
 | `TC-03-10`, Toàn vẹn | `UC-03` nhánh `6c`, `6d`, `US-002` AC 3 | Hồ sơ Trần Lan Mẫu đang giữ quan hệ Chủ hộ tại `P.601`; một nhân khẩu khác gắn tài khoản hệ thống. | Thử đổi quan hệ Chủ hộ sang Vợ/Chồng, gán Chủ hộ cho nhân khẩu mới, hoặc xóa trống CCCD/SĐT của chủ hộ và email của người có tài khoản. | Chặn mọi thao tác vi phạm, bảo toàn ràng buộc chủ hộ và toàn vẹn liên bảng tài khoản. | Đạt (23/12/2026) |
 
-: Ánh xạ độ phủ nhánh đặc tả của UC-03 {#tbl:ch8-nhanh-uc-03}
-
-| Nhánh trong đặc tả | Test case |
-|---|---|
-| Luồng chính (Bước 1 đến Bước 8) | `TC-03-01` |
-| Nhánh `1a` (Đổi riêng trạng thái cư trú) | `TC-03-02` |
-| Nhánh `2a` (Không đủ quyền hoặc nhân khẩu không tồn tại) | `TC-03-03` |
-| Nhánh `4a` (Sai định dạng CCCD, SĐT, email hoặc ngày ở tương lai) | `TC-03-04` |
-| Nhánh `4b` (Thiếu hoặc ngược khoảng ngày Tạm trú, Tạm vắng) | `TC-03-05` |
-| Nhánh `5a` (Căn hộ chưa có hộ đang hoạt động) | `TC-03-06` |
-| Nhánh `5b` (Đổi căn hộ trực tiếp khi cập nhật nhân khẩu) | `TC-03-07` |
-| Nhánh `6a` (Trùng CCCD toàn cục trong cùng hộ hoặc khác căn) | `TC-03-08` |
-| Nhánh `6b` (Tái sử dụng hồ sơ cá nhân chưa cư trú tại hộ nào) | `TC-03-09` |
-| Nhánh `6c`, `6d` (Bảo vệ quan hệ Chủ hộ và trường bắt buộc liên bảng) | `TC-03-10` |
-
-#### Bộ test case cho UC-09: Cấu hình biểu phí bắt buộc
-
-Bộ ca kiểm thử cho `UC-09` xác minh việc áp dụng khung đơn giá theo Thông tư 02/2016/TT-BXD (`QT-01`), tính duy nhất của mã biểu phí và kiểm soát phân quyền, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-09} và ánh xạ nhánh tại Bảng \ref{tbl:ch8-nhanh-uc-09}.
-
-: Test case của use case UC-09 {#tbl:ch8-tc-uc-09}
-
-| Mã, loại | Căn cứ | Điều kiện ban đầu | Các bước và dữ liệu | Kết quả mong đợi | Kết quả lần chạy cuối |
-|---|---|---|---|---|---|
-| `TC-09-01`, Hợp lệ | `UC-09` luồng chính, `US-005` AC 1, `QT-01` | Đăng nhập Quản trị viên BQT hoặc Kế toán BQT; mã `FEE-SVC-UAT` chưa tồn tại. | Tạo biểu phí dịch vụ `fee-svc-uat` đơn giá 2,500.00 VNĐ/m²/tháng, cập nhật lên 16,500.00 VNĐ/m²/tháng; tạo phí quản lý 7,000.00 VNĐ/m²/tháng; bật rồi tắt trạng thái áp dụng. | Chuẩn hóa mã thành `FEE-SVC-UAT`, lưu đơn giá hợp lệ ở các mốc biên, khóa sửa mã biểu phí khi cập nhật và ghi đầy đủ nhật ký kiểm toán. | Đạt (23/12/2026) |
-| `TC-09-02`, Bảo mật | `UC-09` nhánh `2a`, `NFR-02` | Đăng nhập tài khoản Thủ quỹ (`thuquy`) hoặc tài khoản bị vô hiệu hóa. | Truy cập danh mục biểu phí bắt buộc và gửi yêu cầu tạo hoặc sửa biểu phí. | Chặn truy cập với mã HTTP 403 trên trang tiếng Việt và không thay đổi dữ liệu biểu phí. | Đạt (23/12/2026) |
-| `TC-09-03`, Biên lỗi | `UC-09` nhánh `4a`, `US-005` AC 2, `QT-01` | Đang mở biểu mẫu cấu hình biểu phí dịch vụ bắt buộc. | Nhập lần lượt các đơn giá `2,499.99`, `16,500.01`, `0`, `-1,000` và `5,000.123` (quá 2 chữ số thập phân); nhấn Lưu. | Chặn lưu, thông báo phí dịch vụ phải từ 2,500 đến 16,500 VNĐ/m²/tháng và tối đa 2 chữ số thập phân. | Đạt (23/12/2026) |
-| `TC-09-04`, Biên lỗi | `UC-09` nhánh `4b`, `US-005` AC 2, `QT-01` | Đang mở biểu mẫu cấu hình biểu phí quản lý bắt buộc. | Nhập đơn giá `6,999.99` VNĐ/m²/tháng và nhấn Lưu. | Chặn lưu và thông báo phí quản lý tối thiểu là 7,000 VNĐ/m²/tháng. | Đạt (23/12/2026) |
-| `TC-09-05`, Ngoại lệ | `UC-09` bước 4–5, `US-005` AC 1, `NFR-03` | Biểu phí `FEE-SVC` đã tồn tại; một phiên khác vừa cập nhật biểu phí trước đó. | Tạo mới trùng mã `fee-svc`, và thử cập nhật biểu phí bằng mã phiên bản (`revision`) cũ. | Chặn lưu do trùng mã biểu phí và từ chối ghi đè dữ liệu từ phiên lỗi thời. | Đạt (23/12/2026) |
-
-: Ánh xạ độ phủ nhánh đặc tả của UC-09 {#tbl:ch8-nhanh-uc-09}
-
-| Nhánh trong đặc tả | Test case |
-|---|---|
-| Luồng chính (Bước 1 đến Bước 5) | `TC-09-01`, `TC-09-05` |
-| Nhánh `2a` (Không có quyền cấu hình biểu phí) | `TC-09-02` |
-| Nhánh `4a` (Phí dịch vụ ngoài dải 2,500 đến 16,500 VNĐ/m²/tháng) | `TC-09-03` |
-| Nhánh `4b` (Phí quản lý dưới 7,000 VNĐ/m²/tháng) | `TC-09-04` |
-
 #### Bộ test case cho UC-04: Thu tiền, gạch nợ hóa đơn bắt buộc và in phiếu thu PDF
 
-Bộ ca kiểm thử cho `UC-04` tập trung vào tính nguyên tử giao dịch, chống gạch nợ trùng bằng khóa lạc quan `@Version`, tách biệt biên lai theo Nghị định 93/2021/NĐ-CP và kết xuất phiếu thu PDF tiếng Việt, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-04} và Bảng \ref{tbl:ch8-nhanh-uc-04}.
+Bộ ca kiểm thử cho `UC-04` tập trung vào tính nguyên tử giao dịch, chống gạch nợ trùng bằng khóa lạc quan `@Version`, tách biệt biên lai theo Nghị định 93/2021/NĐ-CP và kết xuất phiếu thu PDF tiếng Việt, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-04} (cột Căn cứ ánh xạ trực tiếp tới từng nhánh đặc tả).
 
 : Test case của use case UC-04 {#tbl:ch8-tc-uc-04}
 
@@ -190,23 +119,9 @@ Bộ ca kiểm thử cho `UC-04` tập trung vào tính nguyên tử giao dịch
 | `TC-04-08`, Bất biến XOR | `UC-04` nhánh `8a`, `QT-05`, `NFR-02`, NĐ 93/2021 | Tồn tại phiếu xác nhận quỹ tự nguyện `REC-FUND-3` và mã phiếu không tồn tại. | Gọi tải PDF phiếu thu bắt buộc bằng mã của phiếu quỹ tự nguyện `REC-FUND-3` và mã không tồn tại. | Chặn truy cập chéo loại biên lai với mã HTTP 404, không kết xuất tệp. | Đạt (23/12/2026) |
 | `TC-04-09`, Sự cố PDF | `UC-04` nhánh `8b`, `US-007` | Hóa đơn đã gạch nợ và phiếu thu đã lưu thành công; mô phỏng lỗi khi dựng PDF. | Kích hoạt lỗi kỹ thuật trong tầng dựng tệp PDF khi tải biên lai. | Báo lỗi tạo PDF để cho phép tải lại; dữ liệu gạch nợ và phiếu thu trong cơ sở dữ liệu vẫn bảo toàn nguyên vẹn. | Đạt trên mô phỏng Mockito (23/12/2026); nhánh lỗi thiếu phông chữ trong JAR chưa thử thủ công |
 
-: Ánh xạ độ phủ nhánh đặc tả của UC-04 {#tbl:ch8-nhanh-uc-04}
-
-| Nhánh trong đặc tả | Test case |
-|---|---|
-| Luồng chính (Bước 1 đến Bước 8) | `TC-04-01` |
-| Nhánh `1a` (Từ khóa tìm kiếm trống hoặc không khớp) | `TC-04-02` |
-| Nhánh `2a` (Tài khoản không đủ quyền quầy thu hoặc bị khóa) | `TC-04-03` |
-| Nhánh `4a` (Thiếu hoặc sai định dạng người nộp, hình thức, phiên bản) | `TC-04-04` |
-| Nhánh `5a` (Mã hóa đơn không tồn tại) | `TC-04-05` |
-| Nhánh `5b` (Xung đột khóa lạc quan `@Version` hoặc hóa đơn đã nộp) | `TC-04-06` |
-| Nhánh `6a` (Lỗi ghi phiếu thu hoặc nhật ký khiến giao dịch hoàn tác) | `TC-04-07` |
-| Nhánh `8a` (Mã phiếu không tồn tại hoặc gọi chéo phiếu quỹ tự nguyện) | `TC-04-08` |
-| Nhánh `8b` (Sự cố kỹ thuật khi kết xuất PDF không làm mất dữ liệu gạch nợ) | `TC-04-09` |
-
 #### Bộ test case cho UC-12: Ghi nhận đóng góp tự nguyện và xuất phiếu xác nhận
 
-Bộ ca kiểm thử cho `UC-12` xác minh trực tiếp bất biến tách biệt quỹ tự nguyện theo Nghị định 93/2021/NĐ-CP (`QT-04`, `QT-05`), gồm khả năng chấp nhận mức 0 VNĐ không nhân diện tích và cấp phiếu xác nhận PDF độc lập, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-12} và Bảng \ref{tbl:ch8-nhanh-uc-12}.
+Bộ ca kiểm thử cho `UC-12` xác minh trực tiếp bất biến tách biệt quỹ tự nguyện theo Nghị định 93/2021/NĐ-CP (`QT-04`, `QT-05`), gồm khả năng chấp nhận mức 0 VNĐ không nhân diện tích và cấp phiếu xác nhận PDF độc lập, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-12} (cột Căn cứ ánh xạ trực tiếp tới từng nhánh đặc tả).
 
 : Test case của use case UC-12 {#tbl:ch8-tc-uc-12}
 
@@ -218,18 +133,9 @@ Bộ ca kiểm thử cho `UC-12` xác minh trực tiếp bất biến tách bi�
 | `TC-12-04`, Bất biến NĐ 93 | `UC-12` nhánh `3c`, `US-009` AC 1, `QT-05` | Căn `P.602` và căn Penthouse 220 m² đang có sẵn; đợt vận động đang mở. | Ghi nhận mức đóng góp `0` VNĐ (`0.00` VNĐ) cho `P.602` bằng Tiền mặt và kiểm tra lại Báo cáo nợ phí bắt buộc `UC-06`. | Chấp nhận giá trị 0 VNĐ không nhân diện tích m², cấp phiếu xác nhận riêng `REC-FUND-4` và tuyệt đối không phát sinh nợ phí hay phạt trên `UC-06`. | Đạt cả H2 và PostgreSQL thật (23/12/2026) |
 | `TC-12-05`, Nguyên tử & XOR | `UC-12` bước 4–5, `QT-05`, `NFR-03` | Tồn tại phiếu `REC-INV-2` thuộc phí bắt buộc; mô phỏng lỗi cơ sở dữ liệu khi ghi biên lai quỹ. | Gọi tải PDF quỹ tự nguyện bằng mã `REC-INV-2`, và kích hoạt lỗi lưu biên lai khi ghi nhận đóng góp. | Chặn truy cập chéo loại phiếu với mã HTTP 404; khi lưu biên lai gặp lỗi thì toàn bộ giao dịch ghi nhận đóng góp bị hoàn tác. | Đạt (23/12/2026) |
 
-: Ánh xạ độ phủ nhánh đặc tả của UC-12 {#tbl:ch8-nhanh-uc-12}
-
-| Nhánh trong đặc tả | Test case |
-|---|---|
-| Luồng chính (Bước 1 đến Bước 5) | `TC-12-01`, `TC-12-05` |
-| Nhánh `3a` (Đợt đã đóng hoặc căn hộ không hợp lệ) | `TC-12-02` |
-| Nhánh `3b` (Số tiền đóng góp âm hoặc vượt định dạng) | `TC-12-03` |
-| Nhánh `3c` (Số tiền đóng góp bằng 0 VNĐ không phát sinh nợ) | `TC-12-04` |
-
 #### Bộ test case cho UC-05: Tổng hợp và xuất báo cáo quỹ tự nguyện công khai
 
-Bộ ca kiểm thử cho `UC-05` tập trung vào Chế độ công khai sảnh theo Nghị định 13/2023/NĐ-CP và nguyên tắc ẩn hộ đóng góp 0 VNĐ theo Nghị định 93/2021/NĐ-CP trên cả ba đầu ra HTML, Excel và PDF, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-05} và Bảng \ref{tbl:ch8-nhanh-uc-05}.
+Bộ ca kiểm thử cho `UC-05` tập trung vào Chế độ công khai sảnh theo Nghị định 13/2023/NĐ-CP và nguyên tắc ẩn hộ đóng góp 0 VNĐ theo Nghị định 93/2021/NĐ-CP trên cả ba đầu ra HTML, Excel và PDF, được trình bày tại Bảng \ref{tbl:ch8-tc-uc-05} (cột Căn cứ ánh xạ trực tiếp tới từng nhánh đặc tả).
 
 : Test case của use case UC-05 {#tbl:ch8-tc-uc-05}
 
@@ -243,19 +149,6 @@ Bộ ca kiểm thử cho `UC-05` tập trung vào Chế độ công khai sảnh 
 | `TC-05-06`, Biên rỗng | `UC-05` nhánh `5a`, `US-010` | Bộ lọc không có giao dịch nào khớp hoặc hệ thống chưa có căn hộ. | Lọc theo khoảng tầng không có giao dịch đóng góp và kiểm tra chỉ số tỷ lệ. | Hiển thị tổng tiền 0 VNĐ, tỷ lệ tham gia 0.00% (không lỗi chia cho 0) và thông báo không có dữ liệu phù hợp. | Đạt (23/12/2026) |
 | `TC-05-07`, Quyền riêng tư | `UC-05` nhánh `6a`, `US-010` AC 3, `QT-05`, `QT-08` | Có dữ liệu đóng góp gồm CCCD, SĐT, ghi chú nhạy cảm, hộ `MOVED_OUT`, căn trống và giao dịch 0 VNĐ; kiểm tra cả tập 45 dòng đa trang. | Bật Chế độ công khai sảnh (`publicMode=true`), kiểm tra HTML, giải nén tệp Excel và quét toàn bộ trang của tệp PDF. | Ẩn hoàn toàn CCCD, SĐT, hình thức nộp, mã biên lai và dòng 0 VNĐ ngay từ tầng dịch vụ; rút gọn còn 5 cột công khai; PDF có 2 ô chữ ký Tổ dân phố và BQT; phản hồi gắn `Cache-Control: no-store`. | Đạt (23/12/2026) |
 | `TC-05-08`, Ngoại lệ xuất | `UC-05` nhánh `7a`, `7b`, `US-010` | Gửi yêu cầu xuất Excel/PDF kèm tham số tầng sai biên (`minFloor=15, maxFloor=6`), và mô phỏng lỗi kết xuất IO/PDF. | Kiểm tra phản hồi xuất tệp khi bộ lọc sai và khi thư viện xuất tệp phát sinh ngoại lệ. | Từ chối tạo tệp khi tham số sai; thông báo lỗi kỹ thuật khi kết xuất thất bại mà không ảnh hưởng dữ liệu gốc. | Đạt (23/12/2026) |
-
-: Ánh xạ độ phủ nhánh đặc tả của UC-05 {#tbl:ch8-nhanh-uc-05}
-
-| Nhánh trong đặc tả | Test case |
-|---|---|
-| Luồng chính (Bước 1 đến Bước 7) | `TC-05-01` |
-| Nhánh `2a` (Không đủ quyền hoặc tài khoản bị khóa) | `TC-05-02` |
-| Nhánh `4a` (Ngày bắt đầu lớn hơn ngày kết thúc) | `TC-05-03` |
-| Nhánh `4b` (Khoảng tầng ngoài 1–30 hoặc tầng bắt đầu lớn hơn tầng kết thúc) | `TC-05-04` |
-| Nhánh `4c` (Mã đợt vận động không tồn tại) | `TC-05-05` |
-| Nhánh `5a` (Không có giao dịch khớp hoặc chưa có căn hộ) | `TC-05-06` |
-| Nhánh `6a` (Bật Chế độ công khai sảnh che dữ liệu cá nhân và ẩn 0 VNĐ) | `TC-05-07` |
-| Nhánh `7a`, `7b` (Tham số xuất tệp sai biên hoặc sự cố kỹ thuật khi kết xuất) | `TC-05-08` |
 
 ### Kịch bản kiểm thử
 

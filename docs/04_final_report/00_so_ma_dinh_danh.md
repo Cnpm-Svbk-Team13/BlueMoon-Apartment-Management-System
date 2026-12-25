@@ -206,7 +206,7 @@
 
 | Mã | Tên ngắn | Nguồn | Người phụ trách |
 |---|---|---|---|
-| TC-01-01 – TC-01-10 | Bộ 10 test case của `UC-01` Thêm mới và cập nhật thông tin căn hộ | Ch8 (`08_kiem_thu.md`) | Huy |
+| TC-01-01 – TC-01-10 | Bộ 10 test case của `UC-01` Thêm mới và cập nhật thông tin căn hộ | PL C (`pl_c_test_case_huy.md`) | Huy |
 | TC-02-01 – TC-02-11 | Bộ 11 test case của `UC-02` Gán và thay đổi chủ hộ của căn hộ | PL C (`pl_c_test_case_huy.md`) | Huy |
 | TC-03-01 – TC-03-10 | Bộ 10 test case của `UC-03` Thêm mới nhân khẩu và quản lý biến động cư trú | Ch8 (`08_kiem_thu.md`) | Huy |
 | TC-04-01 – TC-04-09 | Bộ 9 test case của `UC-04` Thu tiền, gạch nợ hóa đơn bắt buộc và in phiếu thu PDF | Ch8 (`08_kiem_thu.md`) | Huy |
@@ -214,7 +214,7 @@
 | TC-06-01 – TC-06-08 | Bộ 8 test case của `UC-06` Tra cứu lịch sử thanh toán và xuất báo cáo nợ phí bắt buộc | PL C (`pl_c_test_case_huy.md`) | Huy |
 | TC-07-01 – TC-07-06 | Bộ 6 test case của `UC-07` Quản lý tài khoản Ban Quản trị | PL C (`pl_c_test_case_huy.md`) | Huy |
 | TC-08-01 – TC-08-05 | Bộ 5 test case của `UC-08` Xuất báo cáo cư dân | PL C (`pl_c_test_case_huy.md`) | Huy |
-| TC-09-01 – TC-09-05 | Bộ 5 test case của `UC-09` Cấu hình biểu phí bắt buộc | Ch8 (`08_kiem_thu.md`) | Huy |
+| TC-09-01 – TC-09-05 | Bộ 5 test case của `UC-09` Cấu hình biểu phí bắt buộc | PL C (`pl_c_test_case_huy.md`) | Huy |
 | TC-10-01 – TC-10-07 | Bộ 7 test case của `UC-10` Lập hóa đơn phí bắt buộc theo tháng | PL C (`pl_c_test_case_huy.md`) | Huy |
 | TC-11-01 – TC-11-06 | Bộ 6 test case của `UC-11` Quản lý đợt vận động tự nguyện | PL C (`pl_c_test_case_huy.md`) | Huy |
 | TC-12-01 – TC-12-05 | Bộ 5 test case của `UC-12` Ghi nhận đóng góp tự nguyện và xuất phiếu xác nhận | Ch8 (`08_kiem_thu.md`) | Huy |

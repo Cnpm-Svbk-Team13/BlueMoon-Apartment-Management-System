@@ -235,8 +235,19 @@ function Table(tbl)
   tbl = pandoc.walk_block(tbl, { Code = make_code_breakable })
 
   -- Apply table typography wrapper based on column count
+  local input_file = (PANDOC_STATE and PANDOC_STATE.input_files and PANDOC_STATE.input_files[1]) or ""
+  local is_pl_a_member = (input_file:match("pl_a_0[1-5]_") ~= nil)
+    or (tbl.identifier and tbl.identifier:match("^tbl:pl%-a%-nhat%-ky%-") ~= nil)
+
   if ncols >= 8 then
-    if total_body_chars > 30 then
+    if is_pl_a_member then
+      -- PL A member logs (pl_a_01..05) share one continuous landscape block across files
+      return {
+        pandoc.RawBlock("latex", "{\\renewcommand{\\tablefontsize}{\\scriptsize}\\setlength{\\tabcolsep}{3pt}\\renewcommand{\\arraystretch}{1.04}"),
+        tbl,
+        pandoc.RawBlock("latex", "}")
+      }
+    elseif total_body_chars > 30 then
       return {
         pandoc.RawBlock("latex", "\\begin{landscape}\n{\\renewcommand{\\tablefontsize}{\\scriptsize}\\setlength{\\tabcolsep}{3pt}\\renewcommand{\\arraystretch}{1.04}"),
         tbl,

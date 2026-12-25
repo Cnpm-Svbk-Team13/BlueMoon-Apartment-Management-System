@@ -7,6 +7,10 @@ Hướng dẫn của template:
 Trạng thái: Chưa bắt đầu
 -->
 
+```{=latex}
+\begin{landscape}
+```
+
 ## Nhật ký sử dụng AI — Nguyễn Xuân Sơn
 
 : Nhật ký sử dụng AI (Nguyễn Xuân Sơn) {#tbl:pl-a-nhat-ky-son}

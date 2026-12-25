@@ -12,8 +12,6 @@ Trạng thái: Chờ rà soát
 
 ## Nhật ký sử dụng AI — Nguyễn Hợp Huy
 
-### Bảng A.1 — Các lần sử dụng AI có ảnh hưởng tới sản phẩm
-
 : Nhật ký sử dụng AI (Nguyễn Hợp Huy) {#tbl:pl-a-nhat-ky-huy}
 
 | Mã, ngày, thành viên | Công đoạn, sản phẩm | Công cụ, mô hình | Mục đích | Prompt chính | Kết quả AI tạo ra | Giữ, sửa, bỏ và lý do | Cách kiểm chứng | Mức AI, minh chứng |
@@ -26,3 +24,7 @@ Trạng thái: Chờ rà soát
 | `AI-086`, 17/12/2026 và 18/12/2026, Nguyễn Hợp Huy | Cài đặt mã kiểm thử gạch nợ, RBAC Thủ quỹ, cạnh tranh `@Version` PostgreSQL và sửa fixture (`#P28`, `#P30`, `US-007`) | Antigravity Gemini | Viết kiểm thử quầy thu, khóa lạc quan `@Version` qua `CyclicBarrier` trên PostgreSQL thật, xuất phiếu thu PDF và cập nhật fixture sau đổi lược đồ | Sinh mã `PaymentServiceTest`, `CashierControllerTest`, `ReceiptPdfServiceTest` và kiểm thử đua 2 luồng gạch nợ trên PostgreSQL thật | Sinh phần lớn mã kiểm thử đơn vị, MockMvc và lớp cạnh tranh `PaymentConcurrencyPostgresTest` | Giữ phần lớn cấu trúc `CyclicBarrier` và kiểm chứng quyền `bluemoon_app`; phát hiện và sửa lỗi khởi tạo biên lai quỹ tự nguyện trong `CashierControllerTest` vi phạm khóa ngoại sau khi `#P30` hợp nhất | Chạy `PaymentConcurrencyPostgresTest` đạt 4/4 trên PostgreSQL thật và tổng 73/73 ca nhóm quầy thu, phiếu thu | 3, commits `39e0e6a`, `56c732b` |
 | `AI-087`, 21/12/2026, Nguyễn Hợp Huy | Cài đặt mã kiểm thử bất biến Quỹ tự nguyện 0 VNĐ và Chế độ công khai sảnh (`#P37`, `US-008` đến `US-011`) | Antigravity Gemini | Viết mã kiểm thử chứng minh đóng góp 0 VNĐ không phát sinh nợ, ẩn dữ liệu cá nhân đa trang, chống tiêm công thức Excel và lọc tham số `null` trên PostgreSQL | Sinh mã `FundContributionServiceTest`, `CampaignFundServiceTest`, `FinancialReportServiceTest`, `VoluntaryFundInvariantTest` và `VoluntaryFundPostgresTest` | Sinh phần lớn mã kiểm thử đơn vị, liên dịch vụ và kiểm thử PostgreSQL cho phân hệ quỹ và thống kê | Giữ phần lớn các ca kiểm thử bất biến; rà soát bổ sung tập dữ liệu quét PDF đa trang, hộ `MOVED_OUT`, ký tự đại diện `%`, `_` và chuỗi tiêm công thức `=`, `+`, `-`, `@` | Chạy nhóm kiểm thử dịch vụ và bất biến Sprint 4 đạt 100%, gồm 2/2 ca `VoluntaryFundPostgresTest` trên PostgreSQL thật | 3, commit `0684d6e` |
 | `AI-088`, 23/12/2026, Nguyễn Hợp Huy | Cài đặt mã Controller Test Chặng 3 và đồng bộ mã kiểm thử sau hợp nhất `main` (`#P38`) | Antigravity Gemini | Hoàn thiện mã kiểm thử `FundControllerTest`, `ReportControllerTest` về RBAC, CSRF, Public Mode và cập nhật kiểm chứng khớp mã mới trên `main` | Sinh bộ kiểm thử MockMvc bảo mật, CSRF, xuất tệp Excel và PDF cho `FundControllerTest` và `ReportControllerTest` trên H2 | Sinh phần lớn mã nguồn `FundControllerTest` (44 ca) và `ReportControllerTest` (23 ca) | Giữ phần lớn ma trận kiểm thử RBAC và kiểm tra chống rò rỉ dữ liệu cá nhân; chạy lại sau khi hợp nhất `main` để sửa các assertion lệch hành vi mới và xác minh cổng chất lượng | Chạy `clean verify -Psprint1-quality` kèm `BLUEMOON_PG_TEST_URL` đạt 539/539 PASS trên 44 lớp và JaCoCo 93.10% | 3, commits `efa8756`, `a8264a2` |
+
+```{=latex}
+\end{landscape}
+```
