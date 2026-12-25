@@ -37,9 +37,9 @@ Bảng dưới đây liệt kê các chức năng đã được triển khai, k�
 | Quản lý chủ hộ và lịch sử | Hồ sơ chủ hộ và lịch sử thay đổi | Sơn và Đức Anh | `HouseholdHeadController`, `HouseholdHeadService` |
 | Quản lý cư dân | Danh sách, lọc, form, tài liệu, xuất báo cáo | Sơn và Đức Anh | `ResidentController`, `ResidentService`, template resident |
 | Cấu hình khoản thu | Danh sách, form, bật hoặc tắt khoản thu | Hoà và Đức Anh | `FeeTypeController`, `FeeTypeService`, template fee |
-| Tính phí tháng | Tạo bảng kê và xem hóa đơn theo kỳ | Hòa và Đức Anh | `BillingController`, `BillingService`, template invoice |
-| Thu phí tại quầy | Tra cứu nợ, gạch nợ, phiếu thu PDF | Sơn và Đức Anh | `CashierController`, `PaymentService`, `ReceiptPdfService` |
-| Quản lý quỹ tự nguyện | Đợt vận động, đóng góp tại quầy, receipt riêng | Hòa và Đức Anh | `FundController`, `CampaignFundService`, `FundContributionService` |
+| Tính phí tháng | Tạo bảng kê và xem hóa đơn theo kỳ | Hoà và Đức Anh | `BillingController`, `BillingService`, template invoice |
+| Thu phí tại quầy | Tra cứu nợ, gạch nợ, phiếu thu PDF | Hoà và Đức Anh | `CashierController`, `PaymentService`, `ReceiptPdfService` |
+| Quản lý quỹ tự nguyện | Đợt vận động, đóng góp tại quầy, receipt riêng | Hoà và Đức Anh | `FundController`, `CampaignFundService`, `FundContributionService` |
 | Báo cáo công nợ và quỹ | Lọc, xem, xuất Excel/PDF và chế độ công khai | Sơn và Đức Anh | `ReportController`, `FinancialReportService`, template report |
 
 ### Cấu hình khoản thu bắt buộc

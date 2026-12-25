@@ -10,7 +10,7 @@ Hướng dẫn của template:
   - Nội dung lấy từ phiên bản nộp; không chép mã nguồn dài vào báo cáo.
 -->
 
-# Xây dựng phần mềm {#sec:ch7}
+# XÂY DỰNG PHẦN MỀM {#sec:ch7}
 
 ## Công cụ và thư viện
 
