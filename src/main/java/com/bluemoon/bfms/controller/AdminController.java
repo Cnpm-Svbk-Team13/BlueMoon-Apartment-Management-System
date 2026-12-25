@@ -225,6 +225,12 @@ public class AdminController {
             model.addAttribute("errorMessage", "Vui lòng kiểm tra lại mật khẩu mới.");
             return "admin/reset-password";
         }
+        if (!resetPasswordsMatch(form)) {
+            errors.rejectValue("confirmPassword", "mismatch", "Hai mật khẩu chưa khớp.");
+            populateTargetUser(id, actorId, model);
+            model.addAttribute("errorMessage", "Hai mật khẩu chưa khớp.");
+            return "admin/reset-password";
+        }
         try {
             userService.resetPassword(id, form.getNewPassword(), actorId, request.getRemoteAddr());
         } catch (IllegalArgumentException exception) {
@@ -235,6 +241,11 @@ public class AdminController {
         }
         redirect.addFlashAttribute("successMessage", "Cấp lại mật khẩu thành công.");
         return "redirect:/admin/users";
+    }
+
+    private boolean resetPasswordsMatch(ResetPasswordForm form) {
+        return form.getNewPassword() != null
+                && form.getNewPassword().equals(form.getConfirmPassword());
     }
 
     private void populateTargetUser(Long id, Long actorId, Model model) {

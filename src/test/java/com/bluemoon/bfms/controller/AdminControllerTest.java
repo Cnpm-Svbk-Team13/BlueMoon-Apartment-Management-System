@@ -20,7 +20,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -65,6 +68,7 @@ class AdminControllerTest {
     void preservesAccountIdWhenServiceRejectsPasswordReset() {
         ResetPasswordForm form = new ResetPasswordForm();
         form.setNewPassword("valid-password");
+        form.setConfirmPassword("valid-password");
         BeanPropertyBindingResult errors = new BeanPropertyBindingResult(form, "resetPasswordForm");
         ExtendedModelMap model = new ExtendedModelMap();
         doThrow(new IllegalArgumentException("Không tìm thấy tài khoản."))
@@ -76,6 +80,24 @@ class AdminControllerTest {
         assertEquals("admin/reset-password", view);
         assertEquals(502L, model.getAttribute("accountId"));
         assertTrue(errors.hasErrors());
+    }
+
+    @Test
+    void rejectsResetPasswordWhenConfirmationDoesNotMatch() {
+        ResetPasswordForm form = new ResetPasswordForm();
+        form.setNewPassword("Replacement@123");
+        form.setConfirmPassword("Different@123");
+        BeanPropertyBindingResult errors = new BeanPropertyBindingResult(form, "resetPasswordForm");
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        String view = controller.resetPassword(
+                502L, form, errors, principal, request, new RedirectAttributesModelMap(), model);
+
+        assertEquals("admin/reset-password", view);
+        assertEquals(502L, model.getAttribute("accountId"));
+        assertEquals("Hai mật khẩu chưa khớp.", model.getAttribute("errorMessage"));
+        assertTrue(errors.hasFieldErrors("confirmPassword"));
+        verify(userService, never()).resetPassword(any(), any(), any(), any());
     }
 
     @Test

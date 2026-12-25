@@ -346,9 +346,53 @@ class SecurityControllerTest {
     @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
     void adminCanResetAccountPassword() throws Exception {
         mvc.perform(post("/admin/users/502/reset-password").with(csrf())
-                        .param("newPassword", "Replacement@123"))
+                        .param("newPassword", "Replacement@123")
+                        .param("confirmPassword", "Replacement@123"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/users"));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void rejectsResetPasswordWhenConfirmPasswordIsMissing() throws Exception {
+        mvc.perform(post("/admin/users/502/reset-password").with(csrf())
+                        .param("newPassword", "Replacement@123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/reset-password"))
+                .andExpect(content().string(containsString("Vui lòng xác nhận mật khẩu mới.")));
+
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "Replacement@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "Password@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/apartments"));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void rejectsResetPasswordWhenConfirmPasswordDoesNotMatch() throws Exception {
+        mvc.perform(post("/admin/users/502/reset-password").with(csrf())
+                        .param("newPassword", "Replacement@123")
+                        .param("confirmPassword", "Different@123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/reset-password"))
+                .andExpect(content().string(containsString("Hai mật khẩu chưa khớp.")));
+
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "Replacement@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "Password@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/apartments"));
     }
 
     @Test
