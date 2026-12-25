@@ -121,16 +121,19 @@
 
 ## 6. Cách build PDF
 
-**Yêu cầu:** Pandoc ≥ 3.0 + MiKTeX (`xelatex`, `latexmk`). Các thành viên chỉ viết Markdown **không cần cài đặt gì**.
+**Yêu cầu:** Pandoc ≥ 3.0 + MiKTeX (`xelatex`). Các thành viên chỉ viết Markdown **không cần cài đặt gì**.
 
-Mở PowerShell tại gốc repo và chạy đúng 2 dòng:
+Mở PowerShell tại gốc repo và chạy:
 ```powershell
 cd docs\04_final_report
-.\build.ps1
+.\build.ps1          # Xuất báo cáo chính -> build/bao_cao.pdf
+.\build_guide.ps1    # Xuất tài liệu HDSD & Cài đặt độc lập -> build/huong_dan_cai_dat_va_su_dung.pdf
 ```
-Kết quả nằm tại `docs\04_final_report\build\bao_cao.pdf` (thư mục `build/` đã nằm trong `.gitignore`, không commit lên Git).
+- Báo cáo chính nằm tại `docs\04_final_report\build\bao_cao.pdf`.
+- Tài liệu Hướng dẫn Cài đặt & Sử dụng độc lập (tách từ Chương 9) có mã nguồn tại `docs/03_operations_and_guides/USER_GUIDE_V1.md` và bản PDF tại `docs\04_final_report\build\huong_dan_cai_dat_va_su_dung.pdf`.
+- Các tệp trung gian LaTeX trong `build/` (`*.aux`, `*.log`, `*.tex`, `*.synctex.gz`, `build/tex/`, `.sync_base/`) vẫn được `.gitignore` bỏ qua; riêng 2 tệp PDF (`build/bao_cao.pdf` và `build/huong_dan_cai_dat_va_su_dung.pdf`) được mở khóa để **1 người phụ trách build** push đồng bộ theo từng mốc cho cả nhóm xem trực tiếp trên GitHub (tránh nhiều người cùng commit PDF gây xung đột nhị phân).
 
-> **Cập nhật thông tin bìa (MSSV, Email, Lớp, Mã lớp):** Mở file `docs/04_final_report/latex/metadata.yaml` và điền vào các trường đang để trống `""`, sau đó chạy lại `.\build.ps1`.
+> **Cập nhật thông tin bìa (MSSV, Email, Lớp, Mã lớp):** Mở file `docs/04_final_report/latex/metadata.yaml` và điền vào các trường đang để trống `""`, sau đó chạy lại `.\build.ps1` (và `.\build_guide.ps1`).
 
 ---
 
