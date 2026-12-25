@@ -39,6 +39,8 @@ Mục này đặc tả các use case từ UC-07 đến UC-12 theo danh mục c�
 | 4a | Thiếu trường hoặc sai định dạng. | Thông báo trường cần sửa và giữ nguyên dữ liệu đã lưu. | Bước 3 |
 | 4b | Tên đăng nhập đã tồn tại. | Báo trùng và chặn lưu. | Bước 3 |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case quản lý tài khoản {#tbl:ch4-dau-vao-quan-ly-tai-khoan}
 
 | Nhóm dữ liệu | Trường và điều kiện |
@@ -70,6 +72,8 @@ Mục này đặc tả các use case từ UC-07 đến UC-12 theo danh mục c�
 | 2b | Bộ lọc sai, chẳng hạn tầng đầu lớn hơn tầng cuối. | Thông báo bộ lọc không hợp lệ. | Bước 1 |
 | 4a | Chọn PDF. | Dùng mẫu hành chính. Tiêu chí riêng của US-004 là dưới 3 giây. | Bước 5 |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case xuất báo cáo cư dân {#tbl:ch4-dau-vao-xuat-bao-cao-cu-dan}
 
 | Nhóm dữ liệu | Trường và điều kiện |
@@ -100,6 +104,8 @@ Mục này đặc tả các use case từ UC-07 đến UC-12 theo danh mục c�
 | 2a | Không có quyền cấu hình. | Từ chối thao tác. | Kết thúc |
 | 4a | Phí dịch vụ dưới 2,500 hoặc trên 16,500 VNĐ/m²/tháng. | Thông báo dải giá hợp lệ và chặn lưu. | Bước 3 |
 | 4b | Phí quản lý dưới 7,000 VNĐ/m²/tháng. | Thông báo mức tối thiểu và chặn lưu. | Bước 3 |
+
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
 
 : Dữ liệu đầu vào của use case cấu hình biểu phí bắt buộc {#tbl:ch4-dau-vao-cau-hinh-bieu-phi}
 
@@ -133,6 +139,8 @@ Mục này đặc tả các use case từ UC-07 đến UC-12 theo danh mục c�
 | 3b | Căn đã có hóa đơn cùng kỳ. | Không tạo thêm hóa đơn cho căn đó. | Xét căn tiếp theo |
 | 4a | Có lỗi khi ghi giao dịch lập bảng kê. | Hoàn tác giao dịch và báo thất bại. | Kết thúc |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case lập hóa đơn phí bắt buộc theo tháng {#tbl:ch4-dau-vao-lap-hoa-don-thang}
 
 | Nhóm dữ liệu | Trường và điều kiện |
@@ -164,6 +172,8 @@ Mục này đặc tả các use case từ UC-07 đến UC-12 theo danh mục c�
 | 4a | Tên trống hoặc ngày kết thúc trước ngày bắt đầu. | Báo lỗi tại trường liên quan và chặn lưu. | Bước 3 |
 | 5a | Đợt được chuyển sang Đã kết thúc. | Giữ lịch sử và loại đợt khỏi danh sách nhận đóng góp mới. | Kết thúc |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case quản lý đợt vận động tự nguyện {#tbl:ch4-dau-vao-quan-ly-dot-van-dong}
 
 | Nhóm dữ liệu | Trường và điều kiện |
@@ -194,6 +204,8 @@ Mục này đặc tả các use case từ UC-07 đến UC-12 theo danh mục c�
 | 3a | Đợt đã đóng hoặc căn hộ không hợp lệ. | Từ chối ghi nhận và yêu cầu chọn lại. | Bước 1 |
 | 3b | Số tiền âm. | Thông báo lỗi và chặn lưu. | Bước 2 |
 | 3c | Số tiền bằng 0 VNĐ. | Chấp nhận giá trị 0. Hộ không phát sinh nợ hay nghĩa vụ thu. | Bước 4 |
+
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
 
 : Dữ liệu đầu vào của use case ghi nhận đóng góp và xuất phiếu xác nhận {#tbl:ch4-dau-vao-ghi-nhan-dong-gop}
 

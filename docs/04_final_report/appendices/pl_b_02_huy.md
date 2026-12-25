@@ -54,6 +54,8 @@ Bảng \ref{tbl:pl-b-uc-cap-nhat-ho-so-chu-ho} và Bảng \ref{tbl:pl-b-dau-vao-
 | 6b | Dữ liệu sau khi cắt khoảng trắng thừa và chuẩn hóa email chữ thường hoàn toàn giống bản chụp trước khi sửa. | Bỏ qua ghi lịch sử chủ hộ và nhật ký kiểm toán để tránh bản ghi dư thừa, hoàn tất giao dịch và quay về trang chi tiết chủ hộ. | Bước 8 |
 | 7a | Chủ hộ đang gắn tài khoản hệ thống nhưng email bị xóa rỗng hoặc trùng email tài khoản khác, hoặc phát sinh lỗi cơ sở dữ liệu hay giao dịch. | Bắt lỗi ràng buộc cơ sở dữ liệu hoặc lỗi giao dịch, hoàn tác toàn bộ thay đổi trên hồ sơ cá nhân, lịch sử và nhật ký, đồng thời hiển thị thông báo không thể lưu thay đổi chủ hộ. | Bước 3 |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case UC-B01 {#tbl:pl-b-dau-vao-cap-nhat-ho-so-chu-ho}
 
 | STT | Trường dữ liệu | Mô tả | Bắt buộc | Điều kiện hợp lệ | Ví dụ |
@@ -104,6 +106,8 @@ Luồng tải lên, xem trước trực tiếp và tải xuống tệp ảnh ho�
 | 8a | Yêu cầu xem trước hoặc tải xuống gửi mã tài liệu không tồn tại hoặc thuộc về một nhân khẩu khác. | Chặn truy cập chéo trái phép giữa các hồ sơ và báo lỗi không tìm thấy tệp đính kèm yêu cầu. | Kết thúc use case |
 | 8b | Metadata tài liệu còn trong cơ sở dữ liệu nhưng tệp vật lý trên máy chủ bị thiếu, không đọc được hoặc tên tệp lưu trữ vi phạm quy tắc đường dẫn an toàn. | Từ chối phục vụ tệp và thông báo tệp đính kèm không còn tồn tại trên máy chủ hoặc đường dẫn không hợp lệ. | Kết thúc use case |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case UC-B02 {#tbl:pl-b-dau-vao-giay-to-dinh-kem-nhan-khau}
 
 | STT | Trường dữ liệu | Mô tả | Bắt buộc | Điều kiện hợp lệ | Ví dụ |
@@ -147,6 +151,8 @@ Nghiệp vụ lọc đa tiêu chí, tìm kiếm nhanh, tự động tính tuổi
 | 5a | Tầng bắt đầu lớn hơn tầng kết thúc khi tác nhân nhập cả hai đầu mút khoảng tầng. | Chặn truy vấn tại tầng dịch vụ, trả danh sách kết quả rỗng và hiển thị cảnh báo dữ liệu lọc không hợp lệ. | Bước 3 |
 | 6a | Không có nhân khẩu nào thỏa mãn tổ hợp điều kiện lọc đã nhập. | Bỏ qua truy vấn đếm giấy tờ theo lô, hiển thị tổng số 0 nhân khẩu và màn hình trạng thái rỗng kèm tùy chọn xem tất cả nhân khẩu. | Bước 3 |
 | 7a | Hồ sơ nhân khẩu chưa khai báo ngày sinh hoặc có ngày sinh lớn hơn ngày hiện tại. | Hiển thị ký hiệu trống cho cột số tuổi và tự động gán nhóm tuổi Chưa rõ mà không làm gián đoạn việc hiển thị danh sách. | Kết thúc use case |
+
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
 
 : Dữ liệu đầu vào của use case UC-B03 {#tbl:pl-b-dau-vao-tra-cuu-loc-nhan-khau}
 

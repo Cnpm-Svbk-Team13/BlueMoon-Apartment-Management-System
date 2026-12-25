@@ -53,6 +53,8 @@ Bảng \ref{tbl:ch4-uc-them-sua-can-ho} và Bảng \ref{tbl:ch4-dau-vao-them-sua
 | 6a | Hai phiên làm việc lưu cùng một mã căn đồng thời gây vi phạm ràng buộc duy nhất dưới cơ sở dữ liệu. | Bắt lỗi ràng buộc duy nhất, hoàn tác giao dịch và hiển thị thông báo trùng mã căn hộ. | Bước 3 |
 | 6b | Phát sinh lỗi kết nối hoặc lưu trữ cơ sở dữ liệu khi ghi căn hộ hoặc nhật ký kiểm toán. | Hoàn tác toàn bộ giao dịch để bảo đảm căn hộ và nhật ký không lệch nhau, hiển thị thông báo lưu thất bại. | Bước 3 |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case UC-01 {#tbl:ch4-dau-vao-them-sua-can-ho}
 
 | STT | Trường dữ liệu | Mô tả | Bắt buộc | Điều kiện hợp lệ | Ví dụ |
@@ -103,6 +105,8 @@ Nghiệp vụ gắn mỗi căn hộ với tối đa một hộ gia đình đang 
 | 7c | Người được chọn đang có hồ sơ cư trú tại một hộ gia đình khác. | Chặn gán chủ hộ để bảo đảm một cá nhân không cư trú đồng thời tại hai hộ khác nhau. | Bước 5 |
 | 7d | Thay chủ hộ nhưng chủ hộ cũ đang cư trú tại hộ mà tác nhân chưa chọn quan hệ thay thế hoặc vẫn giữ quan hệ Chủ hộ. | Chặn lưu và yêu cầu chọn mối quan hệ mới khác Chủ hộ cho chủ hộ cũ. | Bước 5 |
 | 8a | Phát sinh lỗi cơ sở dữ liệu hoặc lỗi giao dịch trong quá trình ghi hộ, lịch sử hay nhật ký. | Hoàn tác toàn bộ giao dịch để bảo toàn tính nhất quán liên bảng và hiển thị thông báo lưu thất bại. | Bước 5 |
+
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
 
 : Dữ liệu đầu vào của use case UC-02 {#tbl:ch4-dau-vao-gan-thay-chu-ho}
 
@@ -156,6 +160,8 @@ Quản lý nhân khẩu thực tế tại từng căn hộ và theo dõi biến 
 | 6b | Khi thêm mới, số CCCD khớp hồ sơ cá nhân có sẵn nhưng người đó chưa cư trú tại hộ nào. | Kiểm tra ràng buộc quan hệ và tài khoản, tái sử dụng và cập nhật hồ sơ cá nhân đó rồi tạo liên kết nhân khẩu vào hộ hiện tại. | Bước 7 |
 | 6c | Gán quan hệ Chủ hộ cho người không phải chủ hộ, hoặc đổi quan hệ của người đang là chủ hộ sang giá trị khác. | Từ chối lưu và hướng dẫn sử dụng chức năng gán hoặc thay đổi chủ hộ riêng biệt. | Bước 3 |
 | 6d | Cập nhật hồ sơ chủ hộ làm mất CCCD hoặc số điện thoại, hoặc cập nhật người có tài khoản làm mất email, số điện thoại hay trùng email tài khoản khác. | Chặn lưu nhằm bảo toàn ràng buộc toàn vẹn liên bảng và thông báo cụ thể trường bị thiếu hoặc trùng. | Bước 3 |
+
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
 
 : Dữ liệu đầu vào của use case UC-03 {#tbl:ch4-dau-vao-nhan-khau-bien-dong-cu-tru}
 
@@ -214,6 +220,8 @@ Bảng \ref{tbl:ch4-uc-thu-tien-gach-no-pdf} và Bảng \ref{tbl:ch4-dau-vao-thu
 | 8a | Mã phiếu thu cần tải PDF không tồn tại hoặc là phiếu xác nhận quỹ tự nguyện chứ không phải phiếu thu bắt buộc. | Trả lỗi không tìm thấy phiếu thu bắt buộc và không kết xuất tệp. | Kết thúc use case |
 | 8b | Quá trình nạp phông chữ Unicode hoặc dựng tài liệu PDF phát sinh sự cố kỹ thuật. | Thông báo lỗi tạo tệp PDF và hướng dẫn tải lại; dữ liệu gạch nợ và phiếu thu đã lưu vẫn được bảo toàn. | Bước 8 |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case UC-04 {#tbl:ch4-dau-vao-thu-tien-gach-no-pdf}
 
 | STT | Trường dữ liệu | Mô tả | Bắt buộc | Điều kiện hợp lệ | Ví dụ |
@@ -261,6 +269,8 @@ Quy trình đối soát nội bộ và niêm yết công khai kết quả vận 
 | 7a | Tham số lọc kèm theo yêu cầu tải tệp Excel hoặc PDF không hợp lệ. | Trả mã lỗi dữ liệu không hợp lệ và không sinh tệp tải xuống. | Bước 3 |
 | 7b | Quá trình tạo workbook Excel hoặc dựng tệp PDF tiếng Việt phát sinh sự cố kỹ thuật. | Thông báo lỗi kỹ thuật khi kết xuất báo cáo mà không làm thay đổi dữ liệu gốc. | Bước 7 |
 
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
+
 : Dữ liệu đầu vào của use case UC-05 {#tbl:ch4-dau-vao-bao-cao-quy-tu-nguyen}
 
 | STT | Trường dữ liệu | Mô tả | Bắt buộc | Điều kiện hợp lệ | Ví dụ |
@@ -307,6 +317,8 @@ Bảng \ref{tbl:ch4-uc-lich-su-bao-cao-no-phi} và Bảng \ref{tbl:ch4-dau-vao-l
 | 6b | Tác nhân nhập mã căn tra cứu nhưng không có hóa đơn nào khớp. | Giữ nguyên số liệu tổng hợp và danh sách nợ kỳ thu, đồng thời thông báo không tìm thấy lịch sử hóa đơn cho mã căn đã nhập. | Bước 7 |
 | 7a | Tham số tháng hoặc năm gửi kèm yêu cầu tải tệp Excel hoặc PDF nằm ngoài biên hợp lệ. | Trả mã lỗi dữ liệu không hợp lệ và không tạo tệp tải xuống. | Bước 3 |
 | 7b | Quá trình dựng tệp Excel hoặc kết xuất tệp PDF tiếng Việt gặp sự cố kỹ thuật. | Thông báo lỗi kỹ thuật khi tạo báo cáo mà không ảnh hưởng dữ liệu hóa đơn và chứng từ. | Bước 7 |
+
+Các trường dữ liệu đầu vào và điều kiện hợp lệ tương ứng được tổng hợp bên dưới.
 
 : Dữ liệu đầu vào của use case UC-06 {#tbl:ch4-dau-vao-lich-su-bao-cao-no-phi}
 
