@@ -255,6 +255,6 @@ Các ngưỡng trong bảng lấy từ đặc tả yêu cầu và bảng yêu c�
 
 | Sản phẩm | Người phụ trách soạn | Người rà soát | Mức AI | Mã nhật ký | Minh chứng |
 |---|---|---|---|---|---|
-| Tác nhân và danh sách use case | Khánh | Huy | Chờ xác nhận | Chưa đối chiếu | Phân công Chương 4 |
-| Đặc tả use case do Huy phụ trách, gồm cả Phụ lục B | Huy | Sơn ở Chương 4, Khánh ở Phụ lục B | 1 | Chưa đối chiếu | Đặc tả use case và Phụ lục B |
-| Đặc tả use case, quy tắc nghiệp vụ, phân quyền và NFR do Hoà phụ trách, gồm cả Phụ lục B | Hoà | Huy ở Chương 4, Khánh ở Phụ lục B | 1 | Chưa ghi | Đặc tả yêu cầu và Phụ lục B |
+| Tác nhân và danh sách use case | Khánh | Huy | 0 | Không phát sinh mã AI | Phân công Chương 4 |
+| Đặc tả use case do Huy phụ trách, gồm cả Phụ lục B | Huy | Sơn ở Chương 4, Khánh ở Phụ lục B | 0 | Không phát sinh mã AI | Đặc tả use case và Phụ lục B |
+| Đặc tả use case, quy tắc nghiệp vụ, phân quyền và NFR do Hoà phụ trách, gồm cả Phụ lục B | Hoà | Huy ở Chương 4, Khánh ở Phụ lục B | 0 | Không phát sinh mã AI | Đặc tả yêu cầu và Phụ lục B |

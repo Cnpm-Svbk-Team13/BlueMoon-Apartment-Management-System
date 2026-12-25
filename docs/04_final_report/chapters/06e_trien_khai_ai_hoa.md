@@ -35,6 +35,6 @@ Nhóm quyết định kiến trúc, công nghệ và phạm vi chức năng. AI 
 
 | Sản phẩm | Người thực hiện | Người rà soát | Mức AI | Mã nhật ký | Minh chứng |
 |---|---|---|---|---|---|
-| Kiến trúc, thiết kế lớp, route và triển khai cục bộ | Hoà | Sơn | 2 | Chưa ghi | Thiết kế kiến trúc, sơ đồ lớp, bảng route và báo cáo Final UAT |
-| Thiết kế cơ sở dữ liệu | Sơn | Hoà | Chờ xác nhận | Chờ đối chiếu | ERD vật lý và đặc tả lược đồ |
+| Kiến trúc, thiết kế lớp, route và triển khai cục bộ | Hoà | Sơn | 2 | `AI-061`–`AI-072` | Thiết kế kiến trúc, sơ đồ lớp, bảng route và báo cáo Final UAT |
+| Thiết kế cơ sở dữ liệu | Sơn | Hoà | 2 | `AI-042`, `AI-045`–`AI-050` | ERD vật lý và đặc tả lược đồ |
 | Thiết kế giao diện | Đức Anh | Huy | 2 cho ví dụ đăng nhập | AI-002 | Phụ lục A, commit `45a5e63` |
