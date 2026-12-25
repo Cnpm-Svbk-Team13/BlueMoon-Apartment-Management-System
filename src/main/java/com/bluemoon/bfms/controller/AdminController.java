@@ -194,9 +194,20 @@ public class AdminController {
     }
 
     @GetMapping("/users/{id}/reset-password")
-    public String resetPasswordPage(@PathVariable Long id,
-            @AuthenticationPrincipal AuthenticatedPrincipal principal, Model model) {
-        requireAdmin(principal);
+    public String resetPasswordPage(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal,
+            RedirectAttributes redirect,
+            Model model) {
+        Long actorId = requireAdmin(principal);
+        UserSummary summary;
+        try {
+            summary = userService.getUserById(id, actorId);
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("errorMessage", exception.getMessage());
+            return "redirect:/admin/users";
+        }
+        model.addAttribute("targetUser", summary);
         model.addAttribute("resetPasswordForm", new ResetPasswordForm());
         model.addAttribute("accountId", id);
         return "admin/reset-password";
@@ -210,16 +221,42 @@ public class AdminController {
         Long actorId = requireAdmin(principal);
         model.addAttribute("accountId", id);
         if (errors.hasErrors()) {
+            populateTargetUser(id, actorId, model);
+            model.addAttribute("errorMessage", "Vui lòng kiểm tra lại mật khẩu mới.");
+            return "admin/reset-password";
+        }
+        if (!resetPasswordsMatch(form)) {
+            errors.rejectValue("confirmPassword", "mismatch", "Hai mật khẩu chưa khớp.");
+            populateTargetUser(id, actorId, model);
+            model.addAttribute("errorMessage", "Hai mật khẩu chưa khớp.");
             return "admin/reset-password";
         }
         try {
             userService.resetPassword(id, form.getNewPassword(), actorId, request.getRemoteAddr());
         } catch (IllegalArgumentException exception) {
             errors.reject("invalid", exception.getMessage());
+            populateTargetUser(id, actorId, model);
+            model.addAttribute("errorMessage", exception.getMessage());
             return "admin/reset-password";
         }
         redirect.addFlashAttribute("successMessage", "Cấp lại mật khẩu thành công.");
         return "redirect:/admin/users";
+    }
+
+    private boolean resetPasswordsMatch(ResetPasswordForm form) {
+        return form.getNewPassword() != null
+                && form.getNewPassword().equals(form.getConfirmPassword());
+    }
+
+    private void populateTargetUser(Long id, Long actorId, Model model) {
+        try {
+            UserSummary summary = userService.getUserById(id, actorId);
+            if (summary != null) {
+                model.addAttribute("targetUser", summary);
+            }
+        } catch (IllegalArgumentException ignored) {
+            // Không ghi đè lỗi validation/nghiệp vụ chính nếu tài khoản không còn tồn tại.
+        }
     }
 
     private Long requireAdmin(AuthenticatedPrincipal principal) {
