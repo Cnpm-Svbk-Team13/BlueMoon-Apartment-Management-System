@@ -1,7 +1,7 @@
 # Sổ mã định danh — Báo cáo cuối kỳ Nhóm 13 (C1)
 
 > **Người phụ trách chính:** Phạm Nam Khánh (phát hành C1 trước 10:00 ngày 23/12/2026).
-> **Quy ước:** Giữ nguyên kiểu mã có gạch nối của repository (`RAW-001`, `US-001`, `US-SEC-01`, `NFR-01`, `RSK-01`). Các mã mới tạo theo cùng kiểu: `MT-01`, `EP-01`, `FE-01`, `PBI-001`, `UC-001`, `QT-01`, `KB-01`, `TC-001-01`, `BUG-001`, `AI-001`.
+> **Quy ước:** Giữ nguyên kiểu mã có gạch nối của repository (`RAW-001`, `US-001`, `US-SEC-01`, `NFR-01`, `RSK-01`). Các mã mới tạo theo cùng kiểu: `MT-01`, `EP-01`, `FE-01`, `PBI-001`, `UC-01`, `QT-01`, `KB-01`, `TC-01-01`, `BUG-001`, `AI-001`.
 > **Công việc trong Sprint:** Giữ nguyên mã sẵn có của repository (`DB-01`, `BE-01`, `FE-01`… cho Sprint 1; `#P01`…`#P47` cho Sprint 2–4), không đánh lại theo kiểu `T0121`.
 
 ## 1. Yêu cầu thô (`RAW-001` – `RAW-032`) — Đã nạp 32 mã
@@ -251,13 +251,13 @@
 |---|---|---|---|
 | AI-001 – AI-011 | Nhật ký sử dụng AI xây dựng giao diện Thymeleaf và kiểm thử giao diện | `pl_a_04_ducanh.md` | Đức Anh |
 | AI-021 | Khởi tạo kế hoạch và bộ 22 kịch bản UAT Sprint 1 | `pl_a_02_khanh.md` | Khánh |
-| AI-022 | Thực thi UAT Sprint 1 trên Chrome kết nối PostgreSQL 17 và tổng hợp báo cáo | `pl_a_02_khanh.md` | Khánh |
+| AI-022 | Tổng hợp và trình bày báo cáo UAT Sprint 1 từ dữ liệu kiểm thử thực tế | `pl_a_02_khanh.md` | Khánh |
 | AI-023 | Rà soát đối chiếu lỗi UAT Sprint 1 với backlog để tách gói sửa lỗi `#P42`–`#P44` | `pl_a_02_khanh.md` | Khánh |
-| AI-024 | Soạn thảo, thực thi UAT Chặng 1 (Cư dân, Cư trú, Excel/PDF) và lập báo cáo | `pl_a_02_khanh.md` | Khánh |
+| AI-024 | Soạn khung kịch bản và tổng hợp báo cáo UAT Chặng 1 (Cư dân, Cư trú, Excel/PDF) | `pl_a_02_khanh.md` | Khánh |
 | AI-025 | Xây dựng kế hoạch phát hành theo chuẩn SemVer và ghi chú phát hành `v0.1.0`–`v0.3.0` | `pl_a_02_khanh.md` | Khánh |
 | AI-026 | Đồng bộ tài liệu kiến trúc hệ thống và phụ lục tuân thủ pháp lý với mã nguồn thực tế | `pl_a_02_khanh.md` | Khánh |
-| AI-027 | Soạn thảo, thực thi UAT Chặng 2 (Biểu phí, Bảng kê, Quầy thu, `@Version`) và kiểm chứng PDF | `pl_a_02_khanh.md` | Khánh |
-| AI-028 | Thực thi Final UAT tổng thể `v1.0` (4 luồng cốt lõi, Public Mode, PostgreSQL 17) | `pl_a_02_khanh.md` | Khánh |
+| AI-027 | Soạn khung kịch bản và tổng hợp báo cáo UAT Chặng 2 (Biểu phí, Bảng kê, Quầy thu) | `pl_a_02_khanh.md` | Khánh |
+| AI-028 | Tổng hợp và hoàn thiện báo cáo Final UAT `v1.0` từ dữ liệu kiểm thử thực tế | `pl_a_02_khanh.md` | Khánh |
 | AI-041 | Soạn thảo Chương 1 và đăng ký mục tiêu sản phẩm `MT-01`–`MT-04` | `pl_a_01_son.md` | Sơn |
 | AI-042 | Chuẩn hóa quy trình Ch2.3, thiết kế CSDL vật lý Ch6.4 và biểu đồ PlantUML | `pl_a_01_son.md` | Sơn |
 | AI-043 | Xây dựng và chuẩn hóa Biểu đồ lớp phân tích Ch5.3 và ERD khái niệm Ch5.4 | `pl_a_01_son.md` | Sơn |
