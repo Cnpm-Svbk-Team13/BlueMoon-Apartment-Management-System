@@ -18,6 +18,7 @@ Giai đoạn 3 cung cấp toàn bộ hướng dẫn kỹ thuật để thiết l
 ```text
 docs/03_operations_and_guides/
 ├── README.md                      # Tổng quan và hướng dẫn điều hướng Giai đoạn 3
+├── USER_GUIDE_V1.md               # Hướng dẫn cài đặt và sử dụng hoàn chỉnh v1.0 (4 luồng nghiệp vụ)
 ├── local-development.md           # PostgreSQL local, Spring Boot, demo và kiểm thử
 └── google-cloud-database-guide.md # Cẩm nang chi tiết triển khai PostgreSQL trên Google Cloud VM
 ```
@@ -26,8 +27,8 @@ docs/03_operations_and_guides/
 - [`.env.example`](../../.env.example): Tệp mẫu biến môi trường kết nối database an toàn.
 - [`docker-compose.yml`](../../docker-compose.yml): Cấu hình 1-click khởi chạy PostgreSQL 17 cục bộ qua Docker.
 - [`database/README.md`](../../database/README.md): Quy trình phát triển CSDL song song giữa Dev và Test Deploy.
-- [`database/schema.sql`](../../database/schema.sql): Bootstrap khởi tạo 7 bảng Sprint 1 cùng ràng buộc/index/trigger trên PostgreSQL trống; xem database/README.md trước khi nạp.
-- [`database/seed_data.sql`](../../database/seed_data.sql): Dữ liệu khởi tạo mẫu Sprint 1 (4 tài khoản mẫu, 7 căn hộ đại diện 4 loại mặt bằng, 3 hộ và 6 bản ghi cư trú; phần biểu phí bổ sung ở Chặng 0).
+- [`database/schema.sql`](../../database/schema.sql): Khởi tạo đầy đủ 14 bảng v1.0 cùng ràng buộc/index/trigger trên PostgreSQL trống; xem `database/README.md` trước khi nạp.
+- [`database/seed_data.sql`](../../database/seed_data.sql): Dữ liệu tổng hợp mẫu v1.0 (4 tài khoản mẫu, 7 căn hộ đại diện 4 loại mặt bằng, 3 hộ, 6 nhân khẩu, 2 biểu phí, 3 hóa đơn kỳ 11/2026 và 2 đợt quỹ tự nguyện).
 
 ---
 

@@ -5,6 +5,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -265,6 +267,75 @@ class SecurityControllerTest {
 
     @Test
     @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void lastAdminCannotDeactivateOwnAccount() throws Exception {
+        var selfDisableError = containsString("Không thể tự vô hiệu hóa");
+        mvc.perform(post("/admin/users/501/status").with(csrf()).param("active", "false"))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attribute("errorMessage", selfDisableError));
+        mvc.perform(post("/admin/users/501/deactivate").with(csrf()))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attribute("errorMessage", selfDisableError));
+
+        assertOwnAdminStatePreserved();
+        mvc.perform(get("/admin/users")).andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ROLE_ADMIN, false", "ROLE_ACCOUNTANT, true", "ROLE_CASHIER, true"})
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void adminCannotRemoveOwnAccessThroughEditForm(String role, String active) throws Exception {
+        insertAccount(506L, "another_admin", "ROLE_ADMIN", true);
+
+        mvc.perform(post("/admin/users/501").with(csrf())
+                        .param("username", "admin_test")
+                        .param("fullName", "Tên không được lưu")
+                        .param("email", "admin_test@example.test")
+                        .param("phone", "0912345678")
+                        .param("role", role)
+                        .param("active", active))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/user-form"))
+                .andExpect(model().attribute("errorMessage", containsString("Không thể tự vô hiệu hóa")));
+
+        assertOwnAdminStatePreserved();
+        assertEquals("Test admin_test", jdbc.queryForObject("""
+                SELECT p.full_name FROM persons p JOIN users u ON u.person_id = p.id WHERE u.id = 501
+                """, String.class));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void adminCanDisableAndDemoteOtherAdminsWhileRemainingActive() throws Exception {
+        insertAccount(506L, "admin_to_disable", "ROLE_ADMIN", true);
+        insertAccount(507L, "admin_to_demote", "ROLE_ADMIN", true);
+
+        mvc.perform(post("/admin/users/506/status").with(csrf()).param("active", "false"))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attributeExists("successMessage"));
+        mvc.perform(post("/admin/users/507").with(csrf())
+                        .param("username", "admin_to_demote")
+                        .param("fullName", "Admin To Demote")
+                        .param("email", "admin_to_demote@example.test")
+                        .param("phone", "0912345678")
+                        .param("role", "ROLE_ACCOUNTANT")
+                        .param("active", "true"))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        assertOwnAdminStatePreserved();
+        assertFalse(jdbc.queryForObject("SELECT is_active FROM users WHERE id = 506", Boolean.class));
+        assertEquals("ROLE_ACCOUNTANT", jdbc.queryForObject("SELECT role FROM users WHERE id = 507", String.class));
+    }
+
+    private void assertOwnAdminStatePreserved() {
+        entityManager.flush();
+        assertTrue(jdbc.queryForObject("SELECT is_active FROM users WHERE id = 501", Boolean.class));
+        assertEquals("ROLE_ADMIN", jdbc.queryForObject("SELECT role FROM users WHERE id = 501", String.class));
+        assertTrue(auditLogs.findAllByEntityNameAndEntityIdOrderByCreatedAtDescIdDesc("User", 501L).isEmpty());
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
     void adminCanUpdateAccount() throws Exception {
         mvc.perform(post("/admin/users/502").with(csrf())
                         .param("username", "accountant_test")
@@ -346,9 +417,104 @@ class SecurityControllerTest {
     @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
     void adminCanResetAccountPassword() throws Exception {
         mvc.perform(post("/admin/users/502/reset-password").with(csrf())
-                        .param("newPassword", "Replacement@123"))
+                        .param("newPassword", "Replacement@123")
+                        .param("confirmPassword", "Replacement@123"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/users"));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void rejectsResetPasswordWhenConfirmPasswordIsMissing() throws Exception {
+        mvc.perform(post("/admin/users/502/reset-password").with(csrf())
+                        .param("newPassword", "Replacement@123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/reset-password"))
+                .andExpect(content().string(containsString("Vui lòng xác nhận mật khẩu mới.")));
+
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "Replacement@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "Password@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/apartments"));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void rejectsResetPasswordWhenConfirmPasswordDoesNotMatch() throws Exception {
+        mvc.perform(post("/admin/users/502/reset-password").with(csrf())
+                        .param("newPassword", "Replacement@123")
+                        .param("confirmPassword", "Different@123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/reset-password"))
+                .andExpect(content().string(containsString("Hai mật khẩu chưa khớp.")));
+
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "Replacement@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+        mvc.perform(post("/login").with(csrf())
+                        .param("username", "accountant_test")
+                        .param("password", "Password@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/apartments"));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void usersListShowsResetPasswordLinkForAdmin() throws Exception {
+        mvc.perform(get("/admin/users"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/admin/users/502/reset-password\"")))
+                .andExpect(content().string(containsString("Cấp lại mật khẩu")));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void adminCanOpenResetPasswordPageWithOneCsrfTokenPerForm() throws Exception {
+        String page = mvc.perform(get("/admin/users/502/reset-password"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/reset-password"))
+                .andExpect(content().string(containsString("accountant_test")))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        // 2 form POST trên trang (đăng xuất ở Topbar và cấp lại mật khẩu) -> đúng 1 _csrf cho mỗi form.
+        assertEquals(2, page.split("name=\"_csrf\"", -1).length - 1);
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void resetPasswordPageRedirectsWhenAccountDoesNotExist() throws Exception {
+        mvc.perform(get("/admin/users/99999/reset-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attribute("errorMessage", "Không tìm thấy tài khoản."));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 501, username = "admin_test", authorities = "ROLE_ADMIN")
+    void shortResetPasswordRendersVietnameseValidationError() throws Exception {
+        mvc.perform(post("/admin/users/502/reset-password").with(csrf())
+                        .param("newPassword", "short"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/reset-password"))
+                .andExpect(content().string(containsString("Mật khẩu mới phải có từ 8 đến 72 ký tự.")))
+                .andExpect(content().string(containsString("accountant_test")));
+    }
+
+    @Test
+    @WithAuthenticatedAccount(userId = 502, username = "accountant_test", authorities = "ROLE_ACCOUNTANT")
+    void accountantCannotOpenResetPasswordPage() throws Exception {
+        mvc.perform(get("/admin/users/502/reset-password"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
