@@ -1,0 +1,45 @@
+@startuml lop_hoa_don
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 84
+skinparam ranksep 54
+skinparam ArrowColor #36536B
+skinparam componentBackgroundColor #EAF4FA
+skinparam componentBorderColor #426481
+skinparam packageBackgroundColor #F1F7FB
+skinparam packageBorderColor #426481
+skinparam classBackgroundColor #F1F7FB
+skinparam classBorderColor #426481
+skinparam noteBackgroundColor #FFF7DB
+
+top to bottom direction
+hide empty members
+class BillingController <<web>>
+class BillingService <<service>> {
+  + generateMonthlyInvoices(...)
+}
+interface InvoiceRepository <<repository>>
+interface InvoiceItemRepository <<repository>>
+class Invoice <<entity>> {
+  - areaSqmSnapshot: BigDecimal
+  - totalAmount: BigDecimal
+  - version: Long
+}
+class InvoiceItem <<entity>> {
+  - unitPrice: BigDecimal
+  - amount: BigDecimal
+}
+class Apartment <<entity>>
+class FeeType <<entity>>
+BillingController -down..> BillingService
+BillingService -down..> InvoiceRepository
+BillingService -down..> InvoiceItemRepository
+InvoiceRepository -down..> Invoice
+InvoiceItemRepository -down..> InvoiceItem
+InvoiceItem "0..*" -left---> "1" Invoice
+Invoice "0..*" -down-> "1" Apartment
+InvoiceItem "0..*" -down-> "1" FeeType
+@enduml

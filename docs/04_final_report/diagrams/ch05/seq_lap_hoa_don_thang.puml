@@ -1,0 +1,58 @@
+@startuml seq_lap_hoa_don_thang
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam ParticipantBorderColor #315580
+skinparam ParticipantBackgroundColor #EFF6FF
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #64748B
+skinparam SequenceGroupBackgroundColor #F8FAFC
+hide footbox
+
+actor "Quản trị viên / Kế toán" as A
+boundary "Màn hình lập kỳ thu" as B
+control "Điều khiển lập kỳ thu" as C
+entity "Biểu phí" as E1
+entity "Căn hộ" as E2
+entity "Hóa đơn" as E3
+
+A -> B: Chọn tháng, năm và xác nhận
+B -> C: Yêu cầu lập bảng kê
+C -> C: Kiểm tra quyền và kỳ thu
+opt Tác nhân có quyền và kỳ thu hợp lệ
+  C -> E1: Lấy đơn giá bắt buộc
+  E1 --> C: Đơn giá áp dụng
+end
+alt Không đủ quyền
+  C --> B: Từ chối thao tác
+else Kỳ sai hoặc thiếu biểu phí
+  C --> B: Báo thông tin cần bổ sung
+else Đủ điều kiện lập kỳ
+  C -> E2: Lấy các căn thuộc phạm vi tính phí
+  E2 --> C: Danh sách và diện tích thông thủy
+  loop Mỗi căn thuộc kỳ thu
+    C -> E3: Kiểm tra hóa đơn cùng căn, cùng kỳ
+    E3 --> C: Kết quả đối chiếu
+    alt Thiếu diện tích hoặc diện tích không dương
+      C -> C: Ghi cảnh báo và bỏ qua căn
+    else Đã có hóa đơn cùng kỳ
+      C -> C: Bỏ qua căn đã có hóa đơn
+    else Căn đủ điều kiện
+      C -> C: Tính diện tích × đơn giá
+      C -> C: Chuẩn bị hóa đơn chưa thanh toán
+    end
+  end
+  C -> E3: Ghi bảng kê trong một giao dịch
+  alt Ghi thành công
+    E3 --> C: Xác nhận bảng kê
+    C --> B: Trả kết quả và cảnh báo
+  else Lỗi ghi
+    E3 --> C: Báo lỗi lưu
+    C -> C: Hoàn tác giao dịch
+    C --> B: Báo lập kỳ thất bại
+  end
+end
+B --> A: Hiển thị kết quả
+@enduml

@@ -1,0 +1,132 @@
+@startuml erd_khai_niem
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam EntityBackgroundColor #F8FAFC
+skinparam EntityBorderColor #0F766E
+skinparam ArrowColor #334155
+hide circle
+hide methods
+
+title Conceptual Entity-Relationship Diagram (Conceptual ERD — BlueMoon BFMS)
+
+entity "PERSON" as PERSON {
+  nationalId [UK]
+  --
+  fullName
+  phone, email
+  dateOfBirth, gender
+}
+
+entity "USER" as USER {
+  username [UK]
+  --
+  role
+  active
+}
+
+entity "AUDIT_LOG" as AUDIT_LOG {
+  action
+  entityName
+  details, ipAddress
+}
+
+entity "APARTMENT" as APARTMENT {
+  roomNumber [UK]
+  --
+  floorNumber [1..30]
+  areaSqm [> 0]
+  apartmentType, apartmentStatus
+}
+
+entity "HOUSEHOLD" as HOUSEHOLD {
+  registrationCode [UK]
+  --
+  movedInDate, movedOutDate
+  status
+}
+
+entity "RESIDENT" as RESIDENT {
+  relationshipWithHead
+  residenceStatus
+  startDate, endDate
+}
+
+entity "RESIDENT_DOCUMENT" as RESIDENT_DOCUMENT {
+  storedFilename [UK]
+  --
+  documentType
+  originalFilename, contentType
+  fileSizeBytes [<= 5 MB]
+}
+
+entity "HOUSEHOLD_HEAD_HISTORY" as HOUSEHOLD_HEAD_HISTORY {
+  previousSnapshot
+  newSnapshot
+  changedAt
+}
+
+entity "FEE_TYPE" as FEE_TYPE {
+  feeCode [UK]
+  --
+  feeName, category
+  unitPrice, active
+}
+
+entity "INVOICE" as INVOICE {
+  invoiceCode [UK]
+  --
+  periodMonth, periodYear
+  areaSqmSnapshot
+  totalAmount, paymentStatus
+}
+
+entity "INVOICE_ITEM" as INVOICE_ITEM {
+  itemName
+  quantity, unitPrice
+  amount
+}
+
+entity "CAMPAIGN_FUND" as CAMPAIGN_FUND {
+  fundCode [UK]
+  --
+  fundName, purpose
+  startDate, endDate
+  status
+}
+
+entity "FUND_CONTRIBUTION" as FUND_CONTRIBUTION {
+  contributorName
+  amount [>= 0 VND]
+  paymentMethod, contributedAt
+}
+
+entity "RECEIPT" as RECEIPT {
+  receiptCode [UK]
+  --
+  receiptType
+  payerName, totalAmount
+  issuedAt
+}
+
+PERSON ||--o| USER : "owns account"
+USER |o--o{ AUDIT_LOG : "logs"
+PERSON ||--o{ HOUSEHOLD : "heads"
+PERSON ||--o| RESIDENT : "resides as"
+
+APARTMENT ||--o{ HOUSEHOLD : "has (max 1 ACTIVE)"
+HOUSEHOLD ||--|{ RESIDENT : "contains"
+RESIDENT ||--o{ RESIDENT_DOCUMENT : "attaches"
+HOUSEHOLD ||--o{ HOUSEHOLD_HEAD_HISTORY : "tracks head"
+
+APARTMENT ||--o{ INVOICE : "billed for"
+INVOICE ||--|{ INVOICE_ITEM : "consists of"
+FEE_TYPE ||--o{ INVOICE_ITEM : "applies"
+
+APARTMENT ||--o{ FUND_CONTRIBUTION : "donates"
+CAMPAIGN_FUND ||--o{ FUND_CONTRIBUTION : "receives"
+
+INVOICE |o--o| RECEIPT : "mandatory {XOR}"
+FUND_CONTRIBUTION |o--o| RECEIPT : "voluntary {XOR}"
+@enduml

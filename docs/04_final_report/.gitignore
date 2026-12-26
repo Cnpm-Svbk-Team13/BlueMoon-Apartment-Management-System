@@ -1,0 +1,3 @@
+build/*
+!build/bao_cao.pdf
+!build/huong_dan_cai_dat_va_su_dung.pdf

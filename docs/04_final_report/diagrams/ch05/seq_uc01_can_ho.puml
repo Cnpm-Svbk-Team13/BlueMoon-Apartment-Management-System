@@ -1,0 +1,41 @@
+@startuml seq_uc01_can_ho
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #1E3A8A
+skinparam SequenceGroupBackgroundColor #EFF6FF
+skinparam ParticipantBackgroundColor #F8FAFC
+skinparam ParticipantBorderColor #1E3A8A
+hide footbox
+
+actor "Quản trị viên /\nKế toán BQT" as Actor
+boundary "Màn hình\nQuản lý căn hộ" as UI
+control "Điều khiển\nQuản lý căn hộ" as Ctrl
+entity "Căn hộ" as Apt
+entity "Nhật ký\nhệ thống" as Audit
+
+Actor -> UI : 1. Mở biểu mẫu thêm hoặc sửa căn hộ
+UI -> Ctrl : 2. Kiểm tra quyền và tải danh mục loại mặt bằng
+Ctrl --> UI : Trả về biểu mẫu hợp lệ
+Actor -> UI : 3. Nhập mã căn, tầng (1-30), diện tích, loại mặt bằng
+UI -> Ctrl : 4. Gửi dữ liệu xác thực và chuẩn hóa mã căn
+alt Nhánh 4a/4b: Thiếu trường, tầng ngoài 1-30 hoặc diện tích <= 0
+    Ctrl --> UI : Báo lỗi dữ liệu không hợp lệ, chặn lưu
+    UI --> Actor : Hiển thị cảnh báo cạnh trường vi phạm
+else Dữ liệu hợp lệ
+    Ctrl -> Apt : 5. Kiểm tra duy nhất mã căn hộ
+    alt Nhánh 5a/6a: Trùng mã căn hộ
+        Apt --> Ctrl : Mã căn đã tồn tại
+        Ctrl --> UI : Báo lỗi trùng mã căn hộ
+        UI --> Actor : Yêu cầu nhập lại mã căn
+    else Hợp lệ (Luồng chính)
+        Ctrl -> Apt : 6. Lưu bản ghi căn hộ trong giao dịch
+        Ctrl -> Audit : Ghi nhận nhật ký kiểm toán
+        Ctrl --> UI : 7. Xác nhận lưu thành công
+        UI --> Actor : Chuyển về danh sách căn hộ và thông báo
+    end
+end
+@enduml

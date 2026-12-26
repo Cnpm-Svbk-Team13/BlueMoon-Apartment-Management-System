@@ -1,0 +1,200 @@
+@startuml erd_vat_ly
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam EntityBackgroundColor #F8FAFC
+skinparam EntityBorderColor #1E3A8A
+skinparam ArrowColor #334155
+skinparam linetype ortho
+hide circle
+
+title Lược đồ cơ sở dữ liệu mức vật lý (PostgreSQL 16/17 — 14 bảng, BlueMoon BFMS v1.0)
+
+entity "persons" as persons {
+  * id : BIGSERIAL <<PK>>
+  --
+  * full_name : VARCHAR(100)
+  national_id : VARCHAR(12) <<UK>>
+  phone : VARCHAR(20)
+  email : VARCHAR(255)
+  date_of_birth : DATE
+  gender : VARCHAR(10)
+  national_id_issue_date : DATE
+  national_id_issue_place : VARCHAR(150)
+}
+
+entity "users" as users {
+  * id : BIGSERIAL <<PK>>
+  --
+  * username : VARCHAR(50) <<UK>>
+  * password_hash : VARCHAR(255)
+  * person_id : BIGINT <<FK,UK>>
+  * role : VARCHAR(20)
+  * failed_attempts : INTEGER
+  locked_until : TIMESTAMPTZ
+  * is_active : BOOLEAN
+}
+
+entity "audit_logs" as audit_logs {
+  * id : BIGSERIAL <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  * action : VARCHAR(50)
+  * entity_name : VARCHAR(50)
+  entity_id : BIGINT
+  details : TEXT
+  ip_address : VARCHAR(50)
+  * created_at : TIMESTAMPTZ
+}
+
+entity "apartments" as apartments {
+  * id : BIGSERIAL <<PK>>
+  --
+  * room_number : VARCHAR(20) <<UK>>
+  * floor_number : INTEGER (1..30)
+  * area_sqm : DECIMAL(12,2) (>0)
+  * apartment_type : VARCHAR(20)
+  * status : VARCHAR(20)
+}
+
+entity "households" as households {
+  * id : BIGSERIAL <<PK>>
+  --
+  * apartment_id : BIGINT <<FK>>
+  * head_person_id : BIGINT <<FK>>
+  * registration_code : VARCHAR(50) <<UK>>
+  * moved_in_date : DATE
+  moved_out_date : DATE
+  * status : VARCHAR(20)
+}
+
+entity "residents" as residents {
+  * id : BIGSERIAL <<PK>>
+  --
+  * person_id : BIGINT <<FK,UK>>
+  * household_id : BIGINT <<FK>>
+  * relationship_with_head : VARCHAR(50)
+  * residence_status : VARCHAR(20)
+  start_date : DATE
+  end_date : DATE
+}
+
+entity "resident_documents" as resident_documents {
+  * id : BIGSERIAL <<PK>>
+  --
+  * resident_id : BIGINT <<FK>>
+  * document_type : VARCHAR(30)
+  * original_filename : VARCHAR(255)
+  * stored_filename : VARCHAR(255) <<UK>>
+  * content_type : VARCHAR(100)
+  * file_size_bytes : BIGINT (<=5MB)
+  * uploaded_by_user_id : BIGINT <<FK>>
+}
+
+entity "household_head_history" as household_head_history {
+  * id : BIGSERIAL <<PK>>
+  --
+  * household_id : BIGINT <<FK>>
+  previous_head_person_id : BIGINT <<FK>>
+  * new_head_person_id : BIGINT <<FK>>
+  previous_snapshot : JSONB
+  * new_snapshot : JSONB
+  * changed_by_user_id : BIGINT <<FK>>
+}
+
+entity "fee_types" as fee_types {
+  * id : BIGSERIAL <<PK>>
+  --
+  * fee_code : VARCHAR(30) <<UK>>
+  * fee_name : VARCHAR(150)
+  * category : VARCHAR(30)
+  * unit_price : DECIMAL(12,2)
+  * calculation_unit : VARCHAR(30)
+  * is_active : BOOLEAN
+}
+
+entity "invoices" as invoices {
+  * id : BIGSERIAL <<PK>>
+  --
+  * invoice_code : VARCHAR(50) <<UK>>
+  * apartment_id : BIGINT <<FK>>
+  * period_month : INTEGER (1..12)
+  * period_year : INTEGER
+  * area_sqm_snapshot : DECIMAL(12,2)
+  * total_amount : DECIMAL(12,2)
+  * payment_status : VARCHAR(20)
+  * due_date : DATE
+  paid_at : TIMESTAMPTZ
+  paid_by_user_id : BIGINT <<FK>>
+  * version : BIGINT (@Version)
+}
+
+entity "invoice_items" as invoice_items {
+  * id : BIGSERIAL <<PK>>
+  --
+  * invoice_id : BIGINT <<FK>>
+  * fee_type_id : BIGINT <<FK>>
+  * item_name : VARCHAR(150)
+  * quantity : DECIMAL(12,2)
+  * unit_price : DECIMAL(12,2)
+  * amount : DECIMAL(12,2)
+}
+
+entity "campaign_funds" as campaign_funds {
+  * id : BIGSERIAL <<PK>>
+  --
+  * fund_code : VARCHAR(30) <<UK>>
+  * fund_name : VARCHAR(150)
+  * start_date : DATE
+  * end_date : DATE
+  target_amount : DECIMAL(12,2)
+  * status : VARCHAR(20)
+  * created_by_user_id : BIGINT <<FK>>
+}
+
+entity "fund_contributions" as fund_contributions {
+  * id : BIGSERIAL <<PK>>
+  --
+  * fund_id : BIGINT <<FK>>
+  * apartment_id : BIGINT <<FK>>
+  * contributor_name : VARCHAR(100)
+  * amount : DECIMAL(12,2) (>=0)
+  * payment_method : VARCHAR(20)
+  * recorded_by_user_id : BIGINT <<FK>>
+  * contributed_at : TIMESTAMPTZ
+}
+
+entity "receipts" as receipts {
+  * id : BIGSERIAL <<PK>>
+  --
+  * receipt_code : VARCHAR(50) <<UK>>
+  * receipt_type : VARCHAR(20)
+  invoice_id : BIGINT <<FK,UK>>
+  fund_contribution_id : BIGINT <<FK,UK>>
+  * payer_name : VARCHAR(100)
+  * total_amount : DECIMAL(12,2)
+  * payment_method : VARCHAR(20)
+  * issued_by_user_id : BIGINT <<FK>>
+  * issued_at : TIMESTAMPTZ
+}
+
+persons ||--o| users
+users |o--o{ audit_logs
+persons ||--o{ households
+persons ||--o| residents
+apartments ||--o{ households
+households ||--o{ residents
+residents ||--o{ resident_documents
+households ||--o{ household_head_history
+
+apartments ||--o{ invoices
+fee_types ||--o{ invoice_items
+invoices ||--o{ invoice_items
+
+apartments ||--o{ fund_contributions
+campaign_funds ||--o{ fund_contributions
+
+invoices |o--o| receipts : "XOR"
+fund_contributions |o--o| receipts : "XOR"
+@enduml

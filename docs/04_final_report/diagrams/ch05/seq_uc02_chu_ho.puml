@@ -1,0 +1,42 @@
+@startuml seq_uc02_chu_ho
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #1E3A8A
+skinparam SequenceGroupBackgroundColor #EFF6FF
+skinparam ParticipantBackgroundColor #F8FAFC
+skinparam ParticipantBorderColor #1E3A8A
+hide footbox
+
+actor "Quản trị viên /\nKế toán BQT" as Actor
+boundary "Màn hình\nQuản lý chủ hộ" as UI
+control "Điều khiển\nHộ gia đình" as Ctrl
+entity "Cá nhân" as Person
+entity "Hộ gia đình &\nNhân khẩu" as Household
+entity "Lịch sử chủ hộ &\nNhật ký" as Hist
+
+Actor -> UI : 1. Mở quản lý chủ hộ của căn hộ
+UI -> Ctrl : 2. Kiểm tra quyền, tải hộ hiện tại và mã chủ hộ dự kiến
+Ctrl -> Household : Đọc thông tin hộ và lịch sử chủ hộ
+Ctrl --> UI : Hiển thị thông tin hiện hành
+Actor -> UI : 3. Nhập CCCD 12 chữ số để tra cứu hồ sơ
+UI -> Ctrl : 4. Kiểm tra định dạng và tra cứu cá nhân
+Ctrl -> Person : Tìm hồ sơ theo CCCD
+Person --> Ctrl : Trả về hồ sơ có sẵn (Nhánh 4b) hoặc chưa có
+Ctrl --> UI : Hiển thị kết quả để xác nhận
+Actor -> UI : 5. Hoàn thiện thông tin chủ hộ, quan hệ chủ hộ cũ và lưu
+UI -> Ctrl : 6. Gửi dữ liệu kèm mã chủ hộ dự kiến
+alt Nhánh 6b/7c: Phiên cũ không khớp chủ hộ hiện tại hoặc cư trú ở hộ khác
+    Ctrl --> UI : Từ chối ghi đè và báo nguyên nhân xung đột
+    UI --> Actor : Yêu cầu tải lại trang hoặc chọn cá nhân khác
+else Hợp lệ (Luồng chính)
+    Ctrl -> Person : 7. Lưu hoặc cập nhật hồ sơ cá nhân chủ hộ
+    Ctrl -> Household : Tạo hộ mới hoặc đổi chủ hộ và đồng bộ quan hệ cư trú
+    Ctrl -> Hist : 8. Lưu ảnh chụp lịch sử chủ hộ bất biến và nhật ký
+    Ctrl --> UI : Xác nhận giao dịch thành công
+    UI --> Actor : Cập nhật trang chi tiết chủ hộ và thông báo
+end
+@enduml

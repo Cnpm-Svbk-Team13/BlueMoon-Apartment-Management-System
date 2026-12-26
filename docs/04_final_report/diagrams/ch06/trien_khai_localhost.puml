@@ -1,0 +1,28 @@
+@startuml trien_khai_localhost
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #36536B
+skinparam nodeBorderColor #426481
+skinparam nodeBackgroundColor #F1F7FB
+skinparam artifactBackgroundColor #FFFFFF
+skinparam artifactBorderColor #426481
+skinparam databaseBackgroundColor #E5F1F8
+skinparam databaseBorderColor #426481
+skinparam ranksep 35
+skinparam nodesep 25
+
+node "Máy kiểm thử cục bộ" as host {
+  node "Trình duyệt\nGoogle Chrome" as browser
+  node "Tiến trình ứng dụng" as runtime {
+    artifact "Spring Boot 3.5.16\nJava 25 · Tomcat nhúng\n127.0.0.1:8080" as app
+  }
+  node "Container Docker" as container {
+    database "PostgreSQL 17.12\nCổng container: 5432" as postgres
+  }
+  browser --> runtime : HTTP
+  runtime --> container : JDBC
+}
+@enduml

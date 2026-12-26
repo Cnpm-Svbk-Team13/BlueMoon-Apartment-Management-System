@@ -1,0 +1,47 @@
+@startuml seq_quan_ly_dot_van_dong
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #334155
+skinparam ParticipantBorderColor #315580
+skinparam ParticipantBackgroundColor #EFF6FF
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceGroupBorderColor #64748B
+skinparam SequenceGroupBackgroundColor #F8FAFC
+hide footbox
+
+actor "Quản trị viên / Kế toán" as A
+boundary "Màn hình đợt vận động" as B
+control "Điều khiển đợt vận động" as C
+entity "Đợt vận động" as E1
+
+A -> B: Chọn tạo hoặc sửa đợt vận động
+B -> C: Yêu cầu mở biểu mẫu
+alt Không có quyền quản lý
+  C --> B: Từ chối thao tác
+  B --> A: Báo không đủ quyền
+else Có quyền quản lý
+  C --> B: Biểu mẫu đợt vận động
+  B --> A: Hiển thị biểu mẫu
+  A -> B: Nhập thông tin hoặc đổi trạng thái
+  B -> C: Gửi yêu cầu lưu
+  C -> C: Kiểm tra tên và khoảng ngày
+  alt Tên trống hoặc ngày kết thúc trước ngày bắt đầu
+    C --> B: Báo lỗi và chặn lưu
+  else Thông tin hợp lệ
+    opt Tạo đợt mới
+      C -> C: Sinh mã đợt
+    end
+    C -> E1: Lưu thông tin và trạng thái
+    E1 --> C: Xác nhận đã lưu
+    alt Đã kết thúc
+      C -> C: Giữ lịch sử, loại khỏi danh sách thu
+    else Đang phát động
+      C -> C: Cho phép chọn đợt tại quầy
+    end
+    C --> B: Trả kết quả lưu
+  end
+  B --> A: Hiển thị kết quả
+end
+@enduml

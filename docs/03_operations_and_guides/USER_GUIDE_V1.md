@@ -1,114 +1,277 @@
-# HƯỚNG DẪN CÀI ĐẶT VÀ SỬ DỤNG HỆ THỐNG BLUEMOON BFMS v1.0
+<!--
+Tài liệu độc lập: Hướng dẫn cài đặt và sử dụng hệ thống BlueMoon BFMS v1.0.0
+Tách từ Chương 9 Báo cáo cuối kỳ IT3180 (Nhóm 13) để tối ưu dung lượng báo cáo chính và phục vụ cài đặt, vận hành độc lập.
+Đồng biên soạn: Phạm Thái Hoà (Cài đặt & môi trường), Nghiêm Đức Anh (HDSD & kịch bản demo) | Rà soát: Nguyễn Hợp Huy, Phạm Nam Khánh
+-->
 
-- **Hệ thống:** BlueMoon BFMS — Phần mềm Quản lý Thu phí và Dân cư Chung cư BlueMoon (Nhóm 13 — IT3180, SoICT / HUST)
-- **Phiên bản áp dụng:** `v1.0.0` (13 User Story cốt lõi: `US-SEC-01`, `US-SEC-02`, `US-001` → `US-011`)
-- **Đối tượng đọc:** Giảng viên hướng dẫn nghiệm thu, Quản trị viên Ban Quản trị (BQT), Kế toán BQT và Thủ quỹ tại quầy
-- **Mã phần việc:** `#P40` (`PM-S4-01`) — Traceability: `PRJ-BLUEMOON-2026`, WBS 5.3
+# YÊU CẦU MÔI TRƯỜNG VÀ CÀI ĐẶT HỆ THỐNG {#sec:guide-install}
 
----
+Tài liệu này hướng dẫn chi tiết cách cài đặt, cấu hình cơ sở dữ liệu PostgreSQL, khởi chạy ứng dụng BlueMoon BFMS trên môi trường cục bộ và sử dụng các chức năng theo từng vai trò. Phiên bản áp dụng là `v1.0.0` (commit `ef62ee9`, phát hành ngày 24/12/2026), sử dụng hoàn toàn dữ liệu tổng hợp phục vụ kiểm thử và trình diễn.
 
-## 1. Yêu cầu môi trường & Cài đặt nhanh (5 phút)
+## Yêu cầu môi trường
 
-### 1.1. Công cụ cần có
-- **Java Development Kit:** JDK `25` LTS (kiểm tra bằng `java -version`).
-- **Docker Desktop:** Để khởi chạy PostgreSQL `17` cục bộ (không cần cài PostgreSQL thủ công).
-- **Trình duyệt web:** Google Chrome, Microsoft Edge hoặc Firefox (khuyến nghị độ phân giải Desktop `1440x900` hoặc Tablet `768x1024`).
-- *(Maven Wrapper `mvnw` / `mvnw.cmd` đã đóng gói sẵn trong kho mã nguồn, không cần cài Maven riêng.)*
+: Yêu cầu môi trường triển khai cục bộ {#tbl:guide-yeu-cau-moi-truong}
 
-### 1.2. Các bước khởi chạy từ kho mã nguồn
-1. **Tạo tệp cấu hình `.env` từ mẫu:**
-   - Windows PowerShell: `Copy-Item .env.example .env`
-   - macOS / Linux: `cp .env.example .env`
-   - Mở `.env` và đặt hai mật khẩu khác nhau cho `POSTGRES_OWNER_PASSWORD` và `DB_PASSWORD` (dùng chuỗi chữ và số, giữ cục bộ không commit lên Git).
-2. **Khởi động PostgreSQL `17` và nạp CSDL 14 bảng:**
-   ```bash
-   docker compose up -d
-   docker compose exec postgres pg_isready -U bluemoon_owner -d bluemoon
-   docker compose exec postgres createuser -U bluemoon_owner --login --pwprompt bluemoon_app
-   docker compose exec -T postgres psql -X -U bluemoon_owner -d bluemoon -v ON_ERROR_STOP=1 < database/schema.sql
-   docker compose exec -T postgres psql -X -U bluemoon_owner -d bluemoon -v ON_ERROR_STOP=1 < database/permissions.sql
-   docker compose exec -T postgres psql -X -U bluemoon_owner -d bluemoon -v ON_ERROR_STOP=1 < database/seed_data.sql
-   ```
-   *(Xem chi tiết lệnh PowerShell dùng `docker compose cp` giữ nguyên UTF-8 tại [local-development.md](local-development.md).)*
-3. **Khởi chạy ứng dụng Spring Boot:**
-   - Windows PowerShell: `.\mvnw.cmd spring-boot:run`
-   - macOS / Linux: `sh ./mvnw spring-boot:run`
-   - Hoặc chạy từ gói `.jar` đã biên dịch: `java -jar target/bluemoon-bfms-1.0.0.jar`
-4. **Truy cập trên trình duyệt:** Mở `http://127.0.0.1:8080/login`.
-
----
-
-## 2. Tài khoản mẫu & Ma trận phân quyền RBAC
-
-Toàn bộ dữ liệu trong `database/seed_data.sql` là **dữ liệu tổng hợp (synthetic fixtures)** phục vụ kiểm thử và trình diễn; mật khẩu mẫu chung cho môi trường phát triển cục bộ là `Password@123`.
-
-| Tài khoản | Vai trò | Màn hình sau đăng nhập | Phạm vi quyền hạn trong `v1.0` |
+| Thành phần | Yêu cầu tối thiểu | Môi trường nhóm đã thử | Ghi chú |
 |---|---|---|---|
-| `admin` | Quản trị viên BQT (`ROLE_ADMIN`) | `/admin` (Tổng quan) | Toàn quyền quản trị tài khoản BQT + toàn bộ nghiệp vụ của Kế toán & Thủ quỹ. |
-| `ketoan` | Kế toán BQT (`ROLE_ACCOUNTANT`) | `/admin/apartments` | Quản lý căn hộ, chủ hộ, nhân khẩu, biểu phí, bảng kê, đợt quỹ, báo cáo & hỗ trợ thu tại quầy. **Bị chặn `403`** ở `/admin/users`. |
-| `thuquy` | Thủ quỹ (`ROLE_CASHIER`) | `/cashier/payments` | Chỉ sử dụng 2 màn hình quầy thu: **Quầy thu tiền** (`/cashier/payments`) và **Thu quỹ tự nguyện** (`/cashier/funds`). **Bị chặn `403`** ở toàn bộ màn hình quản trị `/admin/**`. |
-| `bqt_inactive` | Tài khoản bị vô hiệu hóa | Bị chặn đăng nhập | Dùng để kiểm chứng cơ chế chặn tài khoản ngừng hoạt động (`is_active = false`). |
+| Hệ điều hành | Hỗ trợ JDK 25 và Docker | Windows 11 | Các lệnh mẫu trong tài liệu dùng PowerShell. |
+| Phần cứng | Đủ tài nguyên để chạy JDK và một container PostgreSQL | Chưa có số đo CPU, RAM và dung lượng đĩa trong hồ sơ kiểm thử | Nhóm chưa xác định ngưỡng phần cứng tối thiểu. |
+| Phần mềm nền | Git, JDK 25, Docker Engine và Docker Compose | JDK 25.0.5, Maven Wrapper 3.9.9 và Docker | Maven Wrapper đi kèm mã nguồn. |
+| Cơ sở dữ liệu | PostgreSQL 17 theo cấu hình bàn giao | PostgreSQL 17.12 trong Docker | Dùng dữ liệu mẫu khi cài thử. |
+| Mạng, cổng kết nối | Hai cổng TCP cục bộ còn trống. Lần đầu cần mạng để lấy mã, thư viện và ảnh PostgreSQL. | HTTP `8080`, PostgreSQL `5432` theo cấu hình mẫu | Có thể đổi cổng trong `.env`. |
+| Phía người dùng | Trình duyệt web có JavaScript | Google Chrome trên kích thước màn hình máy tính và máy tính bảng | Mở trang đăng nhập trên máy chạy ứng dụng. |
 
-> **Quy tắc an ninh tài khoản (`US-SEC-02`):** Nhập sai mật khẩu 5 lần liên tiếp sẽ tự động khóa tài khoản trong **15 phút**; hệ thống trả thông báo lỗi chung để tránh dò tên đăng nhập. Mọi người dùng đã đăng nhập đều có thể tự đổi mật khẩu tại nút **Đổi mật khẩu** trên thanh đầu trang (tối thiểu 8 ký tự).
+## Quy trình cài đặt tổng quan
 
----
+Quy trình cài mới sử dụng dữ liệu giả lập. Toàn bộ lệnh dưới đây được thực thi tại thư mục gốc của phiên bản bàn giao.
 
-## 3. Hướng dẫn vận hành 4 luồng nghiệp vụ cốt lõi
+: Các bước cài đặt và xử lý lỗi thường gặp {#tbl:guide-cac-buoc-cai-dat}
 
-### Luồng 1: Quản trị tài khoản BQT & Xác thực (`US-SEC-01`, `US-SEC-02`)
-1. Đăng nhập bằng tài khoản `admin` và chọn mục **Quản lý tài khoản** (`/admin/users`) trên thanh điều hướng bên trái.
-2. Bấm **Thêm tài khoản** để tạo cán bộ mới (tên đăng nhập không trùng, họ tên, email, số điện thoại, vai trò và mật khẩu khởi tạo được băm BCrypt cost 10).
-3. Dùng nút **Vô hiệu hóa** / **Kích hoạt** để khóa hoặc mở lại quyền đăng nhập của cán bộ nghỉ việc (không xóa bản ghi để giữ nguyên lịch sử `audit_logs`).
-4. Để đổi mật khẩu cá nhân, bấm **Đổi mật khẩu** trên thanh đầu trang, nhập mật khẩu hiện tại và mật khẩu mới (tối thiểu 8 ký tự).
+| Bước | Thực hiện | Dấu hiệu thành công | Lỗi thường gặp và cách xử lý |
+|---|---|---|---|
+| 1 | Lấy kho mã tại tag `v1.0.0` và kiểm tra JDK. | Commit hiện là `ef62ee9`. Lệnh `java -version` hiển thị JDK 25. | Nếu terminal dùng JDK khác, kiểm tra `JAVA_HOME` và thứ tự trong `PATH`. |
+| 2 | Tạo `.env` từ mẫu, đặt cấu hình cục bộ và chạy Docker Compose. | `docker compose config --quiet` kết thúc thành công. PostgreSQL báo sẵn sàng nhận kết nối. | Nếu Docker Engine chưa chạy, khởi động Docker. Nếu cổng PostgreSQL đã được dùng, sửa cùng cổng ở `POSTGRES_LOCAL_PORT` và `DB_URL`. |
+| 3 | Tạo tài khoản ứng dụng, nạp lược đồ, quyền và dữ liệu mẫu theo thứ tự. | Ba lệnh `psql` kết thúc thành công. Kết nối TCP bằng `bluemoon_app` đọc được dữ liệu căn hộ mẫu. | Nếu xác thực thất bại, đối chiếu tên tài khoản và mật khẩu với volume đang dùng. Với volume đã có dữ liệu, áp dụng hướng dẫn nâng cấp của dự án. |
+| 4 | Đóng gói bằng Maven Wrapper và khởi chạy tệp JAR. | Xuất hiện tệp JAR trong `target/` và ứng dụng mở trang đăng nhập ở cổng đã cấu hình. | Nếu Hibernate báo lỗi xác thực lược đồ, kiểm tra `DB_URL`, quyền tài khoản và phiên bản lược đồ. Nếu cổng HTTP bị chiếm, đổi `PORT`. |
+| 5 | Mở trang đăng nhập bằng trình duyệt và thử tài khoản mẫu theo vai trò. | Trang đăng nhập tải được. Sau khi đăng nhập, giao diện mở khu vực phù hợp với vai trò đã cấp. | Nếu gặp lỗi 403, kiểm tra vai trò của tài khoản và chức năng đang truy cập. Sau năm lần nhập sai liên tiếp, tài khoản bị khóa tạm 15 phút. |
 
-### Luồng 2: Quản lý Căn hộ 30 tầng, Chủ hộ & Nhân khẩu/Cư trú (`US-001` → `US-004`)
-1. **Danh mục căn hộ (`/admin/apartments`):**
-   - Lọc căn hộ theo tầng (`1`–`30`), xem diện tích thông thủy (`m²`), loại mặt bằng (`Kiot`, `Thương mại`, `Căn hộ ở`, `Penthouse`) và trạng thái (`Còn trống`, `Đang sử dụng`).
-   - Bấm **Thêm căn hộ** hoặc **Chỉnh sửa** để cập nhật thông tin (hệ thống chặn trùng mã căn và yêu cầu diện tích thông thủy `> 0`).
-2. **Hồ sơ chủ hộ & lịch sử thay đổi (`/admin/apartments/{id}/household`):**
-   - Nhập số CCCD 12 chữ số vào ô tra cứu nhanh để kiểm tra hồ sơ cá nhân đã tồn tại hay chưa.
-   - Khi thay chủ hộ hoặc cập nhật hồ sơ chủ hộ, hệ thống tự động lưu bản chụp lịch sử bất biến (`household_head_history`) phục vụ đối soát.
-3. **Nhân khẩu, biến động cư trú & đính kèm giấy tờ (`/admin/residents`):**
-   - Lọc theo khoảng tầng, mã căn, trạng thái cư trú (`Thường trú`, `Tạm trú`, `Tạm vắng`) hoặc từ khóa (họ tên, CCCD, mã căn); bảng tự động hiển thị tuổi và phân nhóm độ tuổi (`Trẻ em`, `Độ tuổi lao động`, `Người cao tuổi`).
-   - Khi thêm/sửa nhân khẩu: số CCCD 12 chữ số là duy nhất toàn tòa nhà (trẻ em chưa đủ tuổi có thể để trống). Nếu chọn **Tạm trú** hoặc **Tạm vắng**, bắt buộc nhập `Từ ngày` – `Đến ngày` (`Đến ngày >= Từ ngày`).
-   - Đính kèm ảnh (`.jpg`, `.png`, `.webp`) hoặc `.pdf` tối đa **5 MB** (hệ thống kiểm tra chữ ký nhị phân chống giả mạo đuôi tệp), hỗ trợ **Xem trước** và **Tải về**.
-4. **Xuất báo cáo hành chính (`/admin/residents`):**
-   - Bấm **Xuất Excel** hoặc **Xuất PDF** để kết xuất danh sách theo đúng bộ lọc đang chọn (tệp PDF khổ A4 ngang, Quốc hiệu tiêu ngữ, phông tiếng Việt `NotoSans`, ô chữ ký).
+## Lấy mã nguồn và cấu hình cục bộ
 
-### Luồng 3: Biểu phí bắt buộc, Bảng kê tháng & Quầy thu ngân (`US-005` → `US-007`)
-1. **Cấu hình biểu phí (`/admin/fees` — Thông tư `02/2016/TT-BXD`):**
-   - Thêm, sửa đơn giá hoặc bật/tắt áp dụng cho `Phí dịch vụ chung cư` (`2,500 – 16,500 VNĐ/m²/tháng`) và `Phí quản lý chung cư` (`>= 7,000 VNĐ/m²/tháng`). Mã biểu phí không thể sửa sau khi tạo.
-2. **Lập bảng kê tự động hàng tháng (`/admin/invoices`):**
-   - Chọn **Tháng**, **Năm** và **Hạn thanh toán**, sau đó bấm **Lập bảng kê tháng**.
-   - Hệ thống tự động nhân diện tích thông thủy (`BigDecimal`) với các biểu phí đang áp dụng, chụp cố định diện tích và số tiền vào hóa đơn kỳ đó. Nếu chạy lại cùng kỳ, các căn đã có hóa đơn sẽ tự động được bỏ qua để chống lập trùng.
-3. **Thu tiền, gạch nợ & in phiếu thu PDF (`/cashier/payments`):**
-   - Đăng nhập bằng `thuquy` (tự động vào thẳng quầy thu) hoặc `ketoan`/`admin`.
-   - Nhập mã căn (ví dụ `P.602`) để xem danh sách hóa đơn chưa nộp và tổng nợ của căn hộ.
-   - Nhập tên người nộp, chọn hình thức (`Tiền mặt` hoặc `Chuyển khoản`) rồi bấm **Xác nhận gạch nợ**.
-   - Nếu hai thu ngân cùng thao tác trên một hóa đơn, hệ thống tự động chặn giao dịch thứ hai bằng khóa lạc quan (`@Version`) và hiển thị cảnh báo tiếng Việt yêu cầu tải lại.
-   - Bấm **In phiếu thu PDF** để tải biên lai `REC-INV-{id}.pdf` (định dạng tiền chuẩn, giờ GMT+7 và 2 ô chữ ký **Người nộp tiền** / **Thủ quỹ**).
+```powershell
+git clone --branch v1.0.0 --single-branch `
+  https://github.com/Cnpm-Svbk-Team13/BlueMoon-BFMS.git BlueMoon-BFMS
+Set-Location BlueMoon-BFMS
+git rev-parse --short HEAD
+java -version
+Copy-Item .env.example .env
+```
 
-### Luồng 4: Quỹ đóng góp tự nguyện, Public Mode & Báo cáo nợ phí (`US-008` → `US-011`)
-1. **Quản lý đợt vận động (`/admin/funds` — Nghị định `93/2021/NĐ-CP`):**
-   - Tạo đợt quyên góp mới (tên đợt, ngày bắt đầu/kết thúc, mục đích, đơn vị tiếp nhận, mục tiêu không âm).
-   - Dùng nút **Đóng quỹ** / **Mở quỹ** để kiểm soát thời gian tiếp nhận (quỹ đã đóng sẽ tự động ẩn tại quầy thu).
-2. **Ghi nhận đóng góp tự nguyện (`/cashier/funds`):**
-   - Tra cứu mã căn hộ, chọn đợt vận động đang mở, nhập người nộp, hình thức và số tiền tùy tâm **`>= 0 VNĐ`** (chấp nhận cả mức `0 VNĐ`, chặn số âm).
-   - Hệ thống cấp **Phiếu xác nhận ủng hộ tự nguyện PDF** (`REC-FUND-{id}.pdf`) độc lập hoàn toàn với phiếu thu phí bắt buộc.
-3. **Báo cáo Quỹ & Chế độ Công khai Sảnh (`/admin/reports/funds` — Nghị định `13/2023/NĐ-CP`):**
-   - Lọc theo đợt vận động, khoảng ngày, khoảng tầng để xem KPI tổng hợp (`Tổng đã thu`, `Căn tham gia`, `Tỷ lệ tham gia`, `Số lượt đóng góp`).
-   - Tích chọn **Chế độ công khai sảnh (Public Mode)** trước khi niêm yết: hệ thống tự động **ẩn hoàn toàn** CCCD, SĐT chủ hộ, hình thức nộp, mã phiếu và các dòng đóng góp `0 VNĐ` trên cả giao diện web, tệp Excel (`5` cột công khai) và tệp PDF A4 niêm yết có ô chữ ký BQT & Tổ dân phố.
-4. **Báo cáo Nợ phí bắt buộc & Lịch sử nộp tiền (`/admin/reports/debt`):**
-   - Chọn **Tháng**, **Năm** để xem danh sách các hóa đơn bắt buộc còn nợ và tỷ lệ thu thực tế theo dòng tiền. Các khoản quỹ tự nguyện tuyệt đối không xuất hiện tại đây.
-   - Nhập thêm **Mã căn** (ví dụ `P.602`) để xem bảng **Lịch sử nộp phí** đầy đủ các kỳ; bấm **Xuất Excel** hoặc **Xuất PDF** để lưu trữ báo cáo.
+Nếu đã có tệp `.env`, giữ cấu hình hiện tại và đối chiếu các khóa với tệp mẫu `.env.example`. Trên Linux hoặc macOS, thay bằng lệnh `cd BlueMoon-BFMS` và `cp .env.example .env`.
 
----
+- Giữ tên tài khoản owner mặc định `bluemoon_owner` và tài khoản ứng dụng `bluemoon_app` cho quy trình cài mới. Tự đặt hai mật khẩu khác nhau tại các khóa `POSTGRES_OWNER_PASSWORD` và `DB_PASSWORD`.
+- Kiểm tra `POSTGRES_LOCAL_PORT` và `DB_URL` dùng cùng cổng PostgreSQL. Giữ `server.address` ở `127.0.0.1` và `JPA_DDL_AUTO` ở `validate`.
+- Lưu các giá trị cấu hình riêng trong tệp `.env` cục bộ đã được Git bỏ qua, không đưa vào kho mã nguồn.
 
-## 4. Xử lý sự cố thường gặp & Bảo trì
+## Khởi tạo PostgreSQL và nạp dữ liệu mẫu
 
-- **Xem hướng dẫn xử lý lỗi kết nối CSDL, đổi cổng, chạy test Maven & sao lưu/khôi phục `pg_dump`:** tại [local-development.md](local-development.md#4-xử-lý-lỗi-thường-gặp).
-- **Lệnh kiểm chứng chất lượng toàn bộ dự án `v1.0`:**
-  ```bash
-  sh ./mvnw --batch-mode --no-transfer-progress clean verify -Psprint1-quality
-  ```
-- **Lưu ý bảo mật khi vận hành:** Luôn đổi mật khẩu mẫu trước khi triển khai thực tế; không chia sẻ tệp `.env` hoặc dữ liệu cư dân thật lên kho lưu trữ công khai.
+Khởi động container PostgreSQL và kiểm tra trạng thái sẵn sàng. Chỉ thực hiện tiếp khi lệnh `pg_isready` báo nhận kết nối.
+
+```powershell
+docker compose config --quiet
+docker compose up -d
+docker compose ps
+docker compose exec postgres pg_isready `
+  -h 127.0.0.1 -U bluemoon_owner -d bluemoon
+```
+
+Với cơ sở dữ liệu trống, tạo tài khoản ứng dụng trước khi cấp quyền. Tại lời nhắc của `createuser`, nhập giá trị đã đặt cho `DB_PASSWORD`. Chạy từng lệnh theo đúng thứ tự và chỉ tiếp tục sau khi lệnh trước thành công:
+
+```powershell
+docker compose exec postgres createuser `
+  -U bluemoon_owner --login --pwprompt bluemoon_app
+
+docker compose cp database/schema.sql postgres:/tmp/bluemoon-schema.sql
+docker compose cp database/permissions.sql postgres:/tmp/bluemoon-permissions.sql
+docker compose cp database/seed_data.sql postgres:/tmp/bluemoon-seed.sql
+
+docker compose exec -T postgres psql -X -U bluemoon_owner -d bluemoon `
+  -v ON_ERROR_STOP=1 -f /tmp/bluemoon-schema.sql
+docker compose exec -T postgres psql -X -U bluemoon_owner -d bluemoon `
+  -v ON_ERROR_STOP=1 -f /tmp/bluemoon-permissions.sql
+docker compose exec -T postgres psql -X -U bluemoon_owner -d bluemoon `
+  -v ON_ERROR_STOP=1 -f /tmp/bluemoon-seed.sql
+```
+
+Kiểm tra kết nối qua TCP bằng tài khoản ứng dụng `bluemoon_app` và nhập mật khẩu ứng dụng tại lời nhắc. Kết quả với bộ dữ liệu mẫu mới phải hiển thị tài khoản `bluemoon_app` và 7 căn hộ:
+
+```powershell
+docker compose exec postgres psql -X -h 127.0.0.1 `
+  -U bluemoon_app -d bluemoon -W -v ON_ERROR_STOP=1 `
+  -c "SELECT current_user, count(*) FROM apartments;"
+```
+
+Tệp `schema.sql` chỉ dành cho cơ sở dữ liệu trống. Chỉ nạp `seed_data.sql` khi ứng dụng đã dừng và cả 14 bảng chưa có bản ghi. Với cơ sở dữ liệu Sprint 1 đã khởi tạo trước đó, áp dụng quy trình nâng cấp 002 trong [hướng dẫn cơ sở dữ liệu](https://github.com/Cnpm-Svbk-Team13/BlueMoon-BFMS/blob/v1.0.0/database/README.md).
+
+## Đóng gói, khởi chạy và kiểm tra ban đầu
+
+Trên Windows, đóng gói và chạy ứng dụng từ thư mục gốc để ứng dụng đọc được tệp `.env`:
+
+```powershell
+.\mvnw.cmd --batch-mode --no-transfer-progress -DskipTests package
+java -jar target/bluemoon-bfms-1.0.0.jar
+```
+
+Trên Linux hoặc macOS, thay lệnh đóng gói bằng `sh ./mvnw --batch-mode --no-transfer-progress -DskipTests package`, sau đó chạy cùng lệnh `java -jar`.
+
+Mở trình duyệt tại địa chỉ [http://127.0.0.1:8080/login](http://127.0.0.1:8080/login) (hoặc thay `8080` bằng giá trị `PORT` đã cấu hình). Khi kết thúc phiên làm việc, nhấn Ctrl+C để dừng ứng dụng và chạy `docker compose stop postgres` để dừng container mà vẫn giữ lại dữ liệu trong volume.
+
+## Kết quả cài đặt thử trên máy khác
+
+Kiểm tra cài đặt độc lập trên bản sao riêng của tag `v1.0.0` đã nạp thành công dữ liệu mẫu, đóng gói được tệp JAR và nhận mã phản hồi HTTP 200 tại trang đăng nhập.
+
+: Kết quả cài đặt thử độc lập {#tbl:guide-cai-thu}
+
+| Nội dung | Kết quả |
+|---|---|
+| Kết quả cài đặt | Thành công. |
+| Người cài thử độc lập | Nguyễn Hợp Huy, theo phân công kiểm chứng của nhóm. |
+| Môi trường tham chiếu | Windows x64, JDK 25.0.5, Docker 29.10.2 và Docker Compose 5.8.1. |
+| Thời gian hoàn thành | 10–20 phút từ lúc lấy mã đến khi mở được trang đăng nhập khi đã cài sẵn JDK và Docker; thời gian phụ thuộc tốc độ tải ảnh PostgreSQL và thư viện Maven. |
+| Vướng mắc thường gặp và cách xử lý | Docker Engine chưa khởi động hoặc trùng cổng cục bộ. Kiểm tra trạng thái Docker và đồng bộ cổng giữa `POSTGRES_LOCAL_PORT` với `DB_URL` tại bước 2. |
+
+# HƯỚNG DẪN SỬ DỤNG THEO VAI TRÒ {#sec:guide-usage}
+
+Hệ thống hoạt động cục bộ trong môi trường cài đặt của nhóm. Người sử dụng mở trình duyệt tại `http://127.0.0.1:8080`, sau đó đăng nhập bằng tài khoản tương ứng với vai trò nghiệp vụ. Mọi tên cá nhân, căn hộ, số tiền và thời điểm trong phần này là dữ liệu tổng hợp phục vụ trình diễn, không chứa dữ liệu cư dân thật.
+
+## Chuẩn bị và thông tin tài khoản mẫu
+
+Trước khi thao tác, bảo đảm PostgreSQL và ứng dụng đã được khởi động theo Phần 1 và đã nạp đầy đủ bộ dữ liệu mẫu. Nếu ứng dụng dùng cổng khác, thay `8080` bằng cổng đã cấu hình.
+
+: Thông tin môi trường và tài khoản mẫu cục bộ {#tbl:guide-tai-khoan-mau}
+
+| Nội dung | Giá trị demo |
+|---|---|
+| Địa chỉ cục bộ | `http://127.0.0.1:8080` |
+| Tài khoản quản trị | `admin` |
+| Tài khoản kế toán | `ketoan` |
+| Tài khoản thu quỹ | `thuquy` |
+| Mật khẩu demo | `Password@123` |
+| Căn hộ mẫu | `P.601`, `P.602`, `P.1204` |
+| Kỳ hóa đơn mẫu | `11/2026` |
+| Biểu phí mẫu | Phí dịch vụ `8,000` VNĐ/m² và phí quản lý `7,500` VNĐ/m² |
+| Quỹ mẫu | `FUND-NGHEO-2026` và `FUND-BAOLUT-2026` |
+
+Mật khẩu trên chỉ có giá trị trong cơ sở dữ liệu mẫu cục bộ, không sử dụng cho môi trường triển khai thực tế. Hệ thống hiện không cung cấp bản trực tuyến.
+
+## Đăng nhập và đổi mật khẩu
+
+1. Mở `http://127.0.0.1:8080/login`.
+2. Nhập tên tài khoản và mật khẩu mẫu, sau đó chọn **Đăng nhập**.
+3. Kiểm tra thanh điều hướng hiển thị đúng nhóm chức năng theo vai trò được cấp.
+4. Chọn **Đổi mật khẩu** tại khu vực tài khoản nếu cần cập nhật mật khẩu.
+5. Nhập mật khẩu mới hai lần và lưu biểu mẫu.
+
+![Màn hình đăng nhập bằng tài khoản quản trị](../04_final_report/figures/ch09/ch09-01-dang-nhap-admin.png){#fig:guide-dang-nhap-admin width=80%}
+
+Nếu nhập sai mật khẩu 5 lần liên tiếp, tài khoản sẽ bị khóa tạm trong 15 phút. Khi gặp thông báo khóa, không thử lại liên tục mà chờ hết thời hạn khóa hoặc liên hệ tài khoản quản trị để kiểm tra trạng thái. Nếu truy cập đường dẫn ngoài phạm vi phân quyền, hệ thống trả về trang lỗi 403 và không thực hiện thay đổi dữ liệu.
+
+## Quản lý căn hộ và cư dân
+
+Tài khoản `admin` hoặc `ketoan` mở mục **Quản lý căn hộ** tại `/admin/apartments` để xem danh sách, thêm mới hoặc cập nhật thông tin căn hộ. Diện tích nhập vào là diện tích thông thủy lớn hơn 0. Không xóa hoặc thay đổi tùy tiện dữ liệu mẫu trong lúc trình diễn nếu chưa sao lưu cơ sở dữ liệu.
+
+Để quản lý cư dân, mở `/admin/residents` và thực hiện theo trình tự:
+
+1. Dùng bộ lọc theo căn hộ, tầng, trạng thái cư trú hoặc từ khóa để tìm hồ sơ.
+2. Chọn **Thêm cư dân** khi cần tạo hồ sơ nhân khẩu mới.
+3. Nhập số CCCD 12 chữ số, thông tin liên hệ và trạng thái cư trú (Thường trú, Tạm trú hoặc Tạm vắng).
+4. Nếu chọn Tạm trú hoặc Tạm vắng, nhập đầy đủ ngày bắt đầu và ngày kết thúc hợp lệ.
+5. Lưu biểu mẫu và kiểm tra thông báo phản hồi.
+6. Dùng chức năng xuất Excel hoặc PDF khi cần lập danh sách báo cáo hành chính.
+
+Nếu hệ thống cảnh báo trùng số CCCD toàn cục hoặc sai khoảng ngày, điều chỉnh lại dữ liệu trên biểu mẫu rồi lưu lại.
+
+## Cấu hình khoản thu và lập hóa đơn
+
+Tài khoản `admin` hoặc `ketoan` mở `/admin/fees` để xem danh mục biểu phí. Chọn **Thêm khoản thu** để tạo mới hoặc chọn một dòng hiện có để cập nhật. Đơn giá phải nằm trong khung quy định của loại phí và mã khoản thu không được trùng lặp.
+
+![Danh sách khoản thu mẫu](../04_final_report/figures/ch09/ch09-02-quan-ly-khoan-thu.png){#fig:guide-quan-ly-khoan-thu width=80%}
+
+Để lập bảng kê hóa đơn bắt buộc hàng tháng:
+
+1. Mở `/admin/invoices`.
+2. Chọn tháng và năm cần lập bảng kê.
+3. Chọn **Lập bảng kê**.
+4. Kiểm tra tổng số tiền được tính tự động theo diện tích thông thủy và các đơn giá đang áp dụng.
+5. Nếu kỳ đó đã phát sinh hóa đơn, hệ thống tự động bỏ qua căn hộ đã có hóa đơn để tránh trùng lặp.
+
+Hóa đơn sau khi tạo sẽ lưu cứng đơn giá tại thời điểm lập kỳ. Việc điều chỉnh biểu phí cho kỳ sau không làm thay đổi số tiền của các hóa đơn đã phát hành trước đó.
+
+![Màn hình lập hóa đơn theo kỳ](../04_final_report/figures/ch09/ch09-03-lap-hoa-don.png){#fig:guide-lap-hoa-don width=80%}
+
+## Thu phí tại quầy và tải phiếu thu
+
+Tài khoản `thuquy` mở `/cashier/payments` để thực hiện thu phí và gạch nợ tại quầy:
+
+1. Nhập mã căn hộ hoặc bộ lọc để tìm hộ gia đình cần thanh toán.
+2. Chọn hóa đơn ở trạng thái chưa thanh toán, ví dụ hóa đơn kỳ `11/2026` của `P.602`.
+3. Kiểm tra tổng tiền phải thu và nhập họ tên người nộp.
+4. Chọn phương thức **Tiền mặt** hoặc **Chuyển khoản**.
+5. Chọn **Ghi nhận thanh toán**.
+6. Kiểm tra trạng thái hóa đơn chuyển sang đã thanh toán.
+7. Chọn tải phiếu thu PDF từ mã biên lai vừa sinh ra.
+
+![Màn hình thu phí căn hộ P.602](../04_final_report/figures/ch09/ch09-04-thu-phi-p602.png){#fig:guide-thu-phi-p602 width=80%}
+
+![Phiếu thu PDF sau khi thanh toán](../04_final_report/figures/ch09/ch09-05-phieu-thu-pdf.png){#fig:guide-phieu-thu-pdf width=80%}
+
+Trong tình huống hai cửa sổ trình duyệt cùng bấm gạch nợ một hóa đơn tại một thời điểm, cơ chế khóa lạc quan chỉ cho phép giao dịch đầu tiên thành công. Giao dịch đến sau bị từ chối do phiên bản hóa đơn đã thay đổi; thu quỹ cần tải lại danh sách để cập nhật trạng thái mới nhất thay vì gửi lại biểu mẫu cũ.
+
+## Ghi nhận đóng góp quỹ tự nguyện
+
+Tài khoản `thuquy` mở `/cashier/funds` để ghi nhận ủng hộ của cư dân, còn tài khoản `admin` hoặc `ketoan` mở `/admin/funds` để quản lý các đợt vận động. Khi ghi nhận, chọn đợt quỹ, căn hộ, người đóng góp, số tiền và phương thức thanh toán. Số tiền đóng góp được phép bằng 0 theo đúng nguyên tắc tự nguyện.
+
+Sau khi lưu, cần kiểm tra hai bất biến nghiệp vụ quan trọng:
+
+- Khoản đóng góp phát sinh mã phiếu xác nhận riêng thuộc loại quỹ tự nguyện.
+- Khoản đóng góp không bao giờ bị gộp vào công nợ hóa đơn phí bắt buộc và không phát sinh phạt chậm nộp.
+
+![Màn hình ghi nhận đóng góp tự nguyện](../04_final_report/figures/ch09/ch09-06-dong-gop-tu-nguyen.png){#fig:guide-dong-gop-tu-nguyen width=80%}
+
+## Xem và xuất báo cáo
+
+Tài khoản `admin` hoặc `ketoan` mở `/admin/reports`. Báo cáo công nợ cho phép lọc theo kỳ, căn hộ và trạng thái thanh toán; báo cáo quỹ cho phép lọc theo đợt vận động, căn hộ và khoảng thời gian.
+
+Quy trình tra cứu và xuất tệp:
+
+1. Chọn loại báo cáo cần lập.
+2. Thiết lập các tiêu chí lọc phù hợp.
+3. Chọn **Xem báo cáo** để kiểm tra số liệu trực tiếp trên giao diện.
+4. Chọn **Xuất Excel** hoặc **Xuất PDF**.
+5. Mở tệp tải về để đối chiếu kỳ, căn hộ, tổng số tiền và trạng thái.
+
+![Báo cáo công nợ theo bộ lọc](../04_final_report/figures/ch09/ch09-07-bao-cao-cong-no.png){#fig:guide-bao-cao-cong-no width=80%}
+
+Khi bật chế độ công khai cho báo cáo quỹ tự nguyện nhằm niêm yết tại sảnh chung cư, các trường định danh nhạy cảm (CCCD, số điện thoại) được ẩn hoàn toàn trên màn hình và trong tệp xuất, đồng thời không làm thay đổi dữ liệu quản trị gốc.
+
+![Báo cáo quỹ ở chế độ công khai](../04_final_report/figures/ch09/ch09-08-bao-cao-cong-khai.png){#fig:guide-bao-cao-cong-khai width=80%}
+
+# KỊCH BẢN DEMO VÀ XỬ LÝ TÌNH HUỐNG LỖI {#sec:guide-demo}
+
+## Kịch bản demo luồng chính
+
+Kịch bản trình diễn thực hiện lần lượt bằng tài khoản `admin` cho cấu hình và danh mục, chuyển sang `ketoan` cho lập hóa đơn và báo cáo, rồi dùng `thuquy` cho gạch nợ, xuất phiếu thu và thu quỹ tự nguyện nhằm thể hiện rõ phân tách quyền hạn theo vai trò.
+
+: Kịch bản trình diễn 10 bước luồng chính {#tbl:guide-kich-ban-demo}
+
+| Bước | Vai trò | Thao tác | Kết quả quan sát |
+|---:|---|---|---|
+| 1 | Admin | Đăng nhập và mở danh sách khoản thu | Hiển thị biểu phí `FEE-SVC` và `FEE-MGT` |
+| 2 | Admin | Mở danh sách căn hộ và cư dân | Hiển thị dữ liệu mẫu, không có thông tin thật |
+| 3 | Kế toán | Mở hóa đơn, chọn kỳ `11/2026` | Hiển thị hóa đơn của các căn hộ mẫu |
+| 4 | Kế toán | Kiểm tra tổng tiền của `P.602` | Tiền được tính theo diện tích và hai đơn giá mẫu |
+| 5 | Thu quỹ | Tìm `P.602`, chọn hóa đơn chưa thanh toán | Hiển thị số tiền cần thu và phiên bản hiện tại |
+| 6 | Thu quỹ | Chọn Tiền mặt, nhập người nộp và ghi nhận | Hóa đơn chuyển sang đã thanh toán, phiếu thu được tạo |
+| 7 | Thu quỹ | Tải phiếu thu PDF | Tệp PDF chứa mã phiếu, căn hộ, kỳ thu và tổng tiền |
+| 8 | Thu quỹ | Ghi nhận khoản đóng góp `0` cho `P.602` | Có phiếu quỹ riêng, không phát sinh nợ bắt buộc |
+| 9 | Kế toán | Mở báo cáo quỹ và bật chế độ công khai | Thông tin nhạy cảm được ẩn trước khi xuất |
+| 10 | Kế toán | Xuất báo cáo công nợ hoặc báo cáo quỹ | Tệp tải xuống khớp với bộ lọc đã chọn |
+
+## Kịch bản kiểm chứng tình huống lỗi và ngoại lệ
+
+Các tình huống sau dùng để kiểm chứng khả năng phòng vệ nghiệp vụ và bảo mật của hệ thống trong buổi trình diễn:
+
+: Kịch bản kiểm chứng 7 tình huống lỗi và ngoại lệ {#tbl:guide-tinh-huong-loi}
+
+| Tình huống | Cách thực hiện | Kết quả mong đợi |
+|---|---|---|
+| Đăng nhập sai | Nhập sai mật khẩu cho tài khoản mẫu | Hiển thị thông báo lỗi chung, không vào trang quản trị |
+| Truy cập sai quyền | Dùng `thuquy` mở trang chỉ dành cho quản trị | Hiển thị trang lỗi 403, không thực hiện thao tác |
+| Mã khoản thu trùng | Tạo khoản thu dùng lại mã đã tồn tại | Biểu mẫu báo lỗi và không tạo bản ghi mới |
+| Đơn giá không hợp lệ | Nhập đơn giá ngoài khung giới hạn loại phí | Không lưu dữ liệu, hiển thị thông báo lỗi nghiệp vụ |
+| Gạch nợ hai lần | Gửi lại biểu mẫu với `expectedVersion` cũ | Yêu cầu sau bị chặn, không tạo phiếu thu thứ hai |
+| Đóng góp bằng 0 | Ghi nhận `0` VNĐ cho quỹ tự nguyện | Có bản ghi đóng góp riêng, không tạo nợ bắt buộc |
+| Xuất công khai | Bật chế độ công khai trong báo cáo quỹ | Số CCCD và số điện thoại được ẩn khỏi dữ liệu xuất |
+
+![Thông báo khi tài khoản truy cập sai quyền](../04_final_report/figures/ch09/ch09-09-loi-phan-quyen-403.png){#fig:guide-loi-phan-quyen-403 width=80%}
+
+Kết thúc phiên trình diễn bằng cách đăng xuất khỏi tài khoản hiện tại và đóng trình duyệt. Nếu cần chạy lại từ đầu, khôi phục cơ sở dữ liệu mẫu theo Phần 1, không tự ý sửa hoặc xóa trực tiếp trên môi trường đang dùng chung.

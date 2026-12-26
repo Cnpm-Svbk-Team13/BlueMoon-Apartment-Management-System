@@ -1,0 +1,40 @@
+---
+title: "BÁO CÁO KẾT QUẢ THỰC HIỆN PROJECT"
+subtitle: "HỆ THỐNG QUẢN LÝ THU PHÍ CHUNG CƯ BLUEMOON (BLUEMOON BFMS)"
+course: "IT3180 – Nhập môn Công nghệ phần mềm"
+group: "13"
+class-code: "172881"
+advisor: "ThS. Nguyễn Mạnh Tuấn"
+date: "Hà Nội, tháng 12 năm 2026"
+members:
+  - stt: 1
+    name: "Nguyễn Xuân Sơn"
+    role: "Trưởng nhóm"
+    mssv: "202416345"
+    email: ""
+    class: ""
+  - stt: 2
+    name: "Phạm Nam Khánh"
+    role: "Điều phối Sprint, BA/UAT"
+    mssv: "202416240"
+    email: ""
+    class: ""
+  - stt: 3
+    name: "Phạm Thái Hoà"
+    role: "Tech Lead, Backend & Bảo mật"
+    mssv: "202416205"
+    email: ""
+    class: ""
+  - stt: 4
+    name: "Nghiêm Đức Anh"
+    role: "Frontend UI/UX & Biên tập"
+    mssv: "202400027"
+    email: ""
+    class: ""
+  - stt: 5
+    name: "Nguyễn Hợp Huy"
+    role: "QA Lead & Kiểm thử tự động"
+    mssv: "202416233"
+    email: ""
+    class: ""
+---

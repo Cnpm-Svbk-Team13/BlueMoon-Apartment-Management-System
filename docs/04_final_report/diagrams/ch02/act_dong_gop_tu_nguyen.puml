@@ -1,0 +1,54 @@
+@startuml act_dong_gop_tu_nguyen
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #0F766E
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+skinparam ActivityDiamondBorderColor #B45309
+skinparam ArrowColor #334155
+skinparam SwimlaneBorderColor #64748B
+skinparam SwimlaneTitleBackgroundColor #E2E8F0
+
+title Quy trình ghi nhận đóng góp tự nguyện và công khai quỹ (Nghị định 93/2021 & 13/2023)
+
+|Cư dân / Người ủng hộ|
+start
+:Thông báo số phòng, đợt quỹ\nvà mức ủng hộ tùy tâm (>= 0 VNĐ);
+
+|Thủ quỹ / Kế toán|
+:Chọn đợt vận động quyên góp\nvà căn hộ tương ứng;
+:Nhập tên người ủng hộ,\nsố tiền và phương thức nộp;
+:Nhấn "Ghi nhận ủng hộ";
+
+|Hệ thống BlueMoon|
+:Mở giao dịch ACID (@Transactional)\nvà khóa bản ghi chiến dịch (lockFund);
+if (Đợt quỹ đang ACTIVE\nvà số tiền >= 0 VNĐ?) then (Không — Ngoại lệ dữ liệu)
+    :Từ chối lưu và hiển thị lỗi\n(Chiến dịch đã đóng hoặc số tiền âm);
+    stop
+else (Hợp lệ)
+    |Cơ sở dữ liệu|
+    :Lưu bản ghi vào fund_contributions\n(không cộng vào bảng invoices);
+    :Tạo bản ghi receipts độc lập\n(VOLUNTARY_FUND, mã REC-FUND-<id>);
+    :Ghi nhận audit_logs & COMMIT;
+endif
+
+|Hệ thống BlueMoon|
+:Xuất Phiếu xác nhận ủng hộ PDF\n(tách biệt hoàn toàn biên lai phí bắt buộc);
+
+|Cư dân / Người ủng hộ|
+:Nhận Phiếu xác nhận ủng hộ;
+
+|Thủ quỹ / Kế toán|
+:Kế toán / BQT mở báo cáo tổng kết quỹ\nđể đối soát hoặc niêm yết sảnh;
+
+|Hệ thống BlueMoon|
+if (Bật Chế độ công khai\nPublic Mode?) then (Có — Niêm yết sảnh)
+    :Ẩn hoàn toàn CCCD, SĐT, phương thức nộp,\nmã phiếu (null) & ẩn dòng đóng góp 0 VNĐ;
+else (Không — Nội bộ BQT)
+    :Giữ đầy đủ thông tin đối soát nội bộ\ncho tài khoản Admin / Kế toán;
+endif
+:Xuất danh sách tổng kết quỹ (Excel / PDF)\n(Tổng thu lũy kế & chi tiết theo hộ);
+stop
+@enduml
